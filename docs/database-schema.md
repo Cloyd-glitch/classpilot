@@ -20,6 +20,15 @@ erDiagram
     sections ||--o{ school_classes : "assigned_to"
     subjects ||--o{ school_classes : "taught_in"
     users ||--o{ school_classes : "teaches"
+    schools ||--o{ students : "enrolls"
+    sections ||--o{ students : "places"
+    users ||--o| students : "optional_account"
+    schools ||--o{ guardians : "records"
+    users ||--o| guardians : "optional_account"
+    students ||--o{ guardian_student : "linked_to"
+    guardians ||--o{ guardian_student : "responsible_for"
+    school_classes ||--o{ enrollments : "rosters"
+    students ||--o{ enrollments : "attends"
 
     schools {
         bigint id PK
@@ -113,9 +122,53 @@ erDiagram
         string room
         timestamp deleted_at
     }
+
+    students {
+        bigint id PK
+        bigint school_id FK
+        bigint user_id FK "nullable portal link"
+        bigint section_id FK "nullable"
+        string student_number
+        string first_name
+        string last_name
+        string email "nullable"
+        string status
+        timestamp deleted_at
+    }
+
+    guardians {
+        bigint id PK
+        bigint school_id FK
+        bigint user_id FK "nullable portal link"
+        string first_name
+        string last_name
+        string email "nullable"
+        string phone "nullable"
+        timestamp deleted_at
+    }
+
+    guardian_student {
+        bigint id PK
+        bigint school_id FK
+        bigint guardian_id FK
+        bigint student_id FK
+        string relationship
+        boolean is_primary
+    }
+
+    enrollments {
+        bigint id PK
+        bigint school_id FK
+        bigint school_class_id FK
+        bigint student_id FK
+        string status
+        timestamp enrolled_at
+        timestamp dropped_at
+        timestamp deleted_at
+    }
 ```
 
 ## Planned Extensions
 
-- **M2 Students & CSV Import (Next Sections)**: `students`, `guardians`, `guardian_student`, `enrollments`, `student_imports`, `student_import_rows`.
+- **M2 CSV Import (Section 5)**: `student_imports`, `student_import_rows`.
 - **M3+**: `attendance_sessions`, `attendance_records`, `assessment_categories`, `assessments`, `scores`, `audit_logs`, etc.

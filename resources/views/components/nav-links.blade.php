@@ -27,6 +27,12 @@
         </a>
     @endcan
 
+    @can('viewAny', \App\Models\Student::class)
+        <a href="{{ route('students.index') }}" class="{{ $baseClass }} {{ request()->routeIs('students.*') ? $activeClass : $idleClass }}">
+            Students
+        </a>
+    @endcan
+
     @can('viewAny', \App\Models\SchoolYear::class)
         <a href="{{ route('academics.index') }}" class="{{ $baseClass }} {{ request()->routeIs('academics.*') ? $activeClass : $idleClass }}">
             Academics

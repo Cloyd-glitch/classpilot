@@ -12,6 +12,9 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitationAcceptanceController;
 use App\Http\Controllers\Auth\SchoolRegistrationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Students\EnrollmentController;
+use App\Http\Controllers\Students\GuardianLinkController;
+use App\Http\Controllers\Students\StudentController;
 use App\Http\Controllers\Tenancy\InvitationController;
 use App\Http\Controllers\Tenancy\SchoolSettingsController;
 use App\Http\Controllers\Tenancy\TeamController;
@@ -95,6 +98,19 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::post('/classes', [SchoolClassController::class, 'store'])->name('classes.store');
     Route::get('/classes/{schoolClass}', [SchoolClassController::class, 'show'])->name('classes.show');
     Route::delete('/classes/{schoolClass}', [SchoolClassController::class, 'destroy'])->name('classes.destroy');
+
+    Route::post('/classes/{schoolClass}/enrollments', [EnrollmentController::class, 'store'])->name('classes.enrollments.store');
+    Route::post('/classes/{schoolClass}/enrollments/sync-section', [EnrollmentController::class, 'syncSection'])->name('classes.enrollments.sync-section');
+    Route::patch('/classes/{schoolClass}/enrollments/{enrollment}/drop', [EnrollmentController::class, 'drop'])->name('classes.enrollments.drop');
+
+    Route::get('/students', [StudentController::class, 'index'])->name('students.index');
+    Route::post('/students', [StudentController::class, 'store'])->name('students.store');
+    Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show');
+    Route::patch('/students/{student}', [StudentController::class, 'update'])->name('students.update');
+    Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');
+
+    Route::post('/students/{student}/guardians', [GuardianLinkController::class, 'store'])->name('students.guardians.store');
+    Route::delete('/students/{student}/guardians/{guardian}', [GuardianLinkController::class, 'destroy'])->name('students.guardians.destroy');
 });
 
 Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function (): void {

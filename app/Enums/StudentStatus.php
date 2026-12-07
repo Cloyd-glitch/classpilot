@@ -1,0 +1,21 @@
+<?php
+
+namespace App\Enums;
+
+enum StudentStatus: string
+{
+    case Active = 'active';
+    case Inactive = 'inactive';
+    case Graduated = 'graduated';
+    case Transferred = 'transferred';
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Active => 'Active',
+            self::Inactive => 'Inactive',
+            self::Graduated => 'Graduated',
+            self::Transferred => 'Transferred',
+        };
+    }
+}

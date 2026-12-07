@@ -58,4 +58,12 @@ class Section extends Model
     {
         return $this->hasMany(SchoolClass::class);
     }
+
+    /**
+     * @return HasMany<Student, $this>
+     */
+    public function students(): HasMany
+    {
+        return $this->hasMany(Student::class);
+    }
 }

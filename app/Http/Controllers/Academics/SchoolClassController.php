@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Academics;
 
+use App\Enums\EnrollmentStatus;
+use App\Enums\StudentStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Academics\StoreSchoolClassRequest;
 use App\Models\SchoolClass;
 use App\Models\Section;
+use App\Models\Student;
 use App\Models\Subject;
 use App\Models\Term;
 use App\Models\User;
@@ -52,7 +55,7 @@ class SchoolClassController extends Controller
         return redirect()->route('classes.show', $schoolClass)->with('status', 'Class created.');
     }
 
-    public function show(SchoolClass $schoolClass): View
+    public function show(Request $request, SchoolClass $schoolClass): View
     {
         Gate::authorize('view', $schoolClass);
 
@@ -61,10 +64,26 @@ class SchoolClassController extends Controller
             'section.gradeLevel',
             'subject',
             'teacher',
+            'enrollments' => fn ($query) => $query->with('student.section')->orderBy('status'),
         ]);
+
+        $enrolledStudentIds = $schoolClass->enrollments
+            ->where('status', EnrollmentStatus::Enrolled)
+            ->pluck('student_id')
+            ->all();
+
+        $availableStudents = $request->user()->isSchoolAdmin()
+            ? Student::query()
+                ->where('status', StudentStatus::Active)
+                ->whereNotIn('id', $enrolledStudentIds)
+                ->orderBy('last_name')
+                ->orderBy('first_name')
+                ->get()
+            : collect();
 
         return view('academics.classes.show', [
             'schoolClass' => $schoolClass,
+            'availableStudents' => $availableStudents,
         ]);
     }
 
