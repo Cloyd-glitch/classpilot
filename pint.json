@@ -1,0 +1,10 @@
+{
+    "preset": "laravel",
+    "rules": {
+        "strict_comparison": true,
+        "declare_strict_types": false,
+        "ordered_imports": {
+            "sort_algorithm": "alpha"
+        }
+    }
+}
