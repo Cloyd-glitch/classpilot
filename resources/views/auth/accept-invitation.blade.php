@@ -28,7 +28,7 @@
                     </div>
                 @enderror
 
-                <form method="POST" action="{{ route('invitations.store', ['token' => $token]) }}" class="mt-6 space-y-4">
+                <form method="POST" action="{{ route('invitations.accept', ['token' => $token]) }}" class="mt-6 space-y-4">
                     @csrf
 
                     <div>

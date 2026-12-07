@@ -47,7 +47,7 @@ Route::middleware('guest')->group(function (): void {
 Route::get('/invitations/{token}', [InvitationAcceptanceController::class, 'show'])->name('invitations.show');
 Route::post('/invitations/{token}', [InvitationAcceptanceController::class, 'store'])
     ->middleware('throttle:invitations-accept')
-    ->name('invitations.store');
+    ->name('invitations.accept');
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
