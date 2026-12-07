@@ -35,11 +35,12 @@ Defined in [`App\Enums\UserRole`](../app/Enums/UserRole.php):
 
 ## Queues & Background Work
 
-Slow or external work (invitation emails, CSV import preview parsing, CSV commits, future PDF generation, notifications, AI calls) runs on **Redis** via `predis/predis` (`QUEUE_CONNECTION=redis` in `.env`, `sync` in `phpunit.xml` or `Queue::fake()` in feature tests). Queued jobs that query tenant-scoped models restore context explicitly using `TenantContext::runForSchool($school, ...)`.
+Slow or external work (invitation emails, CSV import preview parsing, CSV commits, future PDF generation, notifications, AI calls) runs on **Redis** via `predis/predis` (`QUEUE_CONNECTION=redis` in `.env`, `sync` in `phpunit.xml` or `Queue::fake()` in feature tests). Queued jobs receive scalar IDs (`studentImportId`, `schoolId`) and restore context explicitly using `TenantContext::runForSchool($school, ...)` so `SerializesModels` never collides with `SchoolScope`.
 
 ## Security Controls
 
 - **Hashed Invitation Tokens**: Raw 64-character invitation tokens are sent only in queued emails and stored as SHA-256 digests (`token_hash`). Acceptance runs inside a row-locked transaction (`lockForUpdate`).
 - **Rate Limiting**: `login` (5/min per email + IP), `register-school` (5/min per IP), and `invitations-accept` (10/min per IP) configured in [`AppServiceProvider`](../app/Providers/AppServiceProvider.php).
-- **Same-Tenant Foreign Keys**: Form requests validate referenced foreign keys with `Rule::exists(...)->where('school_id', ...)` so forged IDs from another school fail validation (`422`).
+- **Same-Tenant Foreign Keys**: Form requests validate referenced foreign keys with `Rule::exists(...)->where('school_id', ...)` via [`TenantFormRequest`](../app/Http/Requests/Concerns/TenantFormRequest.php) so forged IDs from another school fail validation (`422`).
+- **CSV Upload & Export Hardening**: Imported CSV files are stored on the private disk (`storage/app/private/imports/{school_id}`), and downloadable error reports neutralize spreadsheet formula prefixes (`=`, `+`, `-`, `@`, tab, CR).
 - **Design Tokens**: Light and dark themes use CSS custom properties (`--cp-*`) in [`resources/css/app.css`](../resources/css/app.css) with WCAG AA contrast, visible `:focus-visible` states, `16px+` base text, and `prefers-reduced-motion` support.

@@ -29,6 +29,9 @@ erDiagram
     guardians ||--o{ guardian_student : "responsible_for"
     school_classes ||--o{ enrollments : "rosters"
     students ||--o{ enrollments : "attends"
+    schools ||--o{ student_imports : "tracks"
+    users ||--o{ student_imports : "uploaded_by"
+    student_imports ||--o{ student_import_rows : "parses"
 
     schools {
         bigint id PK
@@ -166,9 +169,34 @@ erDiagram
         timestamp dropped_at
         timestamp deleted_at
     }
+
+    student_imports {
+        bigint id PK
+        bigint school_id FK
+        bigint uploaded_by_user_id FK
+        string original_filename
+        string storage_path
+        string status
+        int total_rows
+        int valid_rows
+        int error_rows
+        int imported_rows
+        timestamp completed_at
+    }
+
+    student_import_rows {
+        bigint id PK
+        bigint school_id FK
+        bigint student_import_id FK
+        int row_number
+        jsonb raw_data
+        jsonb normalized_data
+        jsonb errors
+        boolean is_valid
+        string status
+    }
 ```
 
 ## Planned Extensions
 
-- **M2 CSV Import (Section 5)**: `student_imports`, `student_import_rows`.
-- **M3+**: `attendance_sessions`, `attendance_records`, `assessment_categories`, `assessments`, `scores`, `audit_logs`, etc.
+- **M3+**: `attendance_sessions`, `attendance_records`, `assessment_categories`, `assessments`, `scores`, `audit_logs`.

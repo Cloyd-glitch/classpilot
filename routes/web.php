@@ -15,6 +15,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Students\EnrollmentController;
 use App\Http\Controllers\Students\GuardianLinkController;
 use App\Http\Controllers\Students\StudentController;
+use App\Http\Controllers\Students\StudentImportController;
 use App\Http\Controllers\Tenancy\InvitationController;
 use App\Http\Controllers\Tenancy\SchoolSettingsController;
 use App\Http\Controllers\Tenancy\TeamController;
@@ -105,6 +106,9 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
 
     Route::get('/students', [StudentController::class, 'index'])->name('students.index');
     Route::post('/students', [StudentController::class, 'store'])->name('students.store');
+    Route::get('/students/imports', [StudentImportController::class, 'index'])->name('students.imports.index');
+    Route::get('/students/imports/template.csv', [StudentImportController::class, 'template'])->name('students.imports.template');
+    Route::get('/students/imports/{studentImport}/errors.csv', [StudentImportController::class, 'errors'])->name('students.imports.errors');
     Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show');
     Route::patch('/students/{student}', [StudentController::class, 'update'])->name('students.update');
     Route::delete('/students/{student}', [StudentController::class, 'destroy'])->name('students.destroy');

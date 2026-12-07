@@ -8,7 +8,7 @@ Multi-tenant school management SaaS built with **Laravel 13**, **PostgreSQL 16**
 | :--- | :--- | :--- |
 | **M0** | Repo setup, Docker Compose, GitHub Actions CI, Postgres/Redis connected, base theme tokens | Done |
 | **M1** | Tenancy core (`SchoolScope`, `ResolveTenant`), school sign-up, auth, rate limits, queued invitations, role policies, isolation tests | Done |
-| **M2** | Academic structure (`SchoolYear`, `Term`, `GradeLevel`, `Section`, `Subject`, `SchoolClass`, `Enrollment`), student/guardian records, queued CSV import (preview + error report) | In Progress |
+| **M2** | Academic structure (`SchoolYear`, `Term`, `GradeLevel`, `Section`, `Subject`, `SchoolClass`, `Enrollment`), student/guardian records, queued CSV import (preview + error report) | Done |
 | **M3** | Attendance tracking & gradebook with term-grade calculation | Planned |
 | **M4** | Calendar/recurring events, announcements, and email notifications | Planned |
 | **M5** | Student and parent read-only portals | Planned |
