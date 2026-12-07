@@ -32,6 +32,9 @@ class DatabaseSeeder extends Seeder
             );
         });
 
-        $this->call(SchoolSeeder::class);
+        $this->call([
+            SchoolSeeder::class,
+            AcademicSeeder::class,
+        ]);
     }
 }

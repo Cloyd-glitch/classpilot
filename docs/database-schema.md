@@ -2,13 +2,24 @@
 
 All tenant-owned tables carry a non-null `school_id` foreign key referencing `schools.id` and are queried through `SchoolScope`. (Only `users.school_id` is nullable, exclusively for platform `super_admin` accounts.)
 
-## Current Schema (M1)
+## Current Schema (M1 & M2 Academic Structure)
 
 ```mermaid
 erDiagram
     schools ||--o{ users : "has members"
     schools ||--o{ invitations : "sends"
     users ||--o{ invitations : "invited_by"
+    schools ||--o{ school_years : "owns"
+    schools ||--o{ grade_levels : "owns"
+    schools ||--o{ subjects : "owns"
+    school_years ||--o{ terms : "contains"
+    school_years ||--o{ sections : "contains"
+    grade_levels ||--o{ sections : "groups"
+    users ||--o{ sections : "advises"
+    terms ||--o{ school_classes : "schedules"
+    sections ||--o{ school_classes : "assigned_to"
+    subjects ||--o{ school_classes : "taught_in"
+    users ||--o{ school_classes : "teaches"
 
     schools {
         bigint id PK
@@ -40,9 +51,71 @@ erDiagram
         timestamp expires_at
         timestamp accepted_at
     }
+
+    school_years {
+        bigint id PK
+        bigint school_id FK
+        string name
+        date starts_on
+        date ends_on
+        boolean is_current
+        timestamp deleted_at
+    }
+
+    terms {
+        bigint id PK
+        bigint school_id FK
+        bigint school_year_id FK
+        string name
+        smallint sequence
+        date starts_on
+        date ends_on
+        boolean is_current
+        timestamp deleted_at
+    }
+
+    grade_levels {
+        bigint id PK
+        bigint school_id FK
+        string name
+        string code
+        smallint sort_order
+        timestamp deleted_at
+    }
+
+    sections {
+        bigint id PK
+        bigint school_id FK
+        bigint school_year_id FK
+        bigint grade_level_id FK
+        bigint adviser_user_id FK
+        string name
+        smallint capacity
+        timestamp deleted_at
+    }
+
+    subjects {
+        bigint id PK
+        bigint school_id FK
+        string code
+        string name
+        boolean is_active
+        timestamp deleted_at
+    }
+
+    school_classes {
+        bigint id PK
+        bigint school_id FK
+        bigint term_id FK
+        bigint section_id FK
+        bigint subject_id FK
+        bigint teacher_id FK
+        string room
+        timestamp deleted_at
+    }
 ```
 
 ## Planned Extensions
 
-- **M2 (Academic Structure & Students)**: `school_years`, `terms`, `grade_levels`, `sections`, `subjects`, `school_classes`, `students`, `guardians`, `guardian_student`, `enrollments`, `student_imports`, `student_import_rows`.
+- **M2 Students & CSV Import (Next Sections)**: `students`, `guardians`, `guardian_student`, `enrollments`, `student_imports`, `student_import_rows`.
 - **M3+**: `attendance_sessions`, `attendance_records`, `assessment_categories`, `assessments`, `scores`, `audit_logs`, etc.

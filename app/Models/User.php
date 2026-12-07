@@ -75,4 +75,20 @@ class User extends Authenticatable
     {
         return $this->hasMany(Invitation::class, 'invited_by_user_id');
     }
+
+    /**
+     * @return HasMany<SchoolClass, $this>
+     */
+    public function classesTaught(): HasMany
+    {
+        return $this->hasMany(SchoolClass::class, 'teacher_id');
+    }
+
+    /**
+     * @return HasMany<Section, $this>
+     */
+    public function advisedSections(): HasMany
+    {
+        return $this->hasMany(Section::class, 'adviser_user_id');
+    }
 }
