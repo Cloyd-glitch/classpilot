@@ -1,6 +1,23 @@
 # ClassPilot
 
-Multi-tenant school management SaaS built with Laravel, PostgreSQL, Redis, Livewire, Alpine.js, and Tailwind CSS.
+Multi-tenant school management SaaS built with **Laravel 13**, **PostgreSQL 16**, **Redis 7**, **Livewire 4**, **Alpine.js**, and **Tailwind CSS v4**.
+
+## Milestone Progress
+
+| Milestone | Scope | Status |
+| :--- | :--- | :--- |
+| **M0** | Repo setup, Docker Compose, GitHub Actions CI, Postgres/Redis connected, base theme tokens | Done |
+| **M1** | Tenancy core (`SchoolScope`, `ResolveTenant`), school sign-up, auth, rate limits, queued invitations, role policies, isolation tests | Done |
+| **M2** | Academic structure (`SchoolYear`, `Term`, `GradeLevel`, `Section`, `Subject`, `SchoolClass`, `Enrollment`), student/guardian records, queued CSV import (preview + error report) | In Progress |
+| **M3** | Attendance tracking & gradebook with term-grade calculation | Planned |
+| **M4** | Calendar/recurring events, announcements, and email notifications | Planned |
+| **M5** | Student and parent read-only portals | Planned |
+| **M6–M10** | Report card PDFs via queue, Stripe billing (Cashier), AI quiz generator, essay review signals, launch hardening | Planned |
+
+## Documentation
+
+- [Architecture & Multi-Tenancy Guide](docs/architecture.md)
+- [Database Schema Overview](docs/database-schema.md)
 
 ## Prerequisites
 
@@ -11,43 +28,54 @@ Multi-tenant school management SaaS built with Laravel, PostgreSQL, Redis, Livew
 
 ## Local Setup
 
-1. Start local infrastructure (PostgreSQL, Redis, Mailpit):
+1. Start Docker Desktop, then start local infrastructure (PostgreSQL, Redis, Mailpit):
 
-```bash
+```powershell
+docker desktop start
 docker compose up -d --wait
 ```
 
-2. Install PHP and JavaScript dependencies:
+2. Install PHP and JavaScript dependencies and compile frontend assets:
 
-```bash
+```powershell
 composer install
 npm install
 npm run build
 ```
 
-3. Configure environment and run database migrations:
+3. Configure environment, migrate, and seed demo data:
 
-```bash
+```powershell
 cp .env.example .env
 php artisan key:generate
 php artisan migrate
+php artisan db:seed
 ```
 
-4. Start the local server:
+4. Start the local server and queue worker:
 
-```bash
+```powershell
 php artisan serve
+php artisan queue:work
 ```
 
 - App: `http://127.0.0.1:8000`
 - Health check: `http://127.0.0.1:8000/health`
-- Mailpit UI: `http://127.0.0.1:8025`
+- Mailpit UI (captured emails): `http://127.0.0.1:8025`
+
+### Seeded Demo Accounts (Password: `password`)
+
+- Platform Super Admin: `superadmin@classpilot.test` (`/admin/schools`)
+- Lincoln Academy School Admin: `admin@lincoln.test`
+- Lincoln Academy Teacher: `teacher@lincoln.test`
+- Lincoln Academy Student: `student@lincoln.test`
+- Lincoln Academy Parent: `parent@lincoln.test`
 
 ## Running Tests & Linter
 
-Tests run against the separate `classpilot_test` PostgreSQL database configured in `phpunit.xml`:
+Tests execute against the separate `classpilot_test` PostgreSQL database configured in `phpunit.xml`:
 
-```bash
-php artisan test
-./vendor/bin/pint --test
+```powershell
+php artisan test --compact
+./vendor/bin/pint --format agent
 ```
