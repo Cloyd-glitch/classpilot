@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\SchoolFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable(['name', 'slug', 'timezone', 'settings', 'is_active'])]
+class School extends Model
+{
+    /** @use HasFactory<SchoolFactory> */
+    use HasFactory, SoftDeletes;
+
+    /**
+     * Subdomains reserved by the platform and unavailable for tenant schools.
+     *
+     * @var list<string>
+     */
+    public const RESERVED_SLUGS = [
+        'www',
+        'admin',
+        'api',
+        'app',
+        'mail',
+        'support',
+        'billing',
+        'static',
+        'assets',
+        'auth',
+        'help',
+        'docs',
+        'status',
+    ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'settings' => 'array',
+            'is_active' => 'boolean',
+        ];
+    }
+
+    /**
+     * @return HasMany<User, $this>
+     */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
+
+    /**
+     * @return HasMany<Invitation, $this>
+     */
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class);
+    }
+}
