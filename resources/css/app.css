@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../views/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+:root {
+    --cp-bg: #f8fafc;
+    --cp-surface: #ffffff;
+    --cp-surface-muted: #f1f5f9;
+    --cp-border: #e2e8f0;
+    --cp-border-strong: #cbd5e1;
+    --cp-text: #0f172a;
+    --cp-text-muted: #475569;
+    --cp-primary: #1d4ed8;
+    --cp-primary-hover: #1e40af;
+    --cp-primary-soft: #eff6ff;
+    --cp-success: #15803d;
+    --cp-success-soft: #f0fdf4;
+    --cp-warning: #b45309;
+    --cp-warning-soft: #fffbeb;
+    --cp-danger: #b91c1c;
+    --cp-danger-soft: #fef2f2;
+    --cp-radius-sm: 8px;
+    --cp-radius-md: 10px;
+    --cp-radius-lg: 12px;
+    --cp-space-1: 8px;
+    --cp-space-2: 16px;
+    --cp-space-3: 24px;
+    --cp-space-4: 32px;
+}
+
+.dark {
+    --cp-bg: #0b1120;
+    --cp-surface: #111827;
+    --cp-surface-muted: #1e293b;
+    --cp-border: #334155;
+    --cp-border-strong: #475569;
+    --cp-text: #f8fafc;
+    --cp-text-muted: #cbd5e1;
+    --cp-primary: #2563eb;
+    --cp-primary-hover: #1d4ed8;
+    --cp-primary-soft: rgba(37, 99, 235, 0.16);
+    --cp-success: #16a34a;
+    --cp-success-soft: rgba(22, 163, 74, 0.16);
+    --cp-warning: #d97706;
+    --cp-warning-soft: rgba(217, 119, 6, 0.16);
+    --cp-danger: #dc2626;
+    --cp-danger-soft: rgba(220, 38, 38, 0.16);
+}
+
+@layer base {
+    html {
+        font-size: 16px;
+        font-family: var(--font-sans);
+    }
+
+    body {
+        background-color: var(--cp-bg);
+        color: var(--cp-text);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--cp-primary);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
+}
