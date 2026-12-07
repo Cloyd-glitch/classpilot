@@ -110,6 +110,32 @@
                 </button>
             </div>
         </div>
+
+        @auth
+            <nav aria-label="Mobile navigation" class="md:hidden border-t border-[var(--cp-border)] px-4 py-2 flex items-center gap-2 overflow-x-auto">
+                @if ($authUser->isSuperAdmin())
+                    <a href="{{ route('admin.schools.index') }}" class="px-3 py-1.5 text-sm font-medium rounded-[var(--cp-radius-sm)] shrink-0 {{ request()->routeIs('admin.schools.*') ? 'bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]' : 'text-[var(--cp-text-muted)] hover:bg-[var(--cp-surface-muted)]' }}">
+                        Schools
+                    </a>
+                @else
+                    <a href="{{ route('dashboard') }}" class="px-3 py-1.5 text-sm font-medium rounded-[var(--cp-radius-sm)] shrink-0 {{ request()->routeIs('dashboard') ? 'bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]' : 'text-[var(--cp-text-muted)] hover:bg-[var(--cp-surface-muted)]' }}">
+                        Dashboard
+                    </a>
+                    @can('viewAny', \App\Models\User::class)
+                        <a href="{{ route('team.index') }}" class="px-3 py-1.5 text-sm font-medium rounded-[var(--cp-radius-sm)] shrink-0 {{ request()->routeIs('team.*') ? 'bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]' : 'text-[var(--cp-text-muted)] hover:bg-[var(--cp-surface-muted)]' }}">
+                            Team &amp; Invitations
+                        </a>
+                    @endcan
+                    @if ($currentSchool)
+                        @can('viewSettings', $currentSchool)
+                            <a href="{{ route('settings.school.edit') }}" class="px-3 py-1.5 text-sm font-medium rounded-[var(--cp-radius-sm)] shrink-0 {{ request()->routeIs('settings.school.*') ? 'bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]' : 'text-[var(--cp-text-muted)] hover:bg-[var(--cp-surface-muted)]' }}">
+                                School Settings
+                            </a>
+                        @endcan
+                    @endif
+                @endif
+            </nav>
+        @endauth
     </header>
 
     <main id="main-content" class="flex-1">
