@@ -1,0 +1,49 @@
+@props([
+    'user',
+    'school' => null,
+    'mobile' => false,
+])
+
+@php
+    $baseClass = $mobile
+        ? 'px-3 py-1.5 text-sm font-medium rounded-[var(--cp-radius-sm)] shrink-0'
+        : 'px-3 py-1.5 text-sm font-medium rounded-[var(--cp-radius-sm)]';
+    $activeClass = 'bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]';
+    $idleClass = 'text-[var(--cp-text-muted)] hover:text-[var(--cp-text)] hover:bg-[var(--cp-surface-muted)]';
+@endphp
+
+@if ($user->isSuperAdmin())
+    <a href="{{ route('admin.schools.index') }}" class="{{ $baseClass }} {{ request()->routeIs('admin.schools.*') ? $activeClass : $idleClass }}">
+        Schools
+    </a>
+@else
+    <a href="{{ route('dashboard') }}" class="{{ $baseClass }} {{ request()->routeIs('dashboard') ? $activeClass : $idleClass }}">
+        Dashboard
+    </a>
+
+    @can('viewAny', \App\Models\SchoolClass::class)
+        <a href="{{ route('classes.index') }}" class="{{ $baseClass }} {{ request()->routeIs('classes.*') ? $activeClass : $idleClass }}">
+            Classes
+        </a>
+    @endcan
+
+    @can('viewAny', \App\Models\SchoolYear::class)
+        <a href="{{ route('academics.index') }}" class="{{ $baseClass }} {{ request()->routeIs('academics.*') ? $activeClass : $idleClass }}">
+            Academics
+        </a>
+    @endcan
+
+    @can('viewAny', \App\Models\User::class)
+        <a href="{{ route('team.index') }}" class="{{ $baseClass }} {{ request()->routeIs('team.*') ? $activeClass : $idleClass }}">
+            Team &amp; Invitations
+        </a>
+    @endcan
+
+    @if ($school)
+        @can('viewSettings', $school)
+            <a href="{{ route('settings.school.edit') }}" class="{{ $baseClass }} {{ request()->routeIs('settings.school.*') ? $activeClass : $idleClass }}">
+                School Settings
+            </a>
+        @endcan
+    @endif
+@endif

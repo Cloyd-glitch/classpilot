@@ -1,5 +1,12 @@
 <?php
 
+use App\Http\Controllers\Academics\AcademicOverviewController;
+use App\Http\Controllers\Academics\GradeLevelController;
+use App\Http\Controllers\Academics\SchoolClassController;
+use App\Http\Controllers\Academics\SchoolYearController;
+use App\Http\Controllers\Academics\SectionController;
+use App\Http\Controllers\Academics\SubjectController;
+use App\Http\Controllers\Academics\TermController;
 use App\Http\Controllers\Admin\SchoolOverviewController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitationAcceptanceController;
@@ -65,6 +72,29 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
 
     Route::get('/settings/school', [SchoolSettingsController::class, 'edit'])->name('settings.school.edit');
     Route::patch('/settings/school', [SchoolSettingsController::class, 'update'])->name('settings.school.update');
+
+    Route::get('/academics', AcademicOverviewController::class)->name('academics.index');
+    Route::post('/academics/school-years', [SchoolYearController::class, 'store'])->name('academics.school-years.store');
+    Route::patch('/academics/school-years/{schoolYear}/current', [SchoolYearController::class, 'setCurrent'])->name('academics.school-years.current');
+    Route::delete('/academics/school-years/{schoolYear}', [SchoolYearController::class, 'destroy'])->name('academics.school-years.destroy');
+
+    Route::post('/academics/terms', [TermController::class, 'store'])->name('academics.terms.store');
+    Route::patch('/academics/terms/{term}/current', [TermController::class, 'setCurrent'])->name('academics.terms.current');
+    Route::delete('/academics/terms/{term}', [TermController::class, 'destroy'])->name('academics.terms.destroy');
+
+    Route::post('/academics/grade-levels', [GradeLevelController::class, 'store'])->name('academics.grade-levels.store');
+    Route::delete('/academics/grade-levels/{gradeLevel}', [GradeLevelController::class, 'destroy'])->name('academics.grade-levels.destroy');
+
+    Route::post('/academics/sections', [SectionController::class, 'store'])->name('academics.sections.store');
+    Route::delete('/academics/sections/{section}', [SectionController::class, 'destroy'])->name('academics.sections.destroy');
+
+    Route::post('/academics/subjects', [SubjectController::class, 'store'])->name('academics.subjects.store');
+    Route::delete('/academics/subjects/{subject}', [SubjectController::class, 'destroy'])->name('academics.subjects.destroy');
+
+    Route::get('/classes', [SchoolClassController::class, 'index'])->name('classes.index');
+    Route::post('/classes', [SchoolClassController::class, 'store'])->name('classes.store');
+    Route::get('/classes/{schoolClass}', [SchoolClassController::class, 'show'])->name('classes.show');
+    Route::delete('/classes/{schoolClass}', [SchoolClassController::class, 'destroy'])->name('classes.destroy');
 });
 
 Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function (): void {
