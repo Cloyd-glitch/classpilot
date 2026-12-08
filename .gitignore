@@ -22,6 +22,9 @@
 /storage/pail
 /vendor
 _ide_helper.php
+/playwright-report
+/test-results
+/blob-report
 Homestead.json
 Homestead.yaml
 Thumbs.db

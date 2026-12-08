@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test';
+
+test.describe('ClassPilot core browser flows', () => {
+    test('landing page loads and light/dark theme toggle persists', async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err.message));
+
+        await page.goto('/');
+        await expect(page.getByRole('heading', { name: 'ClassPilot' })).toBeVisible();
+
+        const toggle = page.getByRole('button', { name: 'Toggle color theme' });
+        const wasDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+        await toggle.click();
+
+        const isDarkAfterClick = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+        expect(isDarkAfterClick).toBe(!wasDark);
+
+        await page.reload();
+        const isDarkAfterReload = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+        expect(isDarkAfterReload).toBe(isDarkAfterClick);
+        expect(errors).toEqual([]);
+    });
+
+    test('school sign-up, academic setup, and sign-out work end-to-end', async ({ page }) => {
+        const unique = Date.now();
+        const slug = `e2e-${unique}`;
+        const email = `principal-${unique}@e2e.test`;
+
+        await page.goto('/register-school');
+        await page.getByLabel('School name').fill(`E2E Academy ${unique}`);
+        await page.getByLabel('School subdomain slug').fill(slug);
+        await page.getByLabel('Administrator name').fill('Principal E2E');
+        await page.getByLabel('Administrator email').fill(email);
+        await page.getByLabel('Password', { exact: true }).fill('StrongPass123!');
+        await page.getByLabel('Confirm password').fill('StrongPass123!');
+        await page.getByRole('button', { name: 'Create school workspace' }).click();
+
+        await expect(page).toHaveURL(/\/dashboard$/);
+        await expect(page.getByRole('heading', { name: `E2E Academy ${unique}` })).toBeVisible();
+
+        await page.getByRole('link', { name: 'Academics' }).first().click();
+        await expect(page).toHaveURL(/\/academics$/);
+        await expect(page.getByRole('heading', { name: 'Academic Structure' })).toBeVisible();
+
+        await page.getByRole('button', { name: 'Sign out' }).click();
+        await expect(page).toHaveURL(/\/login$/);
+    });
+});
