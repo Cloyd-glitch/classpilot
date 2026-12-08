@@ -73,7 +73,7 @@ php artisan queue:work
 
 ## Running Tests & Linter
 
-Tests execute against the separate `classpilot_test` PostgreSQL database configured in `phpunit.xml`:
+Tests execute against the separate `classpilot_test` PostgreSQL database configured in `phpunit.xml`. `npm run test:e2e` automatically refreshes/seeds `classpilot_test` and boots an isolated server on `http://127.0.0.1:8099`:
 
 ```powershell
 php artisan test --compact
