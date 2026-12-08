@@ -102,4 +102,20 @@ class School extends Model
     {
         return $this->hasMany(Guardian::class);
     }
+
+    /**
+     * @return HasMany<SchoolEvent, $this>
+     */
+    public function schoolEvents(): HasMany
+    {
+        return $this->hasMany(SchoolEvent::class);
+    }
+
+    /**
+     * @return HasMany<Announcement, $this>
+     */
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class);
+    }
 }
