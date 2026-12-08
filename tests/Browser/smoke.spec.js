@@ -89,4 +89,45 @@ test.describe('ClassPilot core browser flows', () => {
 
         expect(errors).toEqual([]);
     });
+
+    test('seeded admin can schedule recurring calendar event and publish pinned announcement', async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err.message));
+
+        await page.goto('/login');
+        await page.getByLabel('Email address').fill('admin@lincoln.test');
+        await page.getByLabel('Password').fill('password');
+        await page.getByRole('button', { name: 'Sign in' }).click();
+
+        await expect(page).toHaveURL(/\/dashboard$/);
+
+        // Schedule recurring calendar event
+        await page.getByRole('link', { name: 'Calendar' }).first().click();
+        await expect(page).toHaveURL(/\/calendar$/);
+
+        await page.getByLabel('Event Title').fill('E2E Faculty Huddle');
+        await page.getByLabel('Recurrence').selectOption('weekly');
+        await page.getByRole('button', { name: 'Add Event' }).click();
+
+        await expect(page.getByRole('status').last()).toContainText("Event 'E2E Faculty Huddle' added to calendar.");
+        await expect(page.getByText('E2E Faculty Huddle').first()).toBeVisible();
+
+        // Publish pinned announcement
+        await page.getByRole('link', { name: 'Announcements' }).first().click();
+        await expect(page).toHaveURL(/\/announcements$/);
+
+        await page.getByLabel('Title').fill('E2E Campus Notice');
+        await page.getByLabel('Message').fill('Please review the updated academic calendar.');
+        await page.getByLabel('Pin announcement to top').check();
+        await page.getByRole('button', { name: 'Publish Announcement' }).click();
+
+        await expect(page.getByRole('status').last()).toContainText("Announcement 'E2E Campus Notice' published");
+        await expect(page.getByRole('heading', { name: 'E2E Campus Notice' })).toBeVisible();
+
+        // Confirm dashboard shows the pinned announcement
+        await page.getByRole('link', { name: 'Dashboard' }).first().click();
+        await expect(page.getByRole('heading', { name: 'E2E Campus Notice' })).toBeVisible();
+
+        expect(errors).toEqual([]);
+    });
 });
