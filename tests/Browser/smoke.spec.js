@@ -45,4 +45,48 @@ test.describe('ClassPilot core browser flows', () => {
         await page.getByRole('button', { name: 'Sign out' }).click();
         await expect(page).toHaveURL(/\/login$/);
     });
+
+    test('seeded teacher can record attendance and enter gradebook scores via Livewire', async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err.message));
+
+        await page.goto('/login');
+        await page.getByLabel('Email address').fill('teacher@lincoln.test');
+        await page.getByLabel('Password').fill('password');
+        await page.getByRole('button', { name: 'Sign in' }).click();
+
+        await expect(page).toHaveURL(/\/dashboard$/);
+        await page.getByRole('link', { name: 'Classes' }).first().click();
+        await expect(page).toHaveURL(/\/classes$/);
+
+        // Quick-mark attendance
+        await page.getByRole('link', { name: 'Attendance' }).first().click();
+        await expect(page).toHaveURL(/\/classes\/\d+\/attendance$/);
+        await expect(page.getByText('Student, Alex').first()).toBeVisible();
+
+        await page.getByRole('button', { name: 'Mark All Present' }).click();
+        await page.getByRole('button', { name: 'Save Attendance' }).click();
+        await expect(page.getByRole('status').last()).toContainText('Attendance saved for');
+
+        // Configure gradebook category, assessment, and save score
+        await page.getByRole('link', { name: 'Gradebook' }).first().click();
+        await expect(page).toHaveURL(/\/classes\/\d+\/gradebook$/);
+
+        await page.getByLabel('Name').fill('Quizzes');
+        await page.getByLabel('Weight (%)').fill('100');
+        await page.locator('form[wire\\:submit="addCategory"] button[type="submit"]').click();
+        await expect(page.getByText("Category 'Quizzes' added.")).toBeVisible();
+
+        await page.getByLabel('Title').fill('E2E Quiz 1');
+        await page.getByLabel('Max Points').fill('50');
+        await page.locator('form[wire\\:submit="addAssessment"] button[type="submit"]').click();
+        await expect(page.getByText("Assessment 'E2E Quiz 1' created.")).toBeVisible();
+
+        await page.getByLabel('E2E Quiz 1 score for Alex Student').fill('45');
+        await page.getByRole('button', { name: 'Save Scores' }).click();
+        await expect(page.getByText('90.00%')).toBeVisible();
+        await expect(page.getByText('A-', { exact: true })).toBeVisible();
+
+        expect(errors).toEqual([]);
+    });
 });
