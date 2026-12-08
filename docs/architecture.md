@@ -30,8 +30,8 @@ Defined in [`App\Enums\UserRole`](../app/Enums/UserRole.php):
 | `super_admin` | Platform (`school_id = null`) | Views and activates/deactivates tenant schools on `/admin/schools` |
 | `school_admin` | Single School | Full tenant administration (settings, team, invitations, academics, students, imports) |
 | `teacher` | Single School | Accesses assigned classes, students in those classes, attendance, and gradebook |
-| `student` | Single School | Views calendar/announcements and personal student records (full dedicated portal in M5) |
-| `parent` | Single School | Views calendar/announcements and linked children's records (full dedicated portal in M5) |
+| `student` | Single School | Read-only student portal (`/portal`: attendance logs, published grades, calendar, announcements) |
+| `parent` | Single School | Read-only family portal (`/portal`: linked children switcher, attendance logs, published grades, calendar, announcements) |
 
 ## Queues & Background Work
 

@@ -339,4 +339,4 @@ erDiagram
 
 ## Planned Extensions
 
-- **M5–M10**: Student/parent portals, queued report card PDFs, Stripe billing, AI quiz generator, essay review signals.
+- **M6–M10**: Queued report card PDFs, Stripe billing, AI quiz generator, essay review signals, launch hardening.
