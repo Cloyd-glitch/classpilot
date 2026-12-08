@@ -32,6 +32,11 @@ erDiagram
     schools ||--o{ student_imports : "tracks"
     users ||--o{ student_imports : "uploaded_by"
     student_imports ||--o{ student_import_rows : "parses"
+    schools ||--o{ audit_logs : "records"
+    users ||--o{ audit_logs : "acted_by"
+    school_classes ||--o{ attendance_sessions : "takes_attendance"
+    attendance_sessions ||--o{ attendance_records : "logs"
+    students ||--o{ attendance_records : "marked_in"
 
     schools {
         bigint id PK
@@ -195,8 +200,41 @@ erDiagram
         boolean is_valid
         string status
     }
+
+    audit_logs {
+        bigint id PK
+        bigint school_id FK
+        bigint actor_user_id FK "nullable"
+        string event
+        string auditable_type
+        bigint auditable_id
+        jsonb old_values
+        jsonb new_values
+        timestamp created_at
+    }
+
+    attendance_sessions {
+        bigint id PK
+        bigint school_id FK
+        bigint school_class_id FK
+        bigint recorded_by_user_id FK
+        date recorded_date
+        timestamp deleted_at
+    }
+
+    attendance_records {
+        bigint id PK
+        bigint school_id FK
+        bigint attendance_session_id FK
+        bigint school_class_id FK
+        bigint student_id FK
+        string status
+        string remarks
+        timestamp notified_at
+        timestamp deleted_at
+    }
 ```
 
 ## Planned Extensions
 
-- **M3+**: `attendance_sessions`, `attendance_records`, `assessment_categories`, `assessments`, `scores`, `audit_logs`.
+- **M3 Gradebook (Next Section)**: `assessment_categories`, `assessments`, `assessment_scores`, `term_grade_formulas`.

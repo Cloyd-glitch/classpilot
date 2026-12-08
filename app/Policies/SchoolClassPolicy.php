@@ -40,4 +40,14 @@ class SchoolClassPolicy
     {
         return $user->isSchoolAdmin() && $user->school_id === $schoolClass->school_id;
     }
+
+    public function manageAttendance(User $user, SchoolClass $schoolClass): bool
+    {
+        return $this->view($user, $schoolClass);
+    }
+
+    public function manageGradebook(User $user, SchoolClass $schoolClass): bool
+    {
+        return $this->view($user, $schoolClass);
+    }
 }

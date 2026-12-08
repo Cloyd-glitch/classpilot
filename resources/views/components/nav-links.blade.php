@@ -45,6 +45,12 @@
         </a>
     @endcan
 
+    @can('viewAny', \App\Models\AuditLog::class)
+        <a href="{{ route('audit-logs.index') }}" class="{{ $baseClass }} {{ request()->routeIs('audit-logs.*') ? $activeClass : $idleClass }}">
+            Audit Log
+        </a>
+    @endcan
+
     @if ($school)
         @can('viewSettings', $school)
             <a href="{{ route('settings.school.edit') }}" class="{{ $baseClass }} {{ request()->routeIs('settings.school.*') ? $activeClass : $idleClass }}">

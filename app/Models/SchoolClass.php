@@ -67,4 +67,20 @@ class SchoolClass extends Model
             ->withPivot(['school_id', 'status', 'enrolled_at', 'dropped_at'])
             ->withTimestamps();
     }
+
+    /**
+     * @return HasMany<AttendanceSession, $this>
+     */
+    public function attendanceSessions(): HasMany
+    {
+        return $this->hasMany(AttendanceSession::class);
+    }
+
+    /**
+     * @return HasMany<AttendanceRecord, $this>
+     */
+    public function attendanceRecords(): HasMany
+    {
+        return $this->hasMany(AttendanceRecord::class);
+    }
 }

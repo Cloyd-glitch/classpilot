@@ -102,6 +102,9 @@
                                 <td class="px-4 py-2.5 text-[var(--cp-text)]">{{ $schoolClass->teacher->name }}</td>
                                 <td class="px-4 py-2.5 text-[var(--cp-text-muted)]">{{ $schoolClass->room ?? '—' }}</td>
                                 <td class="px-4 py-2.5 text-right space-x-2 whitespace-nowrap">
+                                    <a href="{{ route('classes.attendance.index', $schoolClass) }}" class="px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)]">
+                                        Attendance
+                                    </a>
                                     <a href="{{ route('classes.show', $schoolClass) }}" class="px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)]">
                                         Open
                                     </a>

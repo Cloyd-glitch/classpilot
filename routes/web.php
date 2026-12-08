@@ -8,6 +8,8 @@ use App\Http\Controllers\Academics\SectionController;
 use App\Http\Controllers\Academics\SubjectController;
 use App\Http\Controllers\Academics\TermController;
 use App\Http\Controllers\Admin\SchoolOverviewController;
+use App\Http\Controllers\Attendance\ClassAttendanceController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitationAcceptanceController;
 use App\Http\Controllers\Auth\SchoolRegistrationController;
@@ -98,7 +100,10 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::get('/classes', [SchoolClassController::class, 'index'])->name('classes.index');
     Route::post('/classes', [SchoolClassController::class, 'store'])->name('classes.store');
     Route::get('/classes/{schoolClass}', [SchoolClassController::class, 'show'])->name('classes.show');
+    Route::get('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'index'])->name('classes.attendance.index');
     Route::delete('/classes/{schoolClass}', [SchoolClassController::class, 'destroy'])->name('classes.destroy');
+
+    Route::get('/audit-logs', AuditLogController::class)->name('audit-logs.index');
 
     Route::post('/classes/{schoolClass}/enrollments', [EnrollmentController::class, 'store'])->name('classes.enrollments.store');
     Route::post('/classes/{schoolClass}/enrollments/sync-section', [EnrollmentController::class, 'syncSection'])->name('classes.enrollments.sync-section');

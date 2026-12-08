@@ -17,6 +17,11 @@
                 </p>
             </div>
             <div class="flex items-center gap-2">
+                @can('manageAttendance', $schoolClass)
+                    <a href="{{ route('classes.attendance.index', $schoolClass) }}" class="px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-surface)] hover:bg-[var(--cp-surface-muted)]">
+                        Attendance
+                    </a>
+                @endcan
                 @can('create', [\App\Models\Enrollment::class, $schoolClass])
                     <form method="POST" action="{{ route('classes.enrollments.sync-section', $schoolClass) }}">
                         @csrf

@@ -11,6 +11,7 @@ use App\Http\Requests\Students\UpdateStudentRequest;
 use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
+use App\Services\Attendance\AttendanceSummaryService;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -75,7 +76,7 @@ class StudentController extends Controller
         return redirect()->route('students.show', $student)->with('status', "Added student {$student->fullName()}.");
     }
 
-    public function show(Student $student): View
+    public function show(Student $student, AttendanceSummaryService $attendanceSummaryService): View
     {
         Gate::authorize('view', $student);
 
@@ -90,6 +91,7 @@ class StudentController extends Controller
 
         return view('students.show', [
             'student' => $student,
+            'attendanceSummary' => $attendanceSummaryService->forStudent($student),
             'sections' => Section::query()->with(['gradeLevel', 'schoolYear'])->orderBy('name')->get(),
             'statuses' => StudentStatus::cases(),
             'relationships' => GuardianRelationship::cases(),
