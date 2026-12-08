@@ -18,6 +18,7 @@ use App\Http\Controllers\Calendar\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Grades\ClassGradebookController;
 use App\Http\Controllers\Grades\SchoolFormulaController;
+use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Students\EnrollmentController;
 use App\Http\Controllers\Students\GuardianLinkController;
 use App\Http\Controllers\Students\StudentController;
@@ -72,6 +73,7 @@ Route::middleware('auth')->group(function (): void {
 
 Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/portal', [PortalController::class, 'index'])->name('portal.index');
 
     Route::get('/team', [TeamController::class, 'index'])->name('team.index');
     Route::patch('/team/members/{member}', [TeamController::class, 'update'])->name('team.members.update');

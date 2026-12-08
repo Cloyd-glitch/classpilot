@@ -25,28 +25,7 @@
             </div>
         </div>
 
-        <section class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div class="rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] p-4">
-                <div class="text-xs text-[var(--cp-text-muted)]">Present</div>
-                <div class="mt-1 text-lg font-semibold text-[var(--cp-success)]">{{ $attendanceSummary['present'] }}</div>
-            </div>
-            <div class="rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] p-4">
-                <div class="text-xs text-[var(--cp-text-muted)]">Late</div>
-                <div class="mt-1 text-lg font-semibold text-[var(--cp-warning)]">{{ $attendanceSummary['late'] }}</div>
-            </div>
-            <div class="rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] p-4">
-                <div class="text-xs text-[var(--cp-text-muted)]">Absent</div>
-                <div class="mt-1 text-lg font-semibold text-[var(--cp-danger)]">{{ $attendanceSummary['absent'] }}</div>
-            </div>
-            <div class="rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] p-4">
-                <div class="text-xs text-[var(--cp-text-muted)]">Excused</div>
-                <div class="mt-1 text-lg font-semibold text-[var(--cp-primary)]">{{ $attendanceSummary['excused'] }}</div>
-            </div>
-            <div class="rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] p-4">
-                <div class="text-xs text-[var(--cp-text-muted)]">Attendance Rate</div>
-                <div class="mt-1 text-lg font-semibold text-[var(--cp-text)]">{{ $attendanceSummary['rate'] !== null ? $attendanceSummary['rate'].'%' : '—' }}</div>
-            </div>
-        </section>
+        <x-attendance-summary-cards :summary="$attendanceSummary" />
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
             @can('update', $student)

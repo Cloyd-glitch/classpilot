@@ -18,7 +18,36 @@
                     </a>
                 </div>
             @endcan
+
+            @can('viewPortal', \App\Models\Student::class)
+                <a href="{{ route('portal.index') }}" class="px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary)] text-white hover:bg-[var(--cp-primary-hover)]">
+                    {{ $user->isParent() ? 'Open Family Portal' : 'Open My Portal' }}
+                </a>
+            @endcan
         </div>
+
+        @if ($user->can('viewPortal', \App\Models\Student::class) && $primaryPortalSummary !== null)
+            <section class="rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] p-5 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <p class="text-xs font-medium uppercase tracking-wide text-[var(--cp-text-muted)]">
+                        {{ $user->isParent() ? 'Family Academic Snapshot' : 'Your Academic Snapshot' }}
+                    </p>
+                    <h2 class="mt-1 text-base font-semibold text-[var(--cp-text)]">
+                        {{ $primaryPortalSummary['student']->fullName() }}
+                        @if ($portalStudents->count() > 1)
+                            <span class="text-xs font-normal text-[var(--cp-text-muted)]">+ {{ $portalStudents->count() - 1 }} more linked child(ren)</span>
+                        @endif
+                    </h2>
+                    <p class="mt-0.5 text-xs text-[var(--cp-text-muted)]">
+                        Enrolled classes: {{ $primaryPortalSummary['enrolledCount'] }}
+                        &middot; Attendance rate: {{ $primaryPortalSummary['attendance']['rate'] !== null ? $primaryPortalSummary['attendance']['rate'].'%' : 'No attendance recorded' }}
+                    </p>
+                </div>
+                <a href="{{ route('portal.index', ['student_id' => $primaryPortalSummary['student']->id]) }}" class="px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)]">
+                    View Grades &amp; Attendance
+                </a>
+            </section>
+        @endif
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <div class="rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] p-5">

@@ -21,6 +21,12 @@
         Dashboard
     </a>
 
+    @can('viewPortal', \App\Models\Student::class)
+        <a href="{{ route('portal.index') }}" class="{{ $baseClass }} {{ request()->routeIs('portal.*') ? $activeClass : $idleClass }}">
+            {{ $user->isParent() ? 'Family Portal' : 'My Portal' }}
+        </a>
+    @endcan
+
     @can('viewAny', \App\Models\SchoolEvent::class)
         <a href="{{ route('calendar.index') }}" class="{{ $baseClass }} {{ request()->routeIs('calendar.*') ? $activeClass : $idleClass }}">
             Calendar

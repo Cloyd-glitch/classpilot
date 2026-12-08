@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EnrollmentStatus;
 use App\Models\Announcement;
 use App\Models\Invitation;
 use App\Models\SchoolEvent;
+use App\Models\Student;
 use App\Models\User;
+use App\Services\Attendance\AttendanceSummaryService;
 use App\Services\Calendar\EventRecurrenceExpander;
 use App\Services\Communication\TenantScopeVisibility;
+use App\Services\Portal\StudentPortalService;
 use App\Services\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
@@ -20,6 +24,8 @@ class DashboardController extends Controller
         TenantContext $tenantContext,
         EventRecurrenceExpander $expander,
         TenantScopeVisibility $visibility,
+        StudentPortalService $portalService,
+        AttendanceSummaryService $attendanceSummaryService,
     ): View {
         /** @var User $user */
         $user = $request->user();
@@ -52,6 +58,11 @@ class DashboardController extends Controller
                 ->values()
             : collect();
 
+        $portalStudents = $user->can('viewPortal', Student::class)
+            ? $portalService->accessibleStudents($user)
+            : collect();
+        $primaryPortalStudent = $portalStudents->first();
+
         return view('dashboard', [
             'user' => $user,
             'school' => $school,
@@ -62,6 +73,16 @@ class DashboardController extends Controller
                 : 0,
             'upcomingEvents' => $upcomingEvents,
             'recentAnnouncements' => $recentAnnouncements,
+            'portalStudents' => $portalStudents,
+            'primaryPortalSummary' => $primaryPortalStudent !== null
+                ? [
+                    'student' => $primaryPortalStudent,
+                    'attendance' => $attendanceSummaryService->forStudent($primaryPortalStudent),
+                    'enrolledCount' => $primaryPortalStudent->enrollments()
+                        ->where('status', EnrollmentStatus::Enrolled)
+                        ->count(),
+                ]
+                : null,
         ]);
     }
 }

@@ -14,6 +14,13 @@ class StudentPolicy
         return $user->hasRole(UserRole::SchoolAdmin, UserRole::Teacher);
     }
 
+    public function viewPortal(User $user): bool
+    {
+        return $user->is_active
+            && $user->school_id !== null
+            && $user->hasRole(UserRole::Student, UserRole::Parent);
+    }
+
     public function view(User $user, Student $student): bool
     {
         if ($user->school_id !== $student->school_id) {
