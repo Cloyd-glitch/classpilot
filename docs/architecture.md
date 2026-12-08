@@ -43,4 +43,19 @@ Slow or external work (invitation emails, CSV import preview parsing, CSV commit
 - **Rate Limiting**: `login` (5/min per email + IP), `register-school` (5/min per IP), and `invitations-accept` (10/min per IP) configured in [`AppServiceProvider`](../app/Providers/AppServiceProvider.php).
 - **Same-Tenant Foreign Keys**: Form requests validate referenced foreign keys with `Rule::exists(...)->where('school_id', ...)` via [`TenantFormRequest`](../app/Http/Requests/Concerns/TenantFormRequest.php) so forged IDs from another school fail validation (`422`).
 - **CSV Upload & Export Hardening**: Imported CSV files are stored on the private disk (`storage/app/private/imports/{school_id}`), and downloadable error reports neutralize spreadsheet formula prefixes (`=`, `+`, `-`, `@`, tab, CR).
+- **Soft Deletes & Immutable Audit Logging**: Attendance records, attendance sessions, grading formulas, assessment categories, assessments, and assessment scores use `SoftDeletes` plus the [`Auditable`](../app/Models/Concerns/Auditable.php) trait writing old/new diffs to `audit_logs`.
+- **Accessible Attendance Indicators**: Attendance statuses (`present`, `late`, `absent`, `excused`) always render icon + label + semantic token color via [`attendance-badge.blade.php`](../resources/views/components/attendance-badge.blade.php).
 - **Design Tokens**: Light and dark themes use CSS custom properties (`--cp-*`) in [`resources/css/app.css`](../resources/css/app.css) with WCAG AA contrast, visible `:focus-visible` states, `16px+` base text, and `prefers-reduced-motion` support.
+
+## Term-Grade Computation
+
+[`TermGradeCalculator`](../app/Services/Grades/TermGradeCalculator.php) resolves each class's active [`TermGradeFormula`](../app/Models/TermGradeFormula.php) (per-class override → school default → built-in default):
+- **Weighted Categories**: Computes points-weighted percentages inside each category (applying optional `drop_lowest` when graded count exceeds `drop_lowest`), then divides the weighted sum by the sum of weights of categories that have countable items so mid-term partial grades scale accurately.
+- **Total Points**: Sums earned and max points across all countable assessments.
+- **Missing Score Policies**: `exclude` omits ungraded assessments; `zero` counts ungraded assessments as `0`, while `is_excused` assessments are always omitted under both policies.
+
+## Testing & CI/CD
+
+- **Pest Suites** (`phpunit.xml`): `tests/Unit` (pure domain math), `tests/Feature` (HTTP, Livewire, policies, multi-tenant isolation), and `tests/Integration` (end-to-end pipelines including real Redis queue worker execution).
+- **Browser E2E** (`tests/Browser`): Playwright Chromium tests against live `php artisan serve` + PostgreSQL + Redis.
+- **GitHub Actions**: [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) runs `Validate application`, `Feature & integration tests (postgres + redis)`, `Browser tests (chromium)`, `Docker container build`, and optional deploy webhook; [`.github/workflows/security.yml`](../.github/workflows/security.yml) runs `composer audit` and `npm audit`.

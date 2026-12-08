@@ -9,7 +9,7 @@ Multi-tenant school management SaaS built with **Laravel 13**, **PostgreSQL 16**
 | **M0** | Repo setup, Docker Compose, GitHub Actions CI, Postgres/Redis connected, base theme tokens | Done |
 | **M1** | Tenancy core (`SchoolScope`, `ResolveTenant`), school sign-up, auth, rate limits, queued invitations, role policies, isolation tests | Done |
 | **M2** | Academic structure (`SchoolYear`, `Term`, `GradeLevel`, `Section`, `Subject`, `SchoolClass`, `Enrollment`), student/guardian records, queued CSV import (preview + error report) | Done |
-| **M3** | Attendance tracking & gradebook with term-grade calculation | Planned |
+| **M3** | Attendance quick-mark (`present`/`late`/`absent`/`excused`), summaries, queued guardian absence notifications, weighted gradebook, configurable term-grade engine, audit log, integration + Playwright browser tests, multi-job CI/CD | Done |
 | **M4** | Calendar/recurring events, announcements, and email notifications | Planned |
 | **M5** | Student and parent read-only portals | Planned |
 | **M6–M10** | Report card PDFs via queue, Stripe billing (Cashier), AI quiz generator, essay review signals, launch hardening | Planned |
@@ -77,5 +77,6 @@ Tests execute against the separate `classpilot_test` PostgreSQL database configu
 
 ```powershell
 php artisan test --compact
+npm run test:e2e
 ./vendor/bin/pint --format agent
 ```

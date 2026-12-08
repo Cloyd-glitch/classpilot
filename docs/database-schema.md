@@ -37,6 +37,13 @@ erDiagram
     school_classes ||--o{ attendance_sessions : "takes_attendance"
     attendance_sessions ||--o{ attendance_records : "logs"
     students ||--o{ attendance_records : "marked_in"
+    school_classes ||--o{ assessment_categories : "organizes"
+    school_classes ||--o{ assessments : "schedules"
+    assessment_categories ||--o{ assessments : "groups"
+    assessments ||--o{ assessment_scores : "records"
+    students ||--o{ assessment_scores : "earns"
+    schools ||--o{ term_grade_formulas : "configures"
+    school_classes ||--o| term_grade_formulas : "optional_override"
 
     schools {
         bigint id PK
@@ -233,8 +240,57 @@ erDiagram
         timestamp notified_at
         timestamp deleted_at
     }
+
+    term_grade_formulas {
+        bigint id PK
+        bigint school_id FK
+        bigint school_class_id FK "nullable override"
+        string name
+        string computation_mode
+        string missing_score_policy
+        smallint round_precision
+        jsonb letter_scale
+        boolean is_active
+        timestamp deleted_at
+    }
+
+    assessment_categories {
+        bigint id PK
+        bigint school_id FK
+        bigint school_class_id FK
+        string name
+        decimal weight
+        smallint drop_lowest
+        smallint sort_order
+        timestamp deleted_at
+    }
+
+    assessments {
+        bigint id PK
+        bigint school_id FK
+        bigint school_class_id FK
+        bigint assessment_category_id FK
+        string title
+        decimal max_points
+        date due_date
+        boolean is_published
+        timestamp deleted_at
+    }
+
+    assessment_scores {
+        bigint id PK
+        bigint school_id FK
+        bigint assessment_id FK
+        bigint student_id FK
+        decimal points_earned
+        boolean is_excused
+        string remarks
+        timestamp graded_at
+        timestamp deleted_at
+    }
 ```
 
 ## Planned Extensions
 
-- **M3 Gradebook (Next Section)**: `assessment_categories`, `assessments`, `assessment_scores`, `term_grade_formulas`.
+- **M4**: `calendar_events`, `announcements`, `announcement_reads`.
+- **M5–M10**: Student/parent portals, queued report card PDFs, Stripe billing, AI quiz generator, essay review signals.
