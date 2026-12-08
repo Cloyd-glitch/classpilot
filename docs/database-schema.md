@@ -2,7 +2,7 @@
 
 All tenant-owned tables carry a non-null `school_id` foreign key referencing `schools.id` and are queried through `SchoolScope`. (Only `users.school_id` is nullable, exclusively for platform `super_admin` accounts.)
 
-## Current Schema (M1 & M2 Academic Structure)
+## Current Schema (M1–M4)
 
 ```mermaid
 erDiagram
@@ -44,6 +44,9 @@ erDiagram
     students ||--o{ assessment_scores : "earns"
     schools ||--o{ term_grade_formulas : "configures"
     school_classes ||--o| term_grade_formulas : "optional_override"
+    schools ||--o{ school_events : "schedules"
+    school_events ||--o{ event_reminder_dispatches : "reminds"
+    schools ||--o{ announcements : "broadcasts"
 
     schools {
         bigint id PK
@@ -288,9 +291,52 @@ erDiagram
         timestamp graded_at
         timestamp deleted_at
     }
+
+    school_events {
+        bigint id PK
+        bigint school_id FK
+        bigint created_by_user_id FK
+        bigint section_id FK "nullable"
+        bigint school_class_id FK "nullable"
+        string title
+        string category
+        timestamp starts_at
+        timestamp ends_at
+        string recurrence_frequency
+        smallint recurrence_interval
+        date recurrence_until
+        smallint recurrence_count
+        boolean send_reminder_email
+        smallint reminder_minutes_before
+        timestamp deleted_at
+    }
+
+    event_reminder_dispatches {
+        bigint id PK
+        bigint school_id FK
+        bigint school_event_id FK
+        date occurrence_date
+        timestamp sent_at
+        int recipients_count
+    }
+
+    announcements {
+        bigint id PK
+        bigint school_id FK
+        bigint author_user_id FK
+        bigint section_id FK "nullable"
+        bigint school_class_id FK "nullable"
+        string title
+        text body
+        string audience
+        boolean is_pinned
+        timestamp published_at
+        timestamp email_dispatched_at
+        int email_recipients_count
+        timestamp deleted_at
+    }
 ```
 
 ## Planned Extensions
 
-- **M4**: `calendar_events`, `announcements`, `announcement_reads`.
 - **M5–M10**: Student/parent portals, queued report card PDFs, Stripe billing, AI quiz generator, essay review signals.

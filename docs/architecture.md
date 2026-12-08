@@ -30,8 +30,8 @@ Defined in [`App\Enums\UserRole`](../app/Enums/UserRole.php):
 | `super_admin` | Platform (`school_id = null`) | Views and activates/deactivates tenant schools on `/admin/schools` |
 | `school_admin` | Single School | Full tenant administration (settings, team, invitations, academics, students, imports) |
 | `teacher` | Single School | Accesses assigned classes, students in those classes, attendance, and gradebook |
-| `student` | Single School | Read-only student portal (M5) |
-| `parent` | Single School | Read-only parent portal for linked children only (M5) |
+| `student` | Single School | Views calendar/announcements and personal student records (full dedicated portal in M5) |
+| `parent` | Single School | Views calendar/announcements and linked children's records (full dedicated portal in M5) |
 
 ## Queues & Background Work
 
@@ -53,6 +53,12 @@ Slow or external work (invitation emails, CSV import preview parsing, CSV commit
 - **Weighted Categories**: Computes points-weighted percentages inside each category (applying optional `drop_lowest` when graded count exceeds `drop_lowest`), then divides the weighted sum by the sum of weights of categories that have countable items so mid-term partial grades scale accurately.
 - **Total Points**: Sums earned and max points across all countable assessments.
 - **Missing Score Policies**: `exclude` omits ungraded assessments; `zero` counts ungraded assessments as `0`, while `is_excused` assessments are always omitted under both policies.
+
+## Calendar, Announcements & Scheduled Reminders
+
+- **Recurrence Expansion**: [`EventRecurrenceExpander`](../app/Services/Calendar/EventRecurrenceExpander.php) expands `SchoolEvent` rules (`none`, `daily`, `weekly`, `monthly` with interval, `recurrence_until`, and `recurrence_count`) dynamically inside the visible date window in each school's configured timezone (`$school->timezone`).
+- **Audience Scoping & Deduplication**: [`TenantScopeVisibility`](../app/Services/Communication/TenantScopeVisibility.php) enforces school-wide, staff-only, student/parent, section, and class visibility in policies, views, and dashboard widgets; [`AudienceRecipientResolver`](../app/Services/Communication/AudienceRecipientResolver.php) compiles deduplicated active user, student, and guardian emails for queued delivery via `SendAnnouncementEmailJob` and `DispatchUpcomingEventRemindersJob`.
+- **Scheduled Reminders**: [`classpilot:send-event-reminders`](../app/Console/Commands/SendUpcomingEventRemindersCommand.php) runs every 15 minutes via [`routes/console.php`](../routes/console.php) and records idempotent rows in `event_reminder_dispatches`.
 
 ## Testing & CI/CD
 
