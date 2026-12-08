@@ -14,6 +14,8 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitationAcceptanceController;
 use App\Http\Controllers\Auth\SchoolRegistrationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Grades\ClassGradebookController;
+use App\Http\Controllers\Grades\SchoolFormulaController;
 use App\Http\Controllers\Students\EnrollmentController;
 use App\Http\Controllers\Students\GuardianLinkController;
 use App\Http\Controllers\Students\StudentController;
@@ -78,6 +80,7 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
 
     Route::get('/settings/school', [SchoolSettingsController::class, 'edit'])->name('settings.school.edit');
     Route::patch('/settings/school', [SchoolSettingsController::class, 'update'])->name('settings.school.update');
+    Route::patch('/settings/school/formula', [SchoolFormulaController::class, 'update'])->name('settings.school.formula.update');
 
     Route::get('/academics', AcademicOverviewController::class)->name('academics.index');
     Route::post('/academics/school-years', [SchoolYearController::class, 'store'])->name('academics.school-years.store');
@@ -101,6 +104,7 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::post('/classes', [SchoolClassController::class, 'store'])->name('classes.store');
     Route::get('/classes/{schoolClass}', [SchoolClassController::class, 'show'])->name('classes.show');
     Route::get('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'index'])->name('classes.attendance.index');
+    Route::get('/classes/{schoolClass}/gradebook', [ClassGradebookController::class, 'index'])->name('classes.gradebook.index');
     Route::delete('/classes/{schoolClass}', [SchoolClassController::class, 'destroy'])->name('classes.destroy');
 
     Route::get('/audit-logs', AuditLogController::class)->name('audit-logs.index');

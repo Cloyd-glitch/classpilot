@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['school_id', 'term_id', 'section_id', 'subject_id', 'teacher_id', 'room'])]
@@ -82,5 +83,29 @@ class SchoolClass extends Model
     public function attendanceRecords(): HasMany
     {
         return $this->hasMany(AttendanceRecord::class);
+    }
+
+    /**
+     * @return HasMany<AssessmentCategory, $this>
+     */
+    public function assessmentCategories(): HasMany
+    {
+        return $this->hasMany(AssessmentCategory::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<Assessment, $this>
+     */
+    public function assessments(): HasMany
+    {
+        return $this->hasMany(Assessment::class)->orderBy('due_date')->orderBy('id');
+    }
+
+    /**
+     * @return HasOne<TermGradeFormula, $this>
+     */
+    public function gradeFormula(): HasOne
+    {
+        return $this->hasOne(TermGradeFormula::class);
     }
 }

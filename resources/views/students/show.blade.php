@@ -179,19 +179,24 @@
                             <th class="px-4 py-2 font-medium">Term</th>
                             <th class="px-4 py-2 font-medium">Teacher</th>
                             <th class="px-4 py-2 font-medium">Status</th>
+                            <th class="px-4 py-2 font-medium text-right">Term Grade</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-[var(--cp-border)]">
                         @forelse ($student->enrollments as $enrollment)
+                            @php($grade = $termGrades->get($enrollment->school_class_id, ['percentage' => null, 'letter_grade' => null]))
                             <tr>
                                 <td class="px-4 py-2 font-medium">{{ $enrollment->schoolClass->subject->code }} · {{ $enrollment->schoolClass->subject->name }}</td>
                                 <td class="px-4 py-2 text-[var(--cp-text-muted)]">{{ $enrollment->schoolClass->term->name }}</td>
                                 <td class="px-4 py-2 text-[var(--cp-text-muted)]">{{ $enrollment->schoolClass->teacher->name }}</td>
                                 <td class="px-4 py-2 text-[var(--cp-text)]">{{ $enrollment->status->label() }}</td>
+                                <td class="px-4 py-2 text-right font-semibold">
+                                    {{ $grade['percentage'] !== null ? $grade['percentage'].'% ('.$grade['letter_grade'].')' : '—' }}
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="px-4 py-4 text-center text-[var(--cp-text-muted)]">Not enrolled in any classes yet.</td>
+                                <td colspan="5" class="px-4 py-4 text-center text-[var(--cp-text-muted)]">Not enrolled in any classes yet.</td>
                             </tr>
                         @endforelse
                     </tbody>

@@ -22,6 +22,11 @@
                         Attendance
                     </a>
                 @endcan
+                @can('manageGradebook', $schoolClass)
+                    <a href="{{ route('classes.gradebook.index', $schoolClass) }}" class="px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-surface)] hover:bg-[var(--cp-surface-muted)]">
+                        Gradebook
+                    </a>
+                @endcan
                 @can('create', [\App\Models\Enrollment::class, $schoolClass])
                     <form method="POST" action="{{ route('classes.enrollments.sync-section', $schoolClass) }}">
                         @csrf

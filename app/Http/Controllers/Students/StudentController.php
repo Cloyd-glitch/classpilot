@@ -12,6 +12,7 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\Attendance\AttendanceSummaryService;
+use App\Services\Grades\TermGradeCalculator;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,8 +77,11 @@ class StudentController extends Controller
         return redirect()->route('students.show', $student)->with('status', "Added student {$student->fullName()}.");
     }
 
-    public function show(Student $student, AttendanceSummaryService $attendanceSummaryService): View
-    {
+    public function show(
+        Student $student,
+        AttendanceSummaryService $attendanceSummaryService,
+        TermGradeCalculator $termGradeCalculator,
+    ): View {
         Gate::authorize('view', $student);
 
         $student->load([
@@ -89,9 +93,16 @@ class StudentController extends Controller
             'enrollments.schoolClass.teacher',
         ]);
 
+        $termGrades = $student->enrollments->mapWithKeys(
+            fn ($enrollment): array => [
+                $enrollment->school_class_id => $termGradeCalculator->calculateForStudent($enrollment->schoolClass, $student),
+            ],
+        );
+
         return view('students.show', [
             'student' => $student,
             'attendanceSummary' => $attendanceSummaryService->forStudent($student),
+            'termGrades' => $termGrades,
             'sections' => Section::query()->with(['gradeLevel', 'schoolYear'])->orderBy('name')->get(),
             'statuses' => StudentStatus::cases(),
             'relationships' => GuardianRelationship::cases(),

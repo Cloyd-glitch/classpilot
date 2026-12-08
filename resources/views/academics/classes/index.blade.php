@@ -105,6 +105,9 @@
                                     <a href="{{ route('classes.attendance.index', $schoolClass) }}" class="px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)]">
                                         Attendance
                                     </a>
+                                    <a href="{{ route('classes.gradebook.index', $schoolClass) }}" class="px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)]">
+                                        Gradebook
+                                    </a>
                                     <a href="{{ route('classes.show', $schoolClass) }}" class="px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)]">
                                         Open
                                     </a>

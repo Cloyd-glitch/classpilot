@@ -86,4 +86,12 @@ class Student extends Model
     {
         return $this->hasMany(AttendanceRecord::class);
     }
+
+    /**
+     * @return HasMany<AssessmentScore, $this>
+     */
+    public function assessmentScores(): HasMany
+    {
+        return $this->hasMany(AssessmentScore::class);
+    }
 }
