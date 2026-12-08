@@ -130,4 +130,28 @@ test.describe('ClassPilot core browser flows', () => {
 
         expect(errors).toEqual([]);
     });
+
+    test('seeded parent can view Family Portal read-only and cannot access admin routes', async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err.message));
+
+        await page.goto('/login');
+        await page.getByLabel('Email address').fill('parent@lincoln.test');
+        await page.getByLabel('Password').fill('password');
+        await page.getByRole('button', { name: 'Sign in' }).click();
+
+        await expect(page).toHaveURL(/\/dashboard$/);
+        await expect(page.getByRole('link', { name: 'Open Family Portal' })).toBeVisible();
+
+        await page.getByRole('link', { name: 'Open Family Portal' }).click();
+        await expect(page).toHaveURL(/\/portal$/);
+        await expect(page.getByRole('heading', { name: 'Family Portal' })).toBeVisible();
+        await expect(page.getByText('Read-Only')).toBeVisible();
+        await expect(page.getByText('Alex Student')).toBeVisible();
+        await expect(page.getByText('Jordan Parent (Guardian)')).toBeVisible();
+
+        const forbiddenResponse = await page.goto('/students');
+        expect(forbiddenResponse?.status()).toBe(403);
+        expect(errors).toEqual([]);
+    });
 });
