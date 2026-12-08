@@ -8,11 +8,13 @@ use App\Http\Controllers\Academics\SectionController;
 use App\Http\Controllers\Academics\SubjectController;
 use App\Http\Controllers\Academics\TermController;
 use App\Http\Controllers\Admin\SchoolOverviewController;
+use App\Http\Controllers\Announcements\AnnouncementController;
 use App\Http\Controllers\Attendance\ClassAttendanceController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitationAcceptanceController;
 use App\Http\Controllers\Auth\SchoolRegistrationController;
+use App\Http\Controllers\Calendar\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Grades\ClassGradebookController;
 use App\Http\Controllers\Grades\SchoolFormulaController;
@@ -124,6 +126,17 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
 
     Route::post('/students/{student}/guardians', [GuardianLinkController::class, 'store'])->name('students.guardians.store');
     Route::delete('/students/{student}/guardians/{guardian}', [GuardianLinkController::class, 'destroy'])->name('students.guardians.destroy');
+
+    Route::get('/calendar', [CalendarController::class, 'index'])->name('calendar.index');
+    Route::post('/calendar/events', [CalendarController::class, 'store'])->name('calendar.events.store');
+    Route::patch('/calendar/events/{schoolEvent}', [CalendarController::class, 'update'])->name('calendar.events.update');
+    Route::delete('/calendar/events/{schoolEvent}', [CalendarController::class, 'destroy'])->name('calendar.events.destroy');
+
+    Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+    Route::post('/announcements', [AnnouncementController::class, 'store'])->name('announcements.store');
+    Route::patch('/announcements/{announcement}/pin', [AnnouncementController::class, 'togglePin'])->name('announcements.pin');
+    Route::post('/announcements/{announcement}/send-email', [AnnouncementController::class, 'sendEmail'])->name('announcements.send-email');
+    Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
 });
 
 Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function (): void {

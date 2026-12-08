@@ -36,6 +36,7 @@ class DatabaseSeeder extends Seeder
             SchoolSeeder::class,
             AcademicSeeder::class,
             StudentSeeder::class,
+            CalendarSeeder::class,
         ]);
     }
 }

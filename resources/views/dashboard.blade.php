@@ -43,5 +43,71 @@
                 </p>
             </div>
         </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <section class="rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] overflow-hidden">
+                <div class="px-5 py-4 border-b border-[var(--cp-border)] flex items-center justify-between gap-2">
+                    <h2 class="text-base font-semibold text-[var(--cp-text)]">Upcoming Events (Next 14 Days)</h2>
+                    <a href="{{ route('calendar.index') }}" class="text-xs font-medium text-[var(--cp-primary)] hover:underline">
+                        Open Calendar
+                    </a>
+                </div>
+                <div class="divide-y divide-[var(--cp-border)]">
+                    @forelse ($upcomingEvents as $occurrence)
+                        @php($event = $occurrence['event'])
+                        <div class="px-5 py-3.5 flex items-start justify-between gap-3">
+                            <div class="space-y-1 min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <x-event-category-badge :category="$event->category" />
+                                    <span class="font-medium text-sm text-[var(--cp-text)] truncate">{{ $event->title }}</span>
+                                </div>
+                                <p class="text-xs text-[var(--cp-text-muted)]">
+                                    {{ $occurrence['starts_at']->format('D, M j · g:i A') }}
+                                    @if ($event->location)
+                                        &middot; {{ $event->location }}
+                                    @endif
+                                    &middot; {{ $event->scopeLabel() }}
+                                </p>
+                            </div>
+                        </div>
+                    @empty
+                        <p class="px-5 py-6 text-sm text-[var(--cp-text-muted)]">
+                            No scheduled events in the next 14 days.
+                        </p>
+                    @endforelse
+                </div>
+            </section>
+
+            <section class="rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] overflow-hidden">
+                <div class="px-5 py-4 border-b border-[var(--cp-border)] flex items-center justify-between gap-2">
+                    <h2 class="text-base font-semibold text-[var(--cp-text)]">Latest Announcements</h2>
+                    <a href="{{ route('announcements.index') }}" class="text-xs font-medium text-[var(--cp-primary)] hover:underline">
+                        View All
+                    </a>
+                </div>
+                <div class="divide-y divide-[var(--cp-border)]">
+                    @forelse ($recentAnnouncements as $announcement)
+                        <article class="px-5 py-3.5 space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                @if ($announcement->is_pinned)
+                                    <span class="inline-flex px-2 py-0.5 text-xs font-medium rounded-[var(--cp-radius-sm)] bg-[var(--cp-warning-soft)] text-[var(--cp-warning)]">
+                                        Pinned
+                                    </span>
+                                @endif
+                                <h3 class="text-sm font-medium text-[var(--cp-text)]">{{ $announcement->title }}</h3>
+                            </div>
+                            <p class="text-xs text-[var(--cp-text-muted)] line-clamp-2">{{ $announcement->body }}</p>
+                            <p class="text-xs text-[var(--cp-text-muted)]">
+                                {{ $announcement->audienceSummary() }} &middot; {{ $announcement->author?->name ?? 'School Office' }}
+                            </p>
+                        </article>
+                    @empty
+                        <p class="px-5 py-6 text-sm text-[var(--cp-text-muted)]">
+                            No announcements posted yet.
+                        </p>
+                    @endforelse
+                </div>
+            </section>
+        </div>
     </div>
 </x-layouts.app>

@@ -21,6 +21,18 @@
         Dashboard
     </a>
 
+    @can('viewAny', \App\Models\SchoolEvent::class)
+        <a href="{{ route('calendar.index') }}" class="{{ $baseClass }} {{ request()->routeIs('calendar.*') ? $activeClass : $idleClass }}">
+            Calendar
+        </a>
+    @endcan
+
+    @can('viewAny', \App\Models\Announcement::class)
+        <a href="{{ route('announcements.index') }}" class="{{ $baseClass }} {{ request()->routeIs('announcements.*') ? $activeClass : $idleClass }}">
+            Announcements
+        </a>
+    @endcan
+
     @can('viewAny', \App\Models\SchoolClass::class)
         <a href="{{ route('classes.index') }}" class="{{ $baseClass }} {{ request()->routeIs('classes.*') ? $activeClass : $idleClass }}">
             Classes
