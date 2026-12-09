@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\School;
+use App\Models\User;
+use App\Services\Navigation\NavigationBuilder;
 use App\Services\TenantContext;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -53,9 +56,28 @@ class HandleInertiaRequests extends Middleware
                 'id' => $school->id,
                 'name' => $school->name,
             ],
+            'nav' => app(NavigationBuilder::class)->for($user, $school),
+            'billing' => $this->billingProps($user, $school),
             'flash' => [
                 'status' => $request->session()->get('status'),
             ],
+        ];
+    }
+
+    /**
+     * @return array{warning: bool, url: ?string}
+     */
+    private function billingProps(?User $user, ?School $school): array
+    {
+        $warning = $user !== null
+            && $school !== null
+            && $user->isSchoolAdmin()
+            && ! $school->hasActiveSubscription()
+            && filled(config('billing.price_id'));
+
+        return [
+            'warning' => $warning,
+            'url' => $warning ? route('billing.edit') : null,
         ];
     }
 }

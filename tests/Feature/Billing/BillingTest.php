@@ -2,6 +2,7 @@
 
 use App\Models\School;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 use Stripe\ApiRequestor;
 use Stripe\HttpClient\ClientInterface;
 
@@ -57,7 +58,7 @@ it('warns school admins when no subscription plan is configured', function (): v
     $this->actingAs($admin)
         ->get('/dashboard')
         ->assertOk()
-        ->assertDontSee('does not have an active subscription');
+        ->assertInertia(fn (Assert $page) => $page->where('billing.warning', false));
 });
 
 it('shows a billing warning to admins of unsubscribed schools', function (): void {
@@ -67,7 +68,7 @@ it('shows a billing warning to admins of unsubscribed schools', function (): voi
     $this->actingAs($admin)
         ->get('/dashboard')
         ->assertOk()
-        ->assertSee('does not have an active subscription');
+        ->assertInertia(fn (Assert $page) => $page->where('billing.warning', true));
 });
 
 it('does not warn teachers about the missing subscription', function (): void {
@@ -77,7 +78,7 @@ it('does not warn teachers about the missing subscription', function (): void {
     $this->actingAs($teacher)
         ->get('/dashboard')
         ->assertOk()
-        ->assertDontSee('does not have an active subscription');
+        ->assertInertia(fn (Assert $page) => $page->where('billing.warning', false));
 });
 
 it('hides the warning once the subscription is active', function (): void {
@@ -94,7 +95,7 @@ it('hides the warning once the subscription is active', function (): void {
     $this->actingAs($admin)
         ->get('/dashboard')
         ->assertOk()
-        ->assertDontSee('does not have an active subscription');
+        ->assertInertia(fn (Assert $page) => $page->where('billing.warning', false));
 });
 
 it('redirects the admin to Stripe checkout for the configured plan', function (): void {

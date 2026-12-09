@@ -14,11 +14,24 @@ export interface FlashMessages {
     status?: string | null;
 }
 
+export interface NavItem {
+    label: string;
+    href: string;
+    icon: string;
+}
+
+export interface BillingProps {
+    warning: boolean;
+    url: string | null;
+}
+
 export interface SharedData {
     auth: {
         user: User | null;
     };
     school: School | null;
+    nav: NavItem[];
+    billing: BillingProps;
     flash: FlashMessages;
     [key: string]: unknown;
 }

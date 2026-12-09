@@ -85,12 +85,6 @@ parameters:
 			path: app/Jobs/CommitStudentImportJob.php
 
 		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Jobs/DispatchUpcomingEventRemindersJob.php
-
-		-
 			message: '#^Anonymous function has an unused use \$generator\.$#'
 			identifier: closure.unusedUse
 			count: 1
