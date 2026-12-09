@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AttendanceStatus;
+use App\Enums\EnrollmentStatus;
 use App\Enums\ReportExportStatus;
 use App\Enums\ReportType;
 use App\Jobs\GenerateReportExportJob;
@@ -13,6 +14,7 @@ use App\Models\Enrollment;
 use App\Models\ReportExport;
 use App\Models\School;
 use App\Models\SchoolClass;
+use App\Models\SchoolYear;
 use App\Models\Scopes\SchoolScope;
 use App\Models\Section;
 use App\Models\Student;
@@ -21,6 +23,7 @@ use App\Models\User;
 use App\Services\Reports\AttendanceSummaryReportBuilder;
 use App\Services\Reports\ReportCardBuilder;
 use App\Services\Reports\ReportExportGenerator;
+use App\Services\Reports\ReportPdfRenderer;
 use App\Services\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
@@ -336,4 +339,100 @@ it('deletes the stored file when an export is deleted or pruned after the retent
     Storage::disk('local')->assertMissing($deleted->storage_path);
     Storage::disk('local')->assertMissing($expired->storage_path);
     Storage::disk('local')->assertExists($recent->storage_path);
+});
+
+it('keeps report card attendance for a dropped class out regardless of who else is in the export', function (): void {
+    $school = School::factory()->create();
+    $keptClass = SchoolClass::factory()->forSchool($school)->create();
+    $droppedClass = SchoolClass::factory()->forSchool($school)->create([
+        'term_id' => $keptClass->term_id,
+        'section_id' => $keptClass->section_id,
+    ]);
+    $student = Student::factory()->forSchool($school)->create();
+    $classmate = Student::factory()->forSchool($school)->create();
+    Enrollment::factory()->forClass($keptClass)->create(['student_id' => $student->id]);
+    Enrollment::factory()->forClass($droppedClass)->create(['student_id' => $student->id, 'status' => EnrollmentStatus::Dropped]);
+    Enrollment::factory()->forClass($droppedClass)->create(['student_id' => $classmate->id]);
+
+    recordAttendance($keptClass, $student, '2026-10-05', AttendanceStatus::Present);
+    recordAttendance($droppedClass, $student, '2026-10-05', AttendanceStatus::Absent);
+
+    $attendanceFor = fn (array $studentIds): array => app(TenantContext::class)->runForSchool($school, function () use ($keptClass, $studentIds, $student): array {
+        $cards = app(ReportCardBuilder::class)->build(
+            Term::query()->findOrFail($keptClass->term_id),
+            Student::query()->whereKey($studentIds)->get(),
+        );
+
+        return collect($cards)->firstOrFail(fn (array $card): bool => $card['student']->is($student))['attendance'];
+    });
+
+    $alone = $attendanceFor([$student->id]);
+
+    expect($alone)->toMatchArray(['present' => 1, 'absent' => 0, 'total' => 1])
+        ->and($attendanceFor([$student->id, $classmate->id]))->toBe($alone);
+});
+
+it('lists archived students with attendance so rows add up to the class total', function (): void {
+    $school = School::factory()->create();
+    $schoolClass = SchoolClass::factory()->forSchool($school)->create();
+    $active = Student::factory()->forSchool($school)->create();
+    $archived = Student::factory()->forSchool($school)->create();
+    $archivedWithoutRecords = Student::factory()->forSchool($school)->create();
+
+    foreach ([$active, $archived, $archivedWithoutRecords] as $student) {
+        Enrollment::factory()->forClass($schoolClass)->create(['student_id' => $student->id]);
+    }
+
+    recordAttendance($schoolClass, $active, '2026-10-05', AttendanceStatus::Present);
+    recordAttendance($schoolClass, $archived, '2026-10-05', AttendanceStatus::Absent);
+    $archived->delete();
+    $archivedWithoutRecords->delete();
+
+    $report = app(TenantContext::class)->runForSchool(
+        $school,
+        fn (): array => app(AttendanceSummaryReportBuilder::class)->build($schoolClass),
+    );
+
+    expect(collect($report['rows'])->map(fn (array $row): int => $row['student']->id)->sort()->values()->all())
+        ->toBe(collect([$active->id, $archived->id])->sort()->values()->all())
+        ->and($report['totals'])->toMatchArray(['present' => 1, 'absent' => 1, 'total' => 2]);
+});
+
+it('builds section report cards from the term roster so transferred students stay on their old term', function (): void {
+    $school = School::factory()->create();
+    $schoolClass = SchoolClass::factory()->forSchool($school)->create();
+    $newSection = Section::factory()->forSchool($school)->create();
+    $transferred = Student::factory()->forSchool($school)->create(['section_id' => $newSection->id]);
+    $neverEnrolled = Student::factory()->forSchool($school)->create(['section_id' => $schoolClass->section_id]);
+    Enrollment::factory()->forClass($schoolClass)->create(['student_id' => $transferred->id]);
+
+    $reportExport = ReportExport::factory()->forSchool($school)->create([
+        'type' => ReportType::ReportCard,
+        'term_id' => $schoolClass->term_id,
+        'section_id' => $schoolClass->section_id,
+        'school_class_id' => null,
+    ]);
+
+    $this->mock(ReportPdfRenderer::class)
+        ->shouldReceive('render')
+        ->once()
+        ->withArgs(fn (string $view, array $data): bool => collect($data['cards'])
+            ->map(fn (array $card): int => $card['student']->id)
+            ->all() === [$transferred->id])
+        ->andReturn('%PDF-1.7');
+
+    GenerateReportExportJob::dispatchSync($reportExport->id, $school->id);
+
+    expect(reportExportsFor($school)->sole()->status)->toBe(ReportExportStatus::Completed)
+        ->and($neverEnrolled->section_id)->toBe($schoolClass->section_id);
+});
+
+it('still opens the reports page after a school year is archived', function (): void {
+    $school = School::factory()->create();
+    $admin = User::factory()->forSchool($school)->schoolAdmin()->create();
+    $schoolClass = SchoolClass::factory()->forSchool($school)->create();
+
+    SchoolYear::query()->withoutGlobalScope(SchoolScope::class)->where('school_id', $school->id)->get()->each->delete();
+
+    $this->actingAs($admin)->get('/reports')->assertOk();
 });
