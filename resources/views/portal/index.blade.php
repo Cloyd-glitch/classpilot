@@ -163,6 +163,37 @@
                 @endforelse
             </section>
 
+            <section class="space-y-4" aria-labelledby="portal-report-cards-heading">
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h2 id="portal-report-cards-heading" class="text-lg font-semibold text-[var(--cp-text)]">Report Cards</h2>
+                        <p class="mt-1 text-xs text-[var(--cp-text-muted)]">Download a PDF of published grades and attendance for a term.</p>
+                    </div>
+                    @if ($reportCardTerms->isNotEmpty())
+                        <form method="POST" action="{{ route('portal.report-cards.store') }}" class="flex flex-wrap items-end gap-2">
+                            @csrf
+                            <input type="hidden" name="student_id" value="{{ $selectedStudent->id }}">
+                            <div>
+                                <label for="portal_report_term" class="block text-xs font-medium text-[var(--cp-text)]">Term</label>
+                                <select id="portal_report_term" name="term_id" required class="mt-1 block rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-bg)] px-2.5 py-1.5 text-sm">
+                                    @foreach ($reportCardTerms as $term)
+                                        <option value="{{ $term->id }}">{{ $term->schoolYear->name }} — {{ $term->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <button type="submit" class="px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary)] text-white hover:bg-[var(--cp-primary-hover)] cursor-pointer">
+                                Generate Report Card
+                            </button>
+                        </form>
+                    @endif
+                </div>
+                @error('term_id')
+                    <p role="alert" class="text-xs text-[var(--cp-danger)]">{{ $message }}</p>
+                @enderror
+
+                <livewire:reports.report-export-list :student-id="$selectedStudent->id" :key="'portal-reports-'.$selectedStudent->id" />
+            </section>
+
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <section class="lg:col-span-2 rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] overflow-hidden">
                     <div class="px-5 py-4 border-b border-[var(--cp-border)]">

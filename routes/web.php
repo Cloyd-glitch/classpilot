@@ -19,6 +19,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Grades\ClassGradebookController;
 use App\Http\Controllers\Grades\SchoolFormulaController;
 use App\Http\Controllers\Portal\PortalController;
+use App\Http\Controllers\Portal\PortalReportCardController;
+use App\Http\Controllers\Reports\ReportExportController;
 use App\Http\Controllers\Students\EnrollmentController;
 use App\Http\Controllers\Students\GuardianLinkController;
 use App\Http\Controllers\Students\StudentController;
@@ -74,6 +76,16 @@ Route::middleware('auth')->group(function (): void {
 Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/portal', [PortalController::class, 'index'])->name('portal.index');
+    Route::post('/portal/report-cards', [PortalReportCardController::class, 'store'])
+        ->middleware('throttle:report-exports')
+        ->name('portal.report-cards.store');
+
+    Route::get('/reports', [ReportExportController::class, 'index'])->name('reports.index');
+    Route::post('/reports', [ReportExportController::class, 'store'])
+        ->middleware('throttle:report-exports')
+        ->name('reports.store');
+    Route::get('/reports/{reportExport}/download', [ReportExportController::class, 'download'])->name('reports.download');
+    Route::delete('/reports/{reportExport}', [ReportExportController::class, 'destroy'])->name('reports.destroy');
 
     Route::get('/team', [TeamController::class, 'index'])->name('team.index');
     Route::patch('/team/members/{member}', [TeamController::class, 'update'])->name('team.members.update');
