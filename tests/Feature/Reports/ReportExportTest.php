@@ -260,7 +260,7 @@ it('builds report cards from published assessments only and term attendance', fu
     expect($html)->toContain($student->fullName())
         ->toContain('90.00%')
         ->toContain('Exams')
-        ->toContain($school->name);
+        ->toContain(e($school->name));
 });
 
 it('builds attendance summaries limited to the requested date range', function (): void {

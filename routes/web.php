@@ -21,6 +21,7 @@ use App\Http\Controllers\Grades\ClassGradebookController;
 use App\Http\Controllers\Grades\SchoolFormulaController;
 use App\Http\Controllers\Portal\PortalController;
 use App\Http\Controllers\Portal\PortalReportCardController;
+use App\Http\Controllers\Quizzes\QuizController;
 use App\Http\Controllers\Reports\ReportExportController;
 use App\Http\Controllers\Students\EnrollmentController;
 use App\Http\Controllers\Students\GuardianLinkController;
@@ -124,6 +125,13 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::get('/classes', [SchoolClassController::class, 'index'])->name('classes.index');
     Route::post('/classes', [SchoolClassController::class, 'store'])->name('classes.store');
     Route::get('/classes/{schoolClass}', [SchoolClassController::class, 'show'])->name('classes.show');
+    Route::get('/classes/{schoolClass}/quizzes', [QuizController::class, 'index'])->name('classes.quizzes.index');
+    Route::post('/classes/{schoolClass}/quizzes', [QuizController::class, 'store'])
+        ->middleware('throttle:quiz-generation')
+        ->name('classes.quizzes.store');
+    Route::get('/quizzes/{quiz}', [QuizController::class, 'show'])->name('quizzes.show');
+    Route::get('/quizzes/{quiz}/print', [QuizController::class, 'print'])->name('quizzes.print');
+    Route::delete('/quizzes/{quiz}', [QuizController::class, 'destroy'])->name('quizzes.destroy');
     Route::get('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'index'])->name('classes.attendance.index');
     Route::get('/classes/{schoolClass}/gradebook', [ClassGradebookController::class, 'index'])->name('classes.gradebook.index');
     Route::delete('/classes/{schoolClass}', [SchoolClassController::class, 'destroy'])->name('classes.destroy');
