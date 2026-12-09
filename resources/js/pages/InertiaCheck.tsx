@@ -15,8 +15,8 @@ export default function InertiaCheck({ auth, school, flash }: PageProps) {
                 <dd className="text-[var(--cp-text)]">{flash.status ?? 'none'}</dd>
             </dl>
             <p className="text-sm text-[var(--cp-text-muted)]">
-                This page only proves the Inertia/React/TypeScript pipeline renders. The real app
-                shell arrives in P3.
+                This page only proves the Inertia/React/TypeScript pipeline renders. The app shell
+                is exercised by the dashboard.
             </p>
         </main>
     );

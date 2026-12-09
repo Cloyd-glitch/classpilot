@@ -15,7 +15,8 @@ use App\Services\Portal\StudentPortalService;
 use App\Services\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
@@ -26,7 +27,7 @@ class DashboardController extends Controller
         TenantScopeVisibility $visibility,
         StudentPortalService $portalService,
         AttendanceSummaryService $attendanceSummaryService,
-    ): View {
+    ): Response {
         /** @var User $user */
         $user = $request->user();
         $school = $tenantContext->school();
@@ -63,26 +64,63 @@ class DashboardController extends Controller
             : collect();
         $primaryPortalStudent = $portalStudents->first();
 
-        return view('dashboard', [
-            'user' => $user,
-            'school' => $school,
-            'timezone' => $timezone,
-            'activeMembersCount' => User::query()->where('is_active', true)->count(),
-            'pendingInvitationsCount' => $user->can('viewAny', Invitation::class)
-                ? Invitation::query()->pending()->count()
-                : 0,
-            'upcomingEvents' => $upcomingEvents,
-            'recentAnnouncements' => $recentAnnouncements,
-            'portalStudents' => $portalStudents,
-            'primaryPortalSummary' => $primaryPortalStudent !== null
-                ? [
-                    'student' => $primaryPortalStudent,
-                    'attendance' => $attendanceSummaryService->forStudent($primaryPortalStudent),
+        $canManageTeam = $user->can('viewAny', User::class);
+        $canViewPortal = $user->can('viewPortal', Student::class);
+
+        return Inertia::render('dashboard/Dashboard', [
+            'dashboard' => [
+                'roleLabel' => $user->role->label(),
+                'schoolName' => $school?->name,
+                'schoolSlug' => $school?->slug,
+                'timezone' => $timezone,
+                'activeMembersCount' => User::query()->where('is_active', true)->count(),
+                'pendingInvitationsCount' => $canManageTeam
+                    ? Invitation::query()->pending()->count()
+                    : null,
+                'canManageTeam' => $canManageTeam,
+                'canViewPortal' => $canViewPortal,
+                'isParent' => $user->isParent(),
+                'portalStudentsCount' => $portalStudents->count(),
+                'portal' => $primaryPortalStudent !== null ? [
+                    'studentId' => $primaryPortalStudent->id,
+                    'studentName' => $primaryPortalStudent->fullName(),
                     'enrolledCount' => $primaryPortalStudent->enrollments()
                         ->where('status', EnrollmentStatus::Enrolled)
                         ->count(),
-                ]
-                : null,
+                    'attendanceRate' => $attendanceSummaryService
+                        ->forStudent($primaryPortalStudent)['rate'] ?? null,
+                ] : null,
+                'events' => $upcomingEvents->map(fn (array $occurrence): array => $this->eventProps($occurrence))->all(),
+                'announcements' => $recentAnnouncements->map(fn (Announcement $announcement): array => [
+                    'title' => $announcement->title,
+                    'body' => $announcement->body,
+                    'isPinned' => (bool) $announcement->is_pinned,
+                    'audience' => $announcement->audienceSummary(),
+                    'author' => $announcement->author->name,
+                ])->all(),
+            ],
         ]);
+    }
+
+    /**
+     * @param  array{event: SchoolEvent, starts_at: CarbonImmutable}  $occurrence
+     * @return array{title: string, category: string, categoryLabel: string, startsAt: string, location: ?string, scope: string}
+     */
+    private function eventProps(array $occurrence): array
+    {
+        /** @var SchoolEvent $event */
+        $event = $occurrence['event'];
+        /** @var CarbonImmutable $startsAt */
+        $startsAt = $occurrence['starts_at'];
+        $category = $event->category;
+
+        return [
+            'title' => $event->title,
+            'category' => $category->value,
+            'categoryLabel' => $category->label(),
+            'startsAt' => $startsAt->format('D, M j · g:i A'),
+            'location' => $event->location,
+            'scope' => $event->scopeLabel(),
+        ];
     }
 }

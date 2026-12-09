@@ -14,6 +14,7 @@ use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\TenantContext;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('shows student portal with attendance log and only published assessments', function (): void {
     $school = School::factory()->create();
@@ -100,8 +101,9 @@ it('shows student portal with attendance log and only published assessments', fu
     $this->actingAs($studentUser)
         ->get('/dashboard')
         ->assertOk()
-        ->assertSee('Open My Portal')
-        ->assertSee('100%');
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('dashboard.canViewPortal', true)
+            ->where('dashboard.portal.attendanceRate', 100));
 
     $this->actingAs($studentUser)
         ->get('/portal')

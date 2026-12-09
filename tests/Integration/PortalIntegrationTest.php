@@ -15,6 +15,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Services\TenantContext;
 use Carbon\CarbonImmutable;
+use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 
 it('propagates livewire attendance, published gradebook scores, announcements, and events to student and parent portals', function (): void {
@@ -127,7 +128,8 @@ it('propagates livewire attendance, published gradebook scores, announcements, a
     $this->actingAs($parentUser)
         ->get('/dashboard')
         ->assertOk()
-        ->assertSee('Open Family Portal')
-        ->assertSee('Science Project Showcase')
-        ->assertSee('Science Showcase Presentation');
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('dashboard.portal.studentName', 'Elena Reyes')
+            ->where('dashboard.announcements.0.title', 'Science Project Showcase')
+            ->where('dashboard.events.0.title', 'Science Showcase Presentation'));
 });
