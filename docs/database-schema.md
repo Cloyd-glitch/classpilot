@@ -2,7 +2,7 @@
 
 All tenant-owned tables carry a non-null `school_id` foreign key referencing `schools.id` and are queried through `SchoolScope`. (Only `users.school_id` is nullable, exclusively for platform `super_admin` accounts.)
 
-## Current Schema (M1–M7)
+## Current Schema (M1–M8)
 
 ```mermaid
 erDiagram
@@ -51,6 +51,9 @@ erDiagram
     users ||--o{ report_exports : "requested_by"
     schools ||--o{ subscriptions : "billed via"
     subscriptions ||--o{ subscription_items : "contains"
+    school_classes ||--o{ quizzes : "generates"
+    quizzes ||--o{ quiz_questions : "contains"
+    users ||--o{ quizzes : "created_by"
 
     schools {
         bigint id PK
@@ -87,6 +90,33 @@ erDiagram
         string meter_id "nullable"
         int quantity "nullable"
         string meter_event_name "nullable"
+    }
+
+    quizzes {
+        bigint id PK
+        bigint school_id FK
+        bigint school_class_id FK
+        bigint created_by_user_id FK
+        string title
+        text topic "nullable"
+        json question_types
+        string status
+        int question_count
+        string model "nullable"
+        text error_message "nullable"
+    }
+
+    quiz_questions {
+        bigint id PK
+        bigint school_id FK
+        bigint quiz_id FK
+        string type
+        text prompt
+        json options "nullable"
+        text correct_answer "nullable"
+        text explanation "nullable"
+        int points
+        int sort_order
     }
 
     users {
@@ -391,4 +421,4 @@ erDiagram
 
 ## Planned Extensions
 
-- **M8–M10**: AI quiz generator, essay review signals, launch hardening.
+- **M9–M10**: Essay review signals, launch hardening.

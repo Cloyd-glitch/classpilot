@@ -4,6 +4,8 @@ namespace App\Providers;
 
 use App\Auth\TenantUserProvider;
 use App\Models\School;
+use App\Services\Quizzes\AnthropicQuizAiClient;
+use App\Services\Quizzes\Contracts\QuizAiClient;
 use App\Services\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
@@ -23,6 +25,8 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->scoped(TenantContext::class);
+
+        $this->app->bind(QuizAiClient::class, AnthropicQuizAiClient::class);
     }
 
     /**
@@ -56,6 +60,10 @@ class AppServiceProvider extends ServiceProvider
 
         RateLimiter::for('report-exports', function (Request $request): Limit {
             return Limit::perMinute(10)->by((string) ($request->user()?->id ?? $request->ip()));
+        });
+
+        RateLimiter::for('quiz-generation', function (Request $request): Limit {
+            return Limit::perMinute(5)->by((string) ($request->user()?->id ?? $request->ip()));
         });
     }
 }

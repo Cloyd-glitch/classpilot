@@ -77,6 +77,14 @@ Slow or external work (invitation emails, CSV import preview parsing, CSV commit
 - **Warn-Only Enforcement**: billing does not gate any feature yet. School admins see a banner on every page while `billing.price_id` is configured and the school has no active subscription.
 - **Stripe Keys**: `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID`, `STRIPE_PLAN_NAME` in `.env` (`.env.example` documents them).
 
+## AI Quiz Generation (M8)
+
+- **Request → Queue → Questions**: teachers and admins open `/classes/{schoolClass}/quizzes`, pick a topic, question count, and types, and [`QuizController::store`](../app/Http/Controllers/Quizzes/QuizController.php) writes a `quizzes` row (`pending`) plus dispatches [`GenerateQuizJob`](../app/Jobs/GenerateQuizJob.php) (scalar IDs, `TenantContext::runForSchool`, `tries = 1`, 120s timeout). Requests are rate limited (`quiz-generation`, 5/min per user).
+- **Generation**: [`QuizGeneratorService`](../app/Services/Quizzes/QuizGeneratorService.php) builds a subject/grade-level-aware prompt and calls the [`QuizAiClient`](../app/Services/Quizzes/Contracts/QuizAiClient.php) contract — implemented by [`AnthropicQuizAiClient`](../app/Services/Quizzes/AnthropicQuizAiClient.php) via `anthropic-ai/sdk`. The JSON response is parsed defensively (fences stripped, malformed items dropped, results capped at the requested count) and stored as `quiz_questions` rows inside a transaction. Any failure marks the quiz `failed` with a generic message.
+- **Access**: quiz pages authorize through `SchoolClassPolicy::view`, so only the class's teacher or a school admin can generate, view, print, or delete quizzes. `SchoolScope` keeps quizzes isolated per school.
+- **Output**: `/quizzes/{quiz}` shows questions with the answer key; `/quizzes/{quiz}/print` renders a print-friendly student sheet (no answers) followed by a separate answer-key page.
+- **Config**: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (default `claude-haiku-4-5`), `ANTHROPIC_MAX_TOKENS` in `.env` ([`config/ai.php`](../config/ai.php)). Without a key, generation fails gracefully.
+
 ## Testing & CI/CD
 
 - **Pest Suites** (`phpunit.xml`): `tests/Unit` (pure domain math), `tests/Feature` (HTTP, Livewire, policies, multi-tenant isolation), and `tests/Integration` (end-to-end pipelines including real Redis queue worker execution).
