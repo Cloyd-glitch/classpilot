@@ -4,6 +4,7 @@ namespace App\Services\Reports;
 
 use App\Enums\EnrollmentStatus;
 use App\Models\Enrollment;
+use App\Models\Section;
 use App\Models\Student;
 use App\Models\Term;
 use App\Services\Attendance\AttendanceSummaryService;
@@ -19,16 +20,19 @@ class ReportCardBuilder
 
     /**
      * Build one report card per student for a term, using published assessments only.
+     * Given a section, each card is limited to that section's classes, so a section export
+     * never carries grades or attendance from classes outside the section it was authorized for.
      *
      * @param  Collection<int, Student>  $students
      * @return list<array{
      *   student: Student,
+     *   section: Section|null,
      *   subjects: list<array{code: string, name: string, teacher: string, percentage: float|null, letter_grade: string|null, categories: list<array{name: string, weight: float, percentage: float|null}>}>,
      *   general_average: float|null,
      *   attendance: array{present: int, late: int, absent: int, excused: int, total: int, rate: float|null}
      * }>
      */
-    public function build(Term $term, Collection $students): array
+    public function build(Term $term, Collection $students, ?Section $section = null): array
     {
         $students->loadMissing(['section.gradeLevel']);
         $studentIds = $students->pluck('id')->all();
@@ -36,10 +40,12 @@ class ReportCardBuilder
         $enrollments = $studentIds === []
             ? collect()
             : Enrollment::query()
-                ->with(['schoolClass.subject', 'schoolClass.teacher'])
+                ->with(['schoolClass.subject', 'schoolClass.teacher', 'schoolClass.section.gradeLevel'])
                 ->whereIn('student_id', $studentIds)
                 ->where('status', '!=', EnrollmentStatus::Dropped)
-                ->whereHas('schoolClass', fn ($query) => $query->where('term_id', $term->id))
+                ->whereHas('schoolClass', fn ($query) => $query
+                    ->where('term_id', $term->id)
+                    ->when($section !== null, fn ($classes) => $classes->where('section_id', $section->id)))
                 ->get();
 
         $classes = $enrollments->pluck('schoolClass')->unique('id')->keyBy('id');
@@ -56,7 +62,7 @@ class ReportCardBuilder
         $enrollmentsByStudent = $enrollments->groupBy('student_id');
 
         return $students
-            ->map(function (Student $student) use ($enrollmentsByStudent, $gradesByClass, $attendanceByStudent): array {
+            ->map(function (Student $student) use ($enrollmentsByStudent, $gradesByClass, $attendanceByStudent, $section): array {
                 $studentEnrollments = $enrollmentsByStudent->get($student->id, collect());
 
                 $subjects = $studentEnrollments
@@ -92,6 +98,7 @@ class ReportCardBuilder
 
                 return [
                     'student' => $student,
+                    'section' => $section ?? $this->termSection($studentEnrollments) ?? $student->section,
                     'subjects' => $subjects,
                     'general_average' => $graded !== [] ? round(array_sum($graded) / count($graded), 2) : null,
                     'attendance' => $this->attendanceSummaryService->combine(
@@ -103,5 +110,21 @@ class ReportCardBuilder
             })
             ->values()
             ->all();
+    }
+
+    /**
+     * The section the student attended most classes in during the term, which may differ from their current section.
+     *
+     * @param  Collection<int, Enrollment>  $enrollments
+     */
+    private function termSection(Collection $enrollments): ?Section
+    {
+        return $enrollments
+            ->map(fn (Enrollment $enrollment): ?Section => $enrollment->schoolClass->section)
+            ->filter()
+            ->groupBy('id')
+            ->sortByDesc(fn (Collection $sections): int => $sections->count())
+            ->first()
+            ?->first();
     }
 }

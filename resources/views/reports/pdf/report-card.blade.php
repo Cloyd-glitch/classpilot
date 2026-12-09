@@ -22,7 +22,7 @@
                 </tr>
                 <tr>
                     <td class="label">Section</td>
-                    <td>{{ $card['student']->section ? $card['student']->section->gradeLevel->name.' — '.$card['student']->section->name : 'Unassigned' }}</td>
+                    <td>{{ $card['section'] ? $card['section']->gradeLevel->name.' — '.$card['section']->name : 'Unassigned' }}</td>
                     <td class="label">Term dates</td>
                     <td>{{ $term->starts_on?->format('M j, Y') }} – {{ $term->ends_on?->format('M j, Y') }}</td>
                 </tr>

@@ -39,14 +39,22 @@ class ReportExportGenerator
             throw new RuntimeException('The term for this report card no longer exists.');
         }
 
+        $section = null;
+
         if ($reportExport->student_id !== null) {
             $students = Student::query()->whereKey($reportExport->student_id)->get();
         } elseif ($reportExport->section_id !== null) {
+            $section = $reportExport->section()->with('gradeLevel')->first();
+
+            if ($section === null) {
+                throw new RuntimeException('The section for this report card no longer exists.');
+            }
+
             $students = Student::query()
                 ->whereHas('enrollments', fn ($enrollments) => $enrollments
                     ->where('status', '!=', EnrollmentStatus::Dropped)
                     ->whereHas('schoolClass', fn ($schoolClasses) => $schoolClasses
-                        ->where('section_id', $reportExport->section_id)
+                        ->where('section_id', $section->id)
                         ->where('term_id', $term->id)))
                 ->orderBy('last_name')
                 ->orderBy('first_name')
@@ -58,7 +66,7 @@ class ReportExportGenerator
         return $this->pdfRenderer->render('reports.pdf.report-card', [
             'school' => $reportExport->school,
             'term' => $term,
-            'cards' => $this->reportCardBuilder->build($term, $students),
+            'cards' => $this->reportCardBuilder->build($term, $students, $section),
             'generatedAt' => now($reportExport->school->timezone),
         ]);
     }

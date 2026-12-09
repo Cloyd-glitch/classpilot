@@ -398,13 +398,20 @@ it('lists archived students with attendance so rows add up to the class total', 
         ->and($report['totals'])->toMatchArray(['present' => 1, 'absent' => 1, 'total' => 2]);
 });
 
-it('builds section report cards from the term roster so transferred students stay on their old term', function (): void {
+it('builds section report cards from the term roster and only from that section\'s classes', function (): void {
     $school = School::factory()->create();
     $schoolClass = SchoolClass::factory()->forSchool($school)->create();
     $newSection = Section::factory()->forSchool($school)->create();
     $transferred = Student::factory()->forSchool($school)->create(['section_id' => $newSection->id]);
     $neverEnrolled = Student::factory()->forSchool($school)->create(['section_id' => $schoolClass->section_id]);
+    $newSectionClass = SchoolClass::factory()->forSchool($school)->create([
+        'term_id' => $schoolClass->term_id,
+        'section_id' => $newSection->id,
+    ]);
     Enrollment::factory()->forClass($schoolClass)->create(['student_id' => $transferred->id]);
+    Enrollment::factory()->forClass($newSectionClass)->create(['student_id' => $transferred->id]);
+    recordAttendance($schoolClass, $transferred, '2026-10-05', AttendanceStatus::Present);
+    recordAttendance($newSectionClass, $transferred, '2026-10-05', AttendanceStatus::Absent);
 
     $reportExport = ReportExport::factory()->forSchool($school)->create([
         'type' => ReportType::ReportCard,
@@ -416,9 +423,15 @@ it('builds section report cards from the term roster so transferred students sta
     $this->mock(ReportPdfRenderer::class)
         ->shouldReceive('render')
         ->once()
-        ->withArgs(fn (string $view, array $data): bool => collect($data['cards'])
-            ->map(fn (array $card): int => $card['student']->id)
-            ->all() === [$transferred->id])
+        ->withArgs(function (string $view, array $data) use ($transferred, $schoolClass): bool {
+            $card = collect($data['cards'])->sole();
+
+            return $card['student']->is($transferred)
+                && $card['section']->id === $schoolClass->section_id
+                && array_column($card['subjects'], 'code') === [$schoolClass->subject->code]
+                && $card['attendance']['present'] === 1
+                && $card['attendance']['absent'] === 0;
+        })
         ->andReturn('%PDF-1.7');
 
     GenerateReportExportJob::dispatchSync($reportExport->id, $school->id);
