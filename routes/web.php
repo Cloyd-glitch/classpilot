@@ -17,6 +17,7 @@ use App\Http\Controllers\Auth\SchoolRegistrationController;
 use App\Http\Controllers\Billing\BillingController;
 use App\Http\Controllers\Calendar\CalendarController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Essays\EssayReviewController;
 use App\Http\Controllers\Grades\ClassGradebookController;
 use App\Http\Controllers\Grades\SchoolFormulaController;
 use App\Http\Controllers\Portal\PortalController;
@@ -132,6 +133,10 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::get('/quizzes/{quiz}', [QuizController::class, 'show'])->name('quizzes.show');
     Route::get('/quizzes/{quiz}/print', [QuizController::class, 'print'])->name('quizzes.print');
     Route::delete('/quizzes/{quiz}', [QuizController::class, 'destroy'])->name('quizzes.destroy');
+    Route::get('/classes/{schoolClass}/essay-review', [EssayReviewController::class, 'create'])->name('classes.essay-review.create');
+    Route::post('/classes/{schoolClass}/essay-review', [EssayReviewController::class, 'store'])
+        ->middleware('throttle:essay-reviews')
+        ->name('classes.essay-review.store');
     Route::get('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'index'])->name('classes.attendance.index');
     Route::get('/classes/{schoolClass}/gradebook', [ClassGradebookController::class, 'index'])->name('classes.gradebook.index');
     Route::delete('/classes/{schoolClass}', [SchoolClassController::class, 'destroy'])->name('classes.destroy');

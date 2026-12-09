@@ -5,14 +5,14 @@ namespace App\Services\Quizzes;
 use App\Enums\QuizQuestionType;
 use App\Enums\QuizStatus;
 use App\Models\Quiz;
-use App\Services\Quizzes\Contracts\QuizAiClient;
+use App\Services\AI\TextCompletionClient;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class QuizGeneratorService
 {
     public function __construct(
-        private readonly QuizAiClient $aiClient,
+        private readonly TextCompletionClient $aiClient,
     ) {}
 
     /**

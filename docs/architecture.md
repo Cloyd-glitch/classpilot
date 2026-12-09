@@ -85,6 +85,13 @@ Slow or external work (invitation emails, CSV import preview parsing, CSV commit
 - **Output**: `/quizzes/{quiz}` shows questions with the answer key; `/quizzes/{quiz}/print` renders a print-friendly student sheet (no answers) followed by a separate answer-key page.
 - **Config**: `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL` (default `claude-haiku-4-5`), `ANTHROPIC_MAX_TOKENS` in `.env` ([`config/ai.php`](../config/ai.php)). Without a key, generation fails gracefully.
 
+## AI Essay Review (M9)
+
+- **Synchronous review**: teachers and admins open `/classes/{schoolClass}/essay-review` from the class page, paste an essay (optionally with focus instructions), and [`EssayReviewController::store`](../app/Http/Controllers/Essays/EssayReviewController.php) returns the review inline — nothing is persisted. Requests are rate limited (`essay-reviews`, 10/min per user).
+- **Shared AI client**: both quizzes and essay review depend on the [`TextCompletionClient`](../app/Services/AI/TextCompletionClient.php) contract, implemented by [`AnthropicTextClient`](../app/Services/AI/AnthropicTextClient.php) (`anthropic-ai/sdk`). In tests it is swapped for a fake via `app()->instance(TextCompletionClient::class, ...)`.
+- **Review**: [`EssayReviewService`](../app/Services/Essays/EssayReviewService.php) sends the essay plus subject/grade-level context to Claude, which returns JSON with an overall 1–5 score, summary, strengths, improvements, and four rubric dimensions. The response is parsed defensively (fences stripped, scores clamped to 1–5, malformed dimensions dropped); unparseable responses redirect back with an error.
+- **Access**: same `SchoolClassPolicy::view` authorization as quizzes — the class's teacher or a school admin only; `SchoolScope` keeps classes isolated per school.
+
 ## Testing & CI/CD
 
 - **Pest Suites** (`phpunit.xml`): `tests/Unit` (pure domain math), `tests/Feature` (HTTP, Livewire, policies, multi-tenant isolation), and `tests/Integration` (end-to-end pipelines including real Redis queue worker execution).

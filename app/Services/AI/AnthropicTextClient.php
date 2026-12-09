@@ -1,19 +1,18 @@
 <?php
 
-namespace App\Services\Quizzes;
+namespace App\Services\AI;
 
 use Anthropic\Client;
-use App\Services\Quizzes\Contracts\QuizAiClient;
 use RuntimeException;
 
-class AnthropicQuizAiClient implements QuizAiClient
+class AnthropicTextClient implements TextCompletionClient
 {
     public function generate(string $systemPrompt, string $userPrompt): string
     {
         $apiKey = config('ai.anthropic.api_key');
 
         if (! is_string($apiKey) || $apiKey === '') {
-            throw new RuntimeException('AI quiz generation is not configured.');
+            throw new RuntimeException('AI features are not configured.');
         }
 
         $client = new Client(apiKey: $apiKey);
