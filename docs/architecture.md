@@ -35,12 +35,12 @@ Defined in [`App\Enums\UserRole`](../app/Enums/UserRole.php):
 
 ## Queues & Background Work
 
-Slow or external work (invitation emails, CSV import preview parsing, CSV commits, future PDF generation, notifications, AI calls) runs on **Redis** via `predis/predis` (`QUEUE_CONNECTION=redis` in `.env`, `sync` in `phpunit.xml` or `Queue::fake()` in feature tests). Queued jobs receive scalar IDs (`studentImportId`, `schoolId`) and restore context explicitly using `TenantContext::runForSchool($school, ...)` so `SerializesModels` never collides with `SchoolScope`.
+Slow or external work (invitation emails, CSV import preview parsing, CSV commits, report PDF generation, notifications, AI calls) runs on **Redis** via `predis/predis` (`QUEUE_CONNECTION=redis` in `.env`, `sync` in `phpunit.xml` or `Queue::fake()` in feature tests). Queued jobs receive scalar IDs (`studentImportId`, `schoolId`) and restore context explicitly using `TenantContext::runForSchool($school, ...)` so `SerializesModels` never collides with `SchoolScope`.
 
 ## Security Controls
 
 - **Hashed Invitation Tokens**: Raw 64-character invitation tokens are sent only in queued emails and stored as SHA-256 digests (`token_hash`). Acceptance runs inside a row-locked transaction (`lockForUpdate`).
-- **Rate Limiting**: `login` (5/min per email + IP), `register-school` (5/min per IP), and `invitations-accept` (10/min per IP) configured in [`AppServiceProvider`](../app/Providers/AppServiceProvider.php).
+- **Rate Limiting**: `login` (5/min per email + IP), `register-school` (5/min per IP), `invitations-accept` (10/min per IP), and `report-exports` (10/min per user) configured in [`AppServiceProvider`](../app/Providers/AppServiceProvider.php).
 - **Same-Tenant Foreign Keys**: Form requests validate referenced foreign keys with `Rule::exists(...)->where('school_id', ...)` via [`TenantFormRequest`](../app/Http/Requests/Concerns/TenantFormRequest.php) so forged IDs from another school fail validation (`422`).
 - **CSV Upload & Export Hardening**: Imported CSV files are stored on the private disk (`storage/app/private/imports/{school_id}`), and downloadable error reports neutralize spreadsheet formula prefixes (`=`, `+`, `-`, `@`, tab, CR).
 - **Soft Deletes & Immutable Audit Logging**: Attendance records, attendance sessions, grading formulas, assessment categories, assessments, and assessment scores use `SoftDeletes` plus the [`Auditable`](../app/Models/Concerns/Auditable.php) trait writing old/new diffs to `audit_logs`.
@@ -59,6 +59,15 @@ Slow or external work (invitation emails, CSV import preview parsing, CSV commit
 - **Recurrence Expansion**: [`EventRecurrenceExpander`](../app/Services/Calendar/EventRecurrenceExpander.php) expands `SchoolEvent` rules (`none`, `daily`, `weekly`, `monthly` with interval, `recurrence_until`, and `recurrence_count`) dynamically inside the visible date window in each school's configured timezone (`$school->timezone`).
 - **Audience Scoping & Deduplication**: [`TenantScopeVisibility`](../app/Services/Communication/TenantScopeVisibility.php) enforces school-wide, staff-only, student/parent, section, and class visibility in policies, views, and dashboard widgets; [`AudienceRecipientResolver`](../app/Services/Communication/AudienceRecipientResolver.php) compiles deduplicated active user, student, and guardian emails for queued delivery via `SendAnnouncementEmailJob` and `DispatchUpcomingEventRemindersJob`.
 - **Scheduled Reminders**: [`classpilot:send-event-reminders`](../app/Console/Commands/SendUpcomingEventRemindersCommand.php) runs every 15 minutes via [`routes/console.php`](../routes/console.php) and records idempotent rows in `event_reminder_dispatches`.
+
+## Reports (M6)
+
+- **Request → Queue → Download**: [`ReportExportRequester`](../app/Services/Reports/ReportExportRequester.php) writes a `report_exports` row (`pending`) and dispatches [`GenerateReportExportJob`](../app/Jobs/GenerateReportExportJob.php) with scalar `reportExportId` + `schoolId`. The job restores the tenant with `TenantContext::runForSchool()`, so an export whose `school_id` does not match the job's school is never found. Failures are reported to the log and stored as a generic `failed` message; exception text is never shown to users.
+- **Report Cards**: [`ReportCardBuilder`](../app/Services/Reports/ReportCardBuilder.php) reuses `TermGradeCalculator` with `onlyPublished: true` (the same numbers the portal shows) for every class the student is enrolled in for the term, plus term attendance from `AttendanceSummaryService`. One export covers a single student or a whole section (one page per student).
+- **Attendance Summaries**: [`AttendanceSummaryReportBuilder`](../app/Services/Reports/AttendanceSummaryReportBuilder.php) lists per-student counts and rates for one class, optionally limited to an inclusive date range, with a class total.
+- **PDF Rendering**: [`ReportPdfRenderer`](../app/Services/Reports/ReportPdfRenderer.php) renders Blade views in `resources/views/reports/pdf` with `dompdf/dompdf`. Remote resources, embedded PHP and JavaScript are disabled and Dompdf is chrooted to its cache directory.
+- **Storage & Retention**: PDFs are written to the private disk (`config/reports.php`, `reports/{school_id}/{uuid}.pdf`) and streamed only through `reports.download` after the policy check. Deleting an export deletes its file; `model:prune` removes exports older than `REPORTS_RETENTION_DAYS` (default 30) daily.
+- **Authorization** ([`ReportExportPolicy`](../app/Policies/ReportExportPolicy.php), [`ReportAccess`](../app/Services/Reports/ReportAccess.php)): school admins may report on anything in their school and see every export. Teachers may create attendance summaries for classes they teach and report cards for sections they advise. Students and parents may create report cards from `/portal` for themselves or a linked child. Non-admins only see exports they requested, and lose access when they lose access to the underlying class, section or student. Requests are rate limited (`report-exports`, 10/min per user).
 
 ## Testing & CI/CD
 

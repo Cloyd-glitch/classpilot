@@ -12,7 +12,8 @@ Multi-tenant school management SaaS built with **Laravel 13**, **PostgreSQL 16**
 | **M3** | Attendance quick-mark (`present`/`late`/`absent`/`excused`), summaries, queued guardian absence notifications, weighted gradebook, configurable term-grade engine, audit log, integration + Playwright browser tests, multi-job CI/CD | Done |
 | **M4** | Calendar & recurring events (`daily`/`weekly`/`monthly`), scheduled reminders, audience-scoped announcements, queued email alerts | Done |
 | **M5** | Student & parent read-only portals (`/portal`, multi-child switcher, published grade breakdowns, attendance logs) | Done |
-| **M6–M10** | Report card PDFs via queue, Stripe billing (Cashier), AI quiz generator, essay review signals, launch hardening | Planned |
+| **M6** | Reports (`/reports`): queued report card PDFs per student or section, attendance summary PDFs per class and date range, private storage with authorized downloads, portal report cards | Done |
+| **M7–M10** | Stripe billing (Cashier), AI quiz generator, essay review signals, launch hardening | Planned |
 
 ## Documentation
 

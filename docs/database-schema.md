@@ -2,7 +2,7 @@
 
 All tenant-owned tables carry a non-null `school_id` foreign key referencing `schools.id` and are queried through `SchoolScope`. (Only `users.school_id` is nullable, exclusively for platform `super_admin` accounts.)
 
-## Current Schema (M1–M4)
+## Current Schema (M1–M6)
 
 ```mermaid
 erDiagram
@@ -47,6 +47,8 @@ erDiagram
     schools ||--o{ school_events : "schedules"
     school_events ||--o{ event_reminder_dispatches : "reminds"
     schools ||--o{ announcements : "broadcasts"
+    schools ||--o{ report_exports : "generates"
+    users ||--o{ report_exports : "requested_by"
 
     schools {
         bigint id PK
@@ -335,8 +337,29 @@ erDiagram
         int email_recipients_count
         timestamp deleted_at
     }
+
+    report_exports {
+        bigint id PK
+        bigint school_id FK
+        bigint requested_by_user_id FK
+        string type "report_card | attendance_summary"
+        string status "pending | processing | completed | failed"
+        string title
+        bigint term_id FK "nullable"
+        bigint section_id FK "nullable"
+        bigint school_class_id FK "nullable"
+        bigint student_id FK "nullable"
+        date date_from "nullable"
+        date date_to "nullable"
+        string disk
+        string storage_path "nullable, private disk"
+        string filename "nullable"
+        bigint file_size "nullable"
+        text error_message "nullable"
+        timestamp completed_at "nullable"
+    }
 ```
 
 ## Planned Extensions
 
-- **M6–M10**: Queued report card PDFs, Stripe billing, AI quiz generator, essay review signals, launch hardening.
+- **M7–M10**: Stripe billing, AI quiz generator, essay review signals, launch hardening.
