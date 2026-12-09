@@ -17,6 +17,7 @@ class AttendanceSummaryReportBuilder
 
     /**
      * Build per-student attendance counts for a class, optionally limited to an inclusive date range.
+     * Archived students who have records in range stay listed so the rows always add up to the class total.
      *
      * @return array{
      *   rows: list<array{student: Student, summary: array{present: int, late: int, absent: int, excused: int, total: int, rate: float|null}}>,
@@ -29,11 +30,14 @@ class AttendanceSummaryReportBuilder
         $summaries = $this->attendanceSummaryService->forClass($schoolClass, $from, $to);
 
         $students = Student::query()
+            ->withTrashed()
             ->where(function ($query) use ($schoolClass, $summaries): void {
                 $query
-                    ->whereHas('enrollments', fn ($enrollments) => $enrollments
-                        ->where('school_class_id', $schoolClass->id)
-                        ->where('status', '!=', EnrollmentStatus::Dropped))
+                    ->where(fn ($enrolled) => $enrolled
+                        ->whereNull('deleted_at')
+                        ->whereHas('enrollments', fn ($enrollments) => $enrollments
+                            ->where('school_class_id', $schoolClass->id)
+                            ->where('status', '!=', EnrollmentStatus::Dropped)))
                     ->orWhereIn('id', $summaries->keys()->all());
             })
             ->orderBy('last_name')
