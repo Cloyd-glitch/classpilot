@@ -49,5 +49,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('invitations-accept', function (Request $request): Limit {
             return Limit::perMinute(10)->by($request->ip());
         });
+
+        RateLimiter::for('report-exports', function (Request $request): Limit {
+            return Limit::perMinute(10)->by((string) ($request->user()?->id ?? $request->ip()));
+        });
     }
 }

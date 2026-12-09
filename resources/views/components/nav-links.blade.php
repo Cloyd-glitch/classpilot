@@ -51,6 +51,12 @@
         </a>
     @endcan
 
+    @can('viewAny', \App\Models\ReportExport::class)
+        <a href="{{ route('reports.index') }}" class="{{ $baseClass }} {{ request()->routeIs('reports.*') ? $activeClass : $idleClass }}">
+            Reports
+        </a>
+    @endcan
+
     @can('viewAny', \App\Models\SchoolYear::class)
         <a href="{{ route('academics.index') }}" class="{{ $baseClass }} {{ request()->routeIs('academics.*') ? $activeClass : $idleClass }}">
             Academics

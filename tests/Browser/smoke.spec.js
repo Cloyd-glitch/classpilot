@@ -131,6 +131,31 @@ test.describe('ClassPilot core browser flows', () => {
         expect(errors).toEqual([]);
     });
 
+    test('seeded teacher can generate and download an attendance summary PDF', async ({ page }) => {
+        const errors = [];
+        page.on('pageerror', (err) => errors.push(err.message));
+
+        await page.goto('/login');
+        await page.getByLabel('Email address').fill('teacher@lincoln.test');
+        await page.getByLabel('Password').fill('password');
+        await page.getByRole('button', { name: 'Sign in' }).click();
+
+        await expect(page).toHaveURL(/\/dashboard$/);
+        await page.getByRole('link', { name: 'Reports' }).first().click();
+        await expect(page).toHaveURL(/\/reports$/);
+        await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible();
+
+        await page.getByRole('button', { name: 'Generate Attendance Summary' }).click();
+        await expect(page.getByRole('status')).toContainText('Report queued');
+
+        const downloadLink = page.getByRole('link', { name: /Download PDF/ }).first();
+        await expect(downloadLink).toBeVisible({ timeout: 30_000 });
+
+        const [download] = await Promise.all([page.waitForEvent('download'), downloadLink.click()]);
+        expect(download.suggestedFilename()).toMatch(/^attendance-summary-.*\.pdf$/);
+        expect(errors).toEqual([]);
+    });
+
     test('seeded parent can view Family Portal read-only and cannot access admin routes', async ({ page }) => {
         const errors = [];
         page.on('pageerror', (err) => errors.push(err.message));
