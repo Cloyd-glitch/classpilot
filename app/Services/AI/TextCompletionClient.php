@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Services\Quizzes\Contracts;
+namespace App\Services\AI;
 
-interface QuizAiClient
+interface TextCompletionClient
 {
     /**
      * Send a prompt to the AI provider and return the raw text response.

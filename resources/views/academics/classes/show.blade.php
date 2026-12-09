@@ -31,6 +31,9 @@
                     <a href="{{ route('classes.quizzes.index', $schoolClass) }}" class="px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-surface)] hover:bg-[var(--cp-surface-muted)]">
                         Quizzes
                     </a>
+                    <a href="{{ route('classes.essay-review.create', $schoolClass) }}" class="px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-surface)] hover:bg-[var(--cp-surface-muted)]">
+                        Essay Review
+                    </a>
                 @endcan
                 @can('create', [\App\Models\Enrollment::class, $schoolClass])
                     <form method="POST" action="{{ route('classes.enrollments.sync-section', $schoolClass) }}">

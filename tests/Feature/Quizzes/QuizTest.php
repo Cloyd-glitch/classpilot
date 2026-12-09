@@ -8,14 +8,14 @@ use App\Models\QuizQuestion;
 use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\User;
-use App\Services\Quizzes\Contracts\QuizAiClient;
+use App\Services\AI\TextCompletionClient;
 use App\Services\Quizzes\QuizGeneratorService;
 use App\Services\TenantContext;
 use Illuminate\Support\Facades\Queue;
 
-function fakeQuizAiClient(string $response): QuizAiClient
+function fakeQuizAiClient(string $response): TextCompletionClient
 {
-    return new class($response) implements QuizAiClient
+    return new class($response) implements TextCompletionClient
     {
         public function __construct(private readonly string $response) {}
 
@@ -177,7 +177,7 @@ it('deletes a quiz and its questions', function (): void {
 });
 
 it('generates and stores questions via the queued job', function (): void {
-    app()->instance(QuizAiClient::class, fakeQuizAiClient(quizAiResponse()));
+    app()->instance(TextCompletionClient::class, fakeQuizAiClient(quizAiResponse()));
 
     $school = School::factory()->create();
     $schoolClass = SchoolClass::factory()->forSchool($school)->create();
@@ -209,7 +209,7 @@ it('generates and stores questions via the queued job', function (): void {
 });
 
 it('marks the quiz failed when the AI response is unusable', function (): void {
-    app()->instance(QuizAiClient::class, fakeQuizAiClient('not json at all'));
+    app()->instance(TextCompletionClient::class, fakeQuizAiClient('not json at all'));
 
     $school = School::factory()->create();
     $schoolClass = SchoolClass::factory()->forSchool($school)->create();
