@@ -31,12 +31,13 @@ class ReportExportController extends Controller
 
         $sections = Section::query()
             ->with(['schoolYear', 'gradeLevel'])
+            ->whereHas('schoolYear')
             ->when(! $isAdmin, fn ($query) => $query->where('adviser_user_id', $user->id))
             ->orderBy('name')
             ->get();
 
         return view('reports.index', [
-            'terms' => Term::query()->with('schoolYear')->orderByDesc('is_current')->orderBy('sequence')->get(),
+            'terms' => Term::query()->with('schoolYear')->whereHas('schoolYear')->orderByDesc('is_current')->orderBy('sequence')->get(),
             'sections' => $sections,
             'students' => Student::query()
                 ->when(! $isAdmin, fn ($query) => $query->whereIn('section_id', $sections->modelKeys()))
@@ -45,6 +46,7 @@ class ReportExportController extends Controller
                 ->get(),
             'schoolClasses' => SchoolClass::query()
                 ->with(['term.schoolYear', 'section', 'subject'])
+                ->whereHas('term.schoolYear')
                 ->when(! $isAdmin, fn ($query) => $query->where('teacher_id', $user->id))
                 ->latest()
                 ->get(),

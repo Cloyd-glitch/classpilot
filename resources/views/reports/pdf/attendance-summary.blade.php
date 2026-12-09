@@ -8,7 +8,7 @@
     <div class="header">
         <div class="kind">Attendance Summary</div>
         <h1>{{ $school->name }}</h1>
-        <div class="muted">{{ $schoolClass->term->schoolYear->name }} &middot; {{ $schoolClass->term->name }}</div>
+        <div class="muted">{{ $schoolClass->term->schoolYear?->name }} &middot; {{ $schoolClass->term->name }}</div>
     </div>
 
     <table class="meta">

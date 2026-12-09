@@ -40,6 +40,7 @@ class PortalController extends Controller
             'reportCardTerms' => $selectedStudent !== null
                 ? Term::query()
                     ->with('schoolYear')
+                    ->whereHas('schoolYear')
                     ->whereIn('id', SchoolClass::query()
                         ->whereHas('enrollments', fn ($query) => $query->where('student_id', $selectedStudent->id))
                         ->select('term_id'))

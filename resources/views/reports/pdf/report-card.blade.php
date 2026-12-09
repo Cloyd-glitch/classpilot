@@ -10,7 +10,7 @@
             <div class="header">
                 <div class="kind">Report Card</div>
                 <h1>{{ $school->name }}</h1>
-                <div class="muted">{{ $term->schoolYear->name }} &middot; {{ $term->name }}</div>
+                <div class="muted">{{ $term->schoolYear?->name }} &middot; {{ $term->name }}</div>
             </div>
 
             <table class="meta">
@@ -99,7 +99,7 @@
         <div class="header">
             <div class="kind">Report Card</div>
             <h1>{{ $school->name }}</h1>
-            <div class="muted">{{ $term->schoolYear->name }} &middot; {{ $term->name }}</div>
+            <div class="muted">{{ $term->schoolYear?->name }} &middot; {{ $term->name }}</div>
         </div>
         <p>No students were found for this report.</p>
     @endforelse
