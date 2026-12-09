@@ -48,7 +48,7 @@ class ReportCardBuilder
             fn ($schoolClass): Collection => $this->termGradeCalculator->calculateForClass($schoolClass, onlyPublished: true),
         );
 
-        $attendanceByStudent = $this->attendanceSummaryService->forStudentsInClasses(
+        $attendanceByStudent = $this->attendanceSummaryService->forStudentsByClass(
             $studentIds,
             $classes->keys()->all(),
         );
@@ -57,8 +57,9 @@ class ReportCardBuilder
 
         return $students
             ->map(function (Student $student) use ($enrollmentsByStudent, $gradesByClass, $attendanceByStudent): array {
-                $subjects = $enrollmentsByStudent
-                    ->get($student->id, collect())
+                $studentEnrollments = $enrollmentsByStudent->get($student->id, collect());
+
+                $subjects = $studentEnrollments
                     ->map(function (Enrollment $enrollment) use ($student, $gradesByClass): array {
                         $schoolClass = $enrollment->schoolClass;
                         $grade = $gradesByClass->get($schoolClass->id)?->get($student->id)
@@ -93,7 +94,11 @@ class ReportCardBuilder
                     'student' => $student,
                     'subjects' => $subjects,
                     'general_average' => $graded !== [] ? round(array_sum($graded) / count($graded), 2) : null,
-                    'attendance' => $attendanceByStudent->get($student->id) ?? $this->attendanceSummaryService->emptySummary(),
+                    'attendance' => $this->attendanceSummaryService->combine(
+                        $attendanceByStudent
+                            ->get($student->id, collect())
+                            ->only($studentEnrollments->pluck('school_class_id')->all()),
+                    ),
                 ];
             })
             ->values()

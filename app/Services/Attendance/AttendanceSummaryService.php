@@ -45,26 +45,26 @@ class AttendanceSummaryService
     }
 
     /**
-     * Compute attendance summaries for several students limited to the given classes (for example one term).
+     * Compute attendance summaries per student and class, so callers can total only the classes that apply to each student.
      *
      * @param  list<int>  $studentIds
      * @param  list<int>  $schoolClassIds
-     * @return Collection<int, array{present: int, late: int, absent: int, excused: int, total: int, rate: float|null}>
+     * @return Collection<int, Collection<int, array{present: int, late: int, absent: int, excused: int, total: int, rate: float|null}>>
      */
-    public function forStudentsInClasses(array $studentIds, array $schoolClassIds): Collection
+    public function forStudentsByClass(array $studentIds, array $schoolClassIds): Collection
     {
         if ($studentIds === [] || $schoolClassIds === []) {
             return collect();
         }
 
-        $rows = AttendanceRecord::query()
+        return AttendanceRecord::query()
             ->whereIn('student_id', $studentIds)
             ->whereIn('school_class_id', $schoolClassIds)
-            ->selectRaw('student_id, status, COUNT(*) as aggregate')
-            ->groupBy('student_id', 'status')
-            ->get();
-
-        return $this->aggregateByGroup($rows, 'student_id');
+            ->selectRaw('student_id, school_class_id, status, COUNT(*) as aggregate')
+            ->groupBy('student_id', 'school_class_id', 'status')
+            ->get()
+            ->groupBy('student_id')
+            ->map(fn (Collection $studentRows): Collection => $this->aggregateByGroup($studentRows, 'school_class_id'));
     }
 
     /**
