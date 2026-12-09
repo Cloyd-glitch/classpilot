@@ -2,7 +2,7 @@
 
 All tenant-owned tables carry a non-null `school_id` foreign key referencing `schools.id` and are queried through `SchoolScope`. (Only `users.school_id` is nullable, exclusively for platform `super_admin` accounts.)
 
-## Current Schema (M1–M6)
+## Current Schema (M1–M7)
 
 ```mermaid
 erDiagram
@@ -49,6 +49,8 @@ erDiagram
     schools ||--o{ announcements : "broadcasts"
     schools ||--o{ report_exports : "generates"
     users ||--o{ report_exports : "requested_by"
+    schools ||--o{ subscriptions : "billed via"
+    subscriptions ||--o{ subscription_items : "contains"
 
     schools {
         bigint id PK
@@ -57,7 +59,34 @@ erDiagram
         string timezone
         jsonb settings
         boolean is_active
+        string stripe_id "nullable, billing customer"
+        string pm_type "nullable"
+        string pm_last_four "nullable"
+        timestamp trial_ends_at "nullable"
         timestamp deleted_at
+    }
+
+    subscriptions {
+        bigint id PK
+        bigint school_id FK
+        string type "default"
+        string stripe_id UK
+        string stripe_status
+        string stripe_price "nullable"
+        int quantity "nullable"
+        timestamp trial_ends_at "nullable"
+        timestamp ends_at "nullable"
+    }
+
+    subscription_items {
+        bigint id PK
+        bigint subscription_id FK
+        string stripe_id UK
+        string stripe_product
+        string stripe_price
+        string meter_id "nullable"
+        int quantity "nullable"
+        string meter_event_name "nullable"
     }
 
     users {
@@ -362,4 +391,4 @@ erDiagram
 
 ## Planned Extensions
 
-- **M7–M10**: Stripe billing, AI quiz generator, essay review signals, launch hardening.
+- **M8–M10**: AI quiz generator, essay review signals, launch hardening.

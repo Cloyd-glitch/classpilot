@@ -81,5 +81,11 @@
                 School Settings
             </a>
         @endcan
+
+        @can('manageBilling', $school)
+            <a href="{{ route('billing.edit') }}" class="{{ $baseClass }} {{ request()->routeIs('billing.*') ? $activeClass : $idleClass }}">
+                Billing
+            </a>
+        @endcan
     @endif
 @endif

@@ -13,7 +13,8 @@ Multi-tenant school management SaaS built with **Laravel 13**, **PostgreSQL 16**
 | **M4** | Calendar & recurring events (`daily`/`weekly`/`monthly`), scheduled reminders, audience-scoped announcements, queued email alerts | Done |
 | **M5** | Student & parent read-only portals (`/portal`, multi-child switcher, published grade breakdowns, attendance logs) | Done |
 | **M6** | Reports (`/reports`): queued report card PDFs per student or section, attendance summary PDFs per class and date range, private storage with authorized downloads, portal report cards | Done |
-| **M7–M10** | Stripe billing (Cashier), AI quiz generator, essay review signals, launch hardening | Planned |
+| **M7** | Stripe billing via Cashier: per-school subscription, `/settings/billing` page, Stripe Checkout + customer portal, signed webhooks, warn-only access | Done |
+| **M8–M10** | AI quiz generator, essay review signals, launch hardening | Planned |
 
 ## Documentation
 

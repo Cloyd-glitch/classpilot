@@ -8,12 +8,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Laravel\Cashier\Billable;
 
 #[Fillable(['name', 'slug', 'timezone', 'settings', 'is_active'])]
 class School extends Model
 {
     /** @use HasFactory<SchoolFactory> */
-    use HasFactory, SoftDeletes;
+    use Billable, HasFactory, SoftDeletes;
 
     /**
      * Subdomains reserved by the platform and unavailable for tenant schools.
@@ -117,5 +118,10 @@ class School extends Model
     public function announcements(): HasMany
     {
         return $this->hasMany(Announcement::class);
+    }
+
+    public function hasActiveSubscription(): bool
+    {
+        return $this->subscription('default')?->active() ?? false;
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Auth\TenantUserProvider;
+use App\Models\School;
 use App\Services\TenantContext;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Foundation\Application;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Laravel\Cashier\Cashier;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -35,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
         Auth::provider('tenant-eloquent', function (Application $app, array $config): TenantUserProvider {
             return new TenantUserProvider($app->make('hash'), $config['model']);
         });
+
+        Cashier::useCustomerModel(School::class);
 
         RateLimiter::for('login', function (Request $request): Limit {
             $email = Str::lower((string) $request->input('email'));
