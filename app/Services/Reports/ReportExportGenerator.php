@@ -2,6 +2,7 @@
 
 namespace App\Services\Reports;
 
+use App\Enums\EnrollmentStatus;
 use App\Enums\ReportType;
 use App\Models\ReportExport;
 use App\Models\Student;
@@ -26,6 +27,10 @@ class ReportExportGenerator
         };
     }
 
+    /**
+     * A section export uses the term's class roster rather than each student's current section,
+     * so students who later changed sections still appear on the term they were enrolled in.
+     */
     private function generateReportCards(ReportExport $reportExport): string
     {
         $term = $reportExport->term()->with('schoolYear')->first();
@@ -38,7 +43,11 @@ class ReportExportGenerator
             $students = Student::query()->whereKey($reportExport->student_id)->get();
         } elseif ($reportExport->section_id !== null) {
             $students = Student::query()
-                ->where('section_id', $reportExport->section_id)
+                ->whereHas('enrollments', fn ($enrollments) => $enrollments
+                    ->where('status', '!=', EnrollmentStatus::Dropped)
+                    ->whereHas('schoolClass', fn ($schoolClasses) => $schoolClasses
+                        ->where('section_id', $reportExport->section_id)
+                        ->where('term_id', $term->id)))
                 ->orderBy('last_name')
                 ->orderBy('first_name')
                 ->get();
