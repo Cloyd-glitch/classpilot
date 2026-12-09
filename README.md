@@ -16,7 +16,7 @@ Multi-tenant school management SaaS built with **Laravel 13**, **PostgreSQL 16**
 | **M7** | Stripe billing via Cashier: per-school subscription, `/settings/billing` page, Stripe Checkout + customer portal, signed webhooks, warn-only access | Done |
 | **M8** | AI quiz generator: teachers/admins generate MCQ/true-false/short-answer quizzes per class via Claude, queued generation, printable sheets with answer keys | Done |
 | **M9** | AI essay review: teachers paste an essay per class and get Claude-powered rubric scores (grammar, organization, ideas, voice), strengths, and improvements — synchronous, nothing stored | Done |
-| **M10** | Launch hardening | Planned |
+| **M10** | Launch hardening: security headers middleware (nosniff, frame, referrer, permissions-policy, HSTS over HTTPS), secure session cookies by default in production, Docker runtime runs migrations + queue worker + scheduler, container healthcheck | Done |
 
 ## Documentation
 

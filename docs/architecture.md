@@ -92,6 +92,13 @@ Slow or external work (invitation emails, CSV import preview parsing, CSV commit
 - **Review**: [`EssayReviewService`](../app/Services/Essays/EssayReviewService.php) sends the essay plus subject/grade-level context to Claude, which returns JSON with an overall 1–5 score, summary, strengths, improvements, and four rubric dimensions. The response is parsed defensively (fences stripped, scores clamped to 1–5, malformed dimensions dropped); unparseable responses redirect back with an error.
 - **Access**: same `SchoolClassPolicy::view` authorization as quizzes — the class's teacher or a school admin only; `SchoolScope` keeps classes isolated per school.
 
+## Launch Hardening (M10)
+
+- **Security headers**: [`SecurityHeaders`](../app/Http/Middleware/SecurityHeaders.php) is appended globally and sets `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: strict-origin-when-cross-origin`, and a restrictive `Permissions-Policy`. `Strict-Transport-Security` is added only when the request is secure.
+- **Session cookies**: `SESSION_SECURE_COOKIE` defaults to `true` when `APP_ENV=production` ([`config/session.php`](../config/session.php)); `SESSION_HTTP_ONLY` and `SameSite=lax` are already enforced.
+- **Docker runtime**: [`docker/start.sh`](../docker/start.sh) runs `php artisan migrate --force`, caches config/routes/views, starts a self-restarting `queue:work` loop (report exports, quiz generation, notifications), and `schedule:work` for recurring commands. The image declares a `HEALTHCHECK` against `/health` (DB-aware), and nginx already hides `X-Powered-By` and denies dotfiles.
+- **Rate limits**: login/register/invitations/report-exports/quiz-generation/essay-reviews are all limited per user or IP in [`AppServiceProvider`](../app/Providers/AppServiceProvider.php).
+
 ## Testing & CI/CD
 
 - **Pest Suites** (`phpunit.xml`): `tests/Unit` (pure domain math), `tests/Feature` (HTTP, Livewire, policies, multi-tenant isolation), and `tests/Integration` (end-to-end pipelines including real Redis queue worker execution).
