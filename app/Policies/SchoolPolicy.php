@@ -26,4 +26,9 @@ class SchoolPolicy
     {
         return $user->isSchoolAdmin() && $user->school_id === $school->id;
     }
+
+    public function manageBilling(User $user, School $school): bool
+    {
+        return $user->isSchoolAdmin() && $user->school_id === $school->id;
+    }
 }

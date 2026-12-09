@@ -14,6 +14,7 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\InvitationAcceptanceController;
 use App\Http\Controllers\Auth\SchoolRegistrationController;
+use App\Http\Controllers\Billing\BillingController;
 use App\Http\Controllers\Calendar\CalendarController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Grades\ClassGradebookController;
@@ -97,6 +98,10 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::get('/settings/school', [SchoolSettingsController::class, 'edit'])->name('settings.school.edit');
     Route::patch('/settings/school', [SchoolSettingsController::class, 'update'])->name('settings.school.update');
     Route::patch('/settings/school/formula', [SchoolFormulaController::class, 'update'])->name('settings.school.formula.update');
+
+    Route::get('/settings/billing', [BillingController::class, 'edit'])->name('billing.edit');
+    Route::post('/settings/billing/checkout', [BillingController::class, 'checkout'])->name('billing.checkout');
+    Route::post('/settings/billing/portal', [BillingController::class, 'portal'])->name('billing.portal');
 
     Route::get('/academics', AcademicOverviewController::class)->name('academics.index');
     Route::post('/academics/school-years', [SchoolYearController::class, 'store'])->name('academics.school-years.store');

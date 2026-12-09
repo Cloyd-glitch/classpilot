@@ -69,6 +69,14 @@ Slow or external work (invitation emails, CSV import preview parsing, CSV commit
 - **Storage & Retention**: PDFs are written to the private disk (`config/reports.php`, `reports/{school_id}/{uuid}.pdf`) and streamed only through `reports.download` after the policy check. Deleting an export deletes its file; `model:prune` removes exports older than `REPORTS_RETENTION_DAYS` (default 30) daily.
 - **Authorization** ([`ReportExportPolicy`](../app/Policies/ReportExportPolicy.php), [`ReportAccess`](../app/Services/Reports/ReportAccess.php)): school admins may report on anything in their school and see every export. Teachers may create attendance summaries for classes they teach and report cards for sections they advise. Students and parents may create report cards from `/portal` for themselves or a linked child. Non-admins only see exports they requested, and lose access when they lose access to the underlying class, section or student. Requests are rate limited (`report-exports`, 10/min per user).
 
+## Billing (M7)
+
+- **Per-School Subscription**: [`School`](../app/Models/School.php) is the Cashier billable (`Billable` trait, `Cashier::useCustomerModel(School::class)` in [`AppServiceProvider`](../app/Providers/AppServiceProvider.php)). Each school has at most one `default` subscription backed by `subscriptions`/`subscription_items` tables and Stripe customer columns on `schools`. The plan is a single Stripe price configured via `STRIPE_PRICE_ID`/`STRIPE_PLAN_NAME` ([`config/billing.php`](../config/billing.php)).
+- **Billing UI**: [`BillingController`](../app/Http/Controllers/Billing/BillingController.php) serves `/settings/billing` (status, plan, invoices) plus `checkout` (Stripe Checkout session) and `portal` (Stripe billing portal) actions. Every route requires `manageBilling` on the [`SchoolPolicy`](../app/Policies/SchoolPolicy.php) — school admins only, same school.
+- **Webhooks**: Cashier's `/stripe/webhook` endpoint (signature-verified with `STRIPE_WEBHOOK_SECRET`) syncs `customer.subscription.*` events into local `stripe_status`, so `School::hasActiveSubscription()` reflects Stripe without polling.
+- **Warn-Only Enforcement**: billing does not gate any feature yet. School admins see a banner on every page while `billing.price_id` is configured and the school has no active subscription.
+- **Stripe Keys**: `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_ID`, `STRIPE_PLAN_NAME` in `.env` (`.env.example` documents them).
+
 ## Testing & CI/CD
 
 - **Pest Suites** (`phpunit.xml`): `tests/Unit` (pure domain math), `tests/Feature` (HTTP, Livewire, policies, multi-tenant isolation), and `tests/Integration` (end-to-end pipelines including real Redis queue worker execution).

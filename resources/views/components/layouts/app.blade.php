@@ -99,6 +99,15 @@
     </header>
 
     <main id="main-content" class="flex-1">
+        @if ($currentSchool && $authUser?->isSchoolAdmin() && ! $currentSchool->hasActiveSubscription() && filled(config('billing.price_id')))
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
+                <div role="status" class="rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-surface-muted)] px-4 py-3 text-sm text-[var(--cp-text)]">
+                    This school does not have an active subscription.
+                    <a href="{{ route('billing.edit') }}" class="font-medium text-[var(--cp-primary)] hover:underline">Review billing</a>.
+                </div>
+            </div>
+        @endif
+
         @if (session('status'))
             <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-4">
                 <div role="status" class="rounded-[var(--cp-radius-sm)] border border-[var(--cp-success)] bg-[var(--cp-success-soft)] px-4 py-3 text-sm font-medium text-[var(--cp-text)]">
