@@ -1,45 +1,49 @@
 services:
-  postgres:
-    image: postgres:16-alpine
-    container_name: classpilot-postgres
-    restart: unless-stopped
-    ports:
-      - "${FORWARD_DB_PORT:-5432}:5432"
-    environment:
-      POSTGRES_DB: "${DB_DATABASE:-classpilot}"
-      POSTGRES_USER: "${DB_USERNAME:-classpilot}"
-      POSTGRES_PASSWORD: "${DB_PASSWORD:-secret}"
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-classpilot} -d ${DB_DATABASE:-classpilot}"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+    postgres:
+        image: postgres:16-alpine
+        container_name: classpilot-postgres
+        restart: unless-stopped
+        ports:
+            - '${FORWARD_DB_PORT:-5432}:5432'
+        environment:
+            POSTGRES_DB: '${DB_DATABASE:-classpilot}'
+            POSTGRES_USER: '${DB_USERNAME:-classpilot}'
+            POSTGRES_PASSWORD: '${DB_PASSWORD:-secret}'
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+            - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+        healthcheck:
+            test:
+                [
+                    'CMD-SHELL',
+                    'pg_isready -U ${DB_USERNAME:-classpilot} -d ${DB_DATABASE:-classpilot}',
+                ]
+            interval: 5s
+            timeout: 5s
+            retries: 10
 
-  redis:
-    image: redis:7-alpine
-    container_name: classpilot-redis
-    restart: unless-stopped
-    ports:
-      - "${FORWARD_REDIS_PORT:-6379}:6379"
-    volumes:
-      - redisdata:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+    redis:
+        image: redis:7-alpine
+        container_name: classpilot-redis
+        restart: unless-stopped
+        ports:
+            - '${FORWARD_REDIS_PORT:-6379}:6379'
+        volumes:
+            - redisdata:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 5s
+            timeout: 5s
+            retries: 10
 
-  mailpit:
-    image: axllent/mailpit:latest
-    container_name: classpilot-mailpit
-    restart: unless-stopped
-    ports:
-      - "${FORWARD_MAILPIT_PORT:-1025}:1025"
-      - "${FORWARD_MAILPIT_UI_PORT:-8025}:8025"
+    mailpit:
+        image: axllent/mailpit:latest
+        container_name: classpilot-mailpit
+        restart: unless-stopped
+        ports:
+            - '${FORWARD_MAILPIT_PORT:-1025}:1025'
+            - '${FORWARD_MAILPIT_UI_PORT:-8025}:8025'
 
 volumes:
-  pgdata:
-  redisdata:
+    pgdata:
+    redisdata:

@@ -53,6 +53,21 @@ jobs:
       - name: Check formatting with Laravel Pint
         run: ./vendor/bin/pint --test
 
+      - name: Static analysis with Larastan
+        run: ./vendor/bin/phpstan analyse --no-progress
+
+      - name: Check formatting with Prettier
+        run: npm run format:check
+
+      - name: TypeScript type check
+        run: npm run typecheck
+
+      - name: Lint front-end code
+        run: npm run lint
+
+      - name: Run Vitest component tests
+        run: npm run test
+
       - name: Smoke check Laravel config and route compilation
         run: |
           cp .env.example .env

@@ -9,14 +9,20 @@ test.describe('ClassPilot core browser flows', () => {
         await expect(page.getByRole('heading', { name: 'ClassPilot' })).toBeVisible();
 
         const toggle = page.getByRole('button', { name: 'Toggle color theme' });
-        const wasDark = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+        const wasDark = await page.evaluate(() =>
+            document.documentElement.classList.contains('dark'),
+        );
         await toggle.click();
 
-        const isDarkAfterClick = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+        const isDarkAfterClick = await page.evaluate(() =>
+            document.documentElement.classList.contains('dark'),
+        );
         expect(isDarkAfterClick).toBe(!wasDark);
 
         await page.reload();
-        const isDarkAfterReload = await page.evaluate(() => document.documentElement.classList.contains('dark'));
+        const isDarkAfterReload = await page.evaluate(() =>
+            document.documentElement.classList.contains('dark'),
+        );
         expect(isDarkAfterReload).toBe(isDarkAfterClick);
         expect(errors).toEqual([]);
     });
@@ -46,7 +52,9 @@ test.describe('ClassPilot core browser flows', () => {
         await expect(page).toHaveURL(/\/login$/);
     });
 
-    test('seeded teacher can record attendance and enter gradebook scores via Livewire', async ({ page }) => {
+    test('seeded teacher can record attendance and enter gradebook scores via Livewire', async ({
+        page,
+    }) => {
         const errors = [];
         page.on('pageerror', (err) => errors.push(err.message));
 
@@ -90,7 +98,9 @@ test.describe('ClassPilot core browser flows', () => {
         expect(errors).toEqual([]);
     });
 
-    test('seeded admin can schedule recurring calendar event and publish pinned announcement', async ({ page }) => {
+    test('seeded admin can schedule recurring calendar event and publish pinned announcement', async ({
+        page,
+    }) => {
         const errors = [];
         page.on('pageerror', (err) => errors.push(err.message));
 
@@ -109,7 +119,9 @@ test.describe('ClassPilot core browser flows', () => {
         await page.getByLabel('Recurrence').selectOption('weekly');
         await page.getByRole('button', { name: 'Add Event' }).click();
 
-        await expect(page.getByRole('status').last()).toContainText("Event 'E2E Faculty Huddle' added to calendar.");
+        await expect(page.getByRole('status').last()).toContainText(
+            "Event 'E2E Faculty Huddle' added to calendar.",
+        );
         await expect(page.getByText('E2E Faculty Huddle').first()).toBeVisible();
 
         // Publish pinned announcement
@@ -121,7 +133,9 @@ test.describe('ClassPilot core browser flows', () => {
         await page.getByLabel('Pin announcement to top').check();
         await page.getByRole('button', { name: 'Publish Announcement' }).click();
 
-        await expect(page.getByRole('status').last()).toContainText("Announcement 'E2E Campus Notice' published");
+        await expect(page.getByRole('status').last()).toContainText(
+            "Announcement 'E2E Campus Notice' published",
+        );
         await expect(page.getByRole('heading', { name: 'E2E Campus Notice' })).toBeVisible();
 
         // Confirm dashboard shows the pinned announcement
@@ -156,7 +170,9 @@ test.describe('ClassPilot core browser flows', () => {
         expect(errors).toEqual([]);
     });
 
-    test('seeded parent can view Family Portal read-only and cannot access admin routes', async ({ page }) => {
+    test('seeded parent can view Family Portal read-only and cannot access admin routes', async ({
+        page,
+    }) => {
         const errors = [];
         page.on('pageerror', (err) => errors.push(err.message));
 
