@@ -1,0 +1,775 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Property App\\Models\\AttendanceRecord\:\:\$status \(string\) does not accept App\\Enums\\AttendanceStatus\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: app/Actions/Attendance/RecordClassAttendanceAction.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: app/Actions/Students/UpsertStudentWithGuardianAction.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Actions/Tenancy/AcceptInvitationAction.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Actions/Tenancy/CreateInvitationAction.php
+
+		-
+			message: '#^Parameter \$expiresAt of class App\\Notifications\\SchoolInvitationNotification constructor expects Carbon\\CarbonInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Actions/Tenancy/CreateInvitationAction.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
+			identifier: identical.alwaysTrue
+			count: 1
+			path: app/Http/Controllers/Announcements/AnnouncementController.php
+
+		-
+			message: '#^Parameter \#1 \$date of static method Carbon\\CarbonImmutable\:\:instance\(\) expects DateTimeInterface, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Calendar/CalendarController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Http/Controllers/Calendar/CalendarController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Controllers/DashboardController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>timezone" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Http/Requests/Calendar/SaveSchoolEventRequest.php
+
+		-
+			message: '#^Anonymous function has an unused use \$school\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Jobs/CommitStudentImportJob.php
+
+		-
+			message: '#^Anonymous function has an unused use \$upsertAction\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Jobs/CommitStudentImportJob.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments string, array\{App\\Enums\\StudentImportStatus\:\:PreviewReady, App\\Enums\\StudentImportStatus\:\:Processing\} and true will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: app/Jobs/CommitStudentImportJob.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Jobs/CommitStudentImportJob.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/DispatchUpcomingEventRemindersJob.php
+
+		-
+			message: '#^Anonymous function has an unused use \$generator\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Jobs/GenerateQuizJob.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: app/Jobs/GenerateQuizJob.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\QuizStatus\:\:Pending will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Jobs/GenerateQuizJob.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Jobs/GenerateQuizJob.php
+
+		-
+			message: '#^Anonymous function has an unused use \$generator\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Jobs/GenerateReportExportJob.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 1
+			path: app/Jobs/GenerateReportExportJob.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\ReportExportStatus\:\:Pending will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Jobs/GenerateReportExportJob.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Jobs/GenerateReportExportJob.php
+
+		-
+			message: '#^Anonymous function has an unused use \$school\.$#'
+			identifier: closure.unusedUse
+			count: 1
+			path: app/Jobs/NotifyGuardiansOfAbsenceJob.php
+
+		-
+			message: '#^Result of \|\| is always true\.$#'
+			identifier: booleanOr.alwaysTrue
+			count: 5
+			path: app/Jobs/NotifyGuardiansOfAbsenceJob.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\AttendanceStatus\:\:Absent will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Jobs/NotifyGuardiansOfAbsenceJob.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: app/Jobs/NotifyGuardiansOfAbsenceJob.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between resource\|null and false will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Jobs/ParseStudentImportPreviewJob.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Jobs/SendAnnouncementEmailJob.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Jobs/SendAnnouncementEmailJob.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Announcement.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:writeAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Models/Announcement.php
+
+		-
+			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Announcement\)\> and ''restored'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/Announcement.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Announcement.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:SchoolClass is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/Announcement.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:Section is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/Announcement.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Assessment.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:writeAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Models/Assessment.php
+
+		-
+			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Assessment\)\> and ''restored'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/Assessment.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/AssessmentCategory.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:writeAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Models/AssessmentCategory.php
+
+		-
+			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\AssessmentCategory\)\> and ''restored'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/AssessmentCategory.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/AssessmentScore.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:writeAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Models/AssessmentScore.php
+
+		-
+			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\AssessmentScore\)\> and ''restored'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/AssessmentScore.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/AttendanceRecord.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:writeAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Models/AttendanceRecord.php
+
+		-
+			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\AttendanceRecord\)\> and ''restored'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/AttendanceRecord.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/AttendanceSession.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:writeAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Models/AttendanceSession.php
+
+		-
+			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\AttendanceSession\)\> and ''restored'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/AttendanceSession.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/AuditLog.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Enrollment.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/EventReminderDispatch.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/GradeLevel.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Guardian.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/GuardianStudent.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Invitation.php
+
+		-
+			message: '#^Cannot call method isFuture\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Invitation.php
+
+		-
+			message: '#^Cannot call method isPast\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/Invitation.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Quiz.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Models/Quiz.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\QuizStatus\:\:Completed will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/Quiz.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/QuizQuestion.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/ReportExport.php
+
+		-
+			message: '#^Result of && is always false\.$#'
+			identifier: booleanAnd.alwaysFalse
+			count: 1
+			path: app/Models/ReportExport.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: app/Models/ReportExport.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\ReportExportStatus\:\:Completed will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/ReportExport.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/SchoolClass.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/SchoolEvent.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:writeAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Models/SchoolEvent.php
+
+		-
+			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\SchoolEvent\)\> and ''restored'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/SchoolEvent.php
+
+		-
+			message: '#^Cannot call method toFormattedDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Models/SchoolEvent.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\RecurrenceFrequency\:\:Daily is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/SchoolEvent.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\RecurrenceFrequency\:\:Monthly is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/SchoolEvent.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\RecurrenceFrequency\:\:Weekly is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Models/SchoolEvent.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\RecurrenceFrequency\:\:None will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Models/SchoolEvent.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/SchoolYear.php
+
+		-
+			message: '#^Parameter \#1 \$builder \(Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\) of method App\\Models\\Scopes\\SchoolScope\:\:apply\(\) should be compatible with parameter \$builder \(Illuminate\\Database\\Eloquent\\Builder\<covariant Illuminate\\Database\\Eloquent\\Model\>\) of method Illuminate\\Database\\Eloquent\\Scope\<Illuminate\\Database\\Eloquent\\Model\>\:\:apply\(\)$#'
+			identifier: method.childParameterType
+			count: 1
+			path: app/Models/Scopes/SchoolScope.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Section.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Student.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/StudentImport.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/StudentImportRow.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Subject.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/Term.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/TermGradeFormula.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:writeAuditLog\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: app/Models/TermGradeFormula.php
+
+		-
+			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\TermGradeFormula\)\> and ''restored'' will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Models/TermGradeFormula.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Models/User.php
+
+		-
+			message: '#^Parameter \#2 \$audience of method App\\Services\\Communication\\TenantScopeVisibility\:\:canManageAnnouncementScope\(\) expects App\\Enums\\AnnouncementAudience, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Policies/AnnouncementPolicy.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: app/Providers/AppServiceProvider.php
+
+		-
+			message: '#^Instanceof between string and App\\Enums\\AttendanceStatus will always evaluate to false\.$#'
+			identifier: instanceof.alwaysFalse
+			count: 1
+			path: app/Services/Attendance/AttendanceSummaryService.php
+
+		-
+			message: '#^Cannot call method toDateString\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Calendar/EventRecurrenceExpander.php
+
+		-
+			message: '#^Parameter \#1 \$date of static method Carbon\\CarbonImmutable\:\:instance\(\) expects DateTimeInterface, string given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Calendar/EventRecurrenceExpander.php
+
+		-
+			message: '#^Parameter \#2 \$frequency of method App\\Services\\Calendar\\EventRecurrenceExpander\:\:advanceDate\(\) expects App\\Enums\\RecurrenceFrequency, string given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Calendar/EventRecurrenceExpander.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:AllSchool is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Communication/AudienceRecipientResolver.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:SchoolClass is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Communication/AudienceRecipientResolver.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:Section is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Communication/AudienceRecipientResolver.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:StaffOnly is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Communication/AudienceRecipientResolver.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:StudentsAndParents is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Communication/AudienceRecipientResolver.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Communication/AudienceRecipientResolver.php
+
+		-
+			message: '#^Cannot call method lessThanOrEqualTo\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Communication/TenantScopeVisibility.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:AllSchool is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Communication/TenantScopeVisibility.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:SchoolClass is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Communication/TenantScopeVisibility.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:Section is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Communication/TenantScopeVisibility.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:StaffOnly is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Communication/TenantScopeVisibility.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:StudentsAndParents is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Communication/TenantScopeVisibility.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Communication/TenantScopeVisibility.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Essays/EssayReviewService.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\GradeComputationMode\:\:TotalPoints is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Grades/TermGradeCalculator.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\GradeComputationMode\:\:WeightedCategories is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Grades/TermGradeCalculator.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Grades/TermGradeCalculator.php
+
+		-
+			message: '#^Parameter \$assessmentsByCategory of method App\\Services\\Grades\\TermGradeCalculator\:\:computeFromPreparedData\(\) expects Illuminate\\Support\\Collection\<int, Illuminate\\Support\\Collection\<int, App\\Models\\Assessment\>\>, Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Assessment\>\> given\.$#'
+			identifier: argument.type
+			count: 2
+			path: app/Services/Grades/TermGradeCalculator.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between \*NEVER\* and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Grades/TermGradeCalculator.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\MissingScorePolicy\:\:Zero will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Services/Grades/TermGradeCalculator.php
+
+		-
+			message: '#^Cannot call method label\(\) on string\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: app/Services/Portal/StudentPortalService.php
+
+		-
+			message: '#^Method App\\Services\\Portal\\StudentPortalService\:\:buildForStudent\(\) should return array\{student\: App\\Models\\Student, attendanceSummary\: array\{present\: int, late\: int, absent\: int, excused\: int, total\: int, rate\: float\|null\}, attendanceHistory\: Illuminate\\Support\\Collection\<int, App\\Models\\AttendanceRecord\>, classCards\: Illuminate\\Support\\Collection\<int, array\{enrollment_id\: int, schoolClass\: App\\Models\\SchoolClass, status_label\: string, gradeSummary\: array\{percentage\: float\|null, letter_grade\: string\|null, categories\: array\<int, array\{category_id\: int, name\: string, weight\: float, percentage\: float\|null, earned\: float, max_points\: float, graded_count\: int, total_count\: int\}\>\}, assessments\: Illuminate\\Support\\Collection\<int, array\{assessment\: App\\Models\\Assessment, score\: App\\Models\\AssessmentScore\|null\}\>\}\>\} but returns array\{student\: App\\Models\\Student, attendanceSummary\: array\{present\: int, late\: int, absent\: int, excused\: int, total\: int, rate\: float\|null\}, attendanceHistory\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\AttendanceRecord\>, classCards\: Illuminate\\Support\\Collection\<int, array\{enrollment_id\: int, schoolClass\: App\\Models\\SchoolClass\|null, status_label\: mixed, gradeSummary\: array\{percentage\: float\|null, letter_grade\: string\|null, categories\: array\<int, array\{category_id\: int, name\: string, weight\: float, percentage\: float\|null, earned\: float, max_points\: float, graded_count\: int, total_count\: int\}\>\}, assessments\: mixed\}\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Services/Portal/StudentPortalService.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Enrollment\>\:\:map\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
+			count: 1
+			path: app/Services/Portal/StudentPortalService.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Services/Quizzes/QuizGeneratorService.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Quizzes/QuizGeneratorService.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Support\\Collection\<int, App\\Models\\Student\>\:\:loadMissing\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: app/Services/Reports/ReportCardBuilder.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Services/Reports/ReportCardBuilder.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\ReportType\:\:AttendanceSummary is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Reports/ReportExportGenerator.php
+
+		-
+			message: '#^Match arm comparison between string and App\\Enums\\ReportType\:\:ReportCard is always false\.$#'
+			identifier: match.alwaysFalse
+			count: 1
+			path: app/Services/Reports/ReportExportGenerator.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: app/Services/Reports/ReportExportGenerator.php
+
+		-
+			message: '#^Parameter \#2 \$from of method App\\Services\\Reports\\AttendanceSummaryReportBuilder\:\:build\(\) expects Carbon\\CarbonInterface\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Reports/ReportExportGenerator.php
+
+		-
+			message: '#^Parameter \#3 \$to of method App\\Services\\Reports\\AttendanceSummaryReportBuilder\:\:build\(\) expects Carbon\\CarbonInterface\|null, string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Services/Reports/ReportExportGenerator.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Services/Students/StudentImportCsvValidator.php
+
+		-
+			message: '#^Access to constant ATTR_SSL_CA on an unknown class Pdo\\Mysql\.$#'
+			identifier: class.notFound
+			count: 2
+			path: config/database.php

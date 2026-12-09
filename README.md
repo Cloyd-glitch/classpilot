@@ -4,19 +4,19 @@ Multi-tenant school management SaaS built with **Laravel 13**, **PostgreSQL 16**
 
 ## Milestone Progress
 
-| Milestone | Scope | Status |
-| :--- | :--- | :--- |
-| **M0** | Repo setup, Docker Compose, GitHub Actions CI, Postgres/Redis connected, base theme tokens | Done |
-| **M1** | Tenancy core (`SchoolScope`, `ResolveTenant`), school sign-up, auth, rate limits, queued invitations, role policies, isolation tests | Done |
-| **M2** | Academic structure (`SchoolYear`, `Term`, `GradeLevel`, `Section`, `Subject`, `SchoolClass`, `Enrollment`), student/guardian records, queued CSV import (preview + error report) | Done |
-| **M3** | Attendance quick-mark (`present`/`late`/`absent`/`excused`), summaries, queued guardian absence notifications, weighted gradebook, configurable term-grade engine, audit log, integration + Playwright browser tests, multi-job CI/CD | Done |
-| **M4** | Calendar & recurring events (`daily`/`weekly`/`monthly`), scheduled reminders, audience-scoped announcements, queued email alerts | Done |
-| **M5** | Student & parent read-only portals (`/portal`, multi-child switcher, published grade breakdowns, attendance logs) | Done |
-| **M6** | Reports (`/reports`): queued report card PDFs per student or section, attendance summary PDFs per class and date range, private storage with authorized downloads, portal report cards | Done |
-| **M7** | Stripe billing via Cashier: per-school subscription, `/settings/billing` page, Stripe Checkout + customer portal, signed webhooks, warn-only access | Done |
-| **M8** | AI quiz generator: teachers/admins generate MCQ/true-false/short-answer quizzes per class via Claude, queued generation, printable sheets with answer keys | Done |
-| **M9** | AI essay review: teachers paste an essay per class and get Claude-powered rubric scores (grammar, organization, ideas, voice), strengths, and improvements — synchronous, nothing stored | Done |
-| **M10** | Launch hardening: security headers middleware (nosniff, frame, referrer, permissions-policy, HSTS over HTTPS), secure session cookies by default in production, Docker runtime runs migrations + queue worker + scheduler, container healthcheck | Done |
+| Milestone | Scope                                                                                                                                                                                                                                            | Status |
+| :-------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----- |
+| **M0**    | Repo setup, Docker Compose, GitHub Actions CI, Postgres/Redis connected, base theme tokens                                                                                                                                                       | Done   |
+| **M1**    | Tenancy core (`SchoolScope`, `ResolveTenant`), school sign-up, auth, rate limits, queued invitations, role policies, isolation tests                                                                                                             | Done   |
+| **M2**    | Academic structure (`SchoolYear`, `Term`, `GradeLevel`, `Section`, `Subject`, `SchoolClass`, `Enrollment`), student/guardian records, queued CSV import (preview + error report)                                                                 | Done   |
+| **M3**    | Attendance quick-mark (`present`/`late`/`absent`/`excused`), summaries, queued guardian absence notifications, weighted gradebook, configurable term-grade engine, audit log, integration + Playwright browser tests, multi-job CI/CD            | Done   |
+| **M4**    | Calendar & recurring events (`daily`/`weekly`/`monthly`), scheduled reminders, audience-scoped announcements, queued email alerts                                                                                                                | Done   |
+| **M5**    | Student & parent read-only portals (`/portal`, multi-child switcher, published grade breakdowns, attendance logs)                                                                                                                                | Done   |
+| **M6**    | Reports (`/reports`): queued report card PDFs per student or section, attendance summary PDFs per class and date range, private storage with authorized downloads, portal report cards                                                           | Done   |
+| **M7**    | Stripe billing via Cashier: per-school subscription, `/settings/billing` page, Stripe Checkout + customer portal, signed webhooks, warn-only access                                                                                              | Done   |
+| **M8**    | AI quiz generator: teachers/admins generate MCQ/true-false/short-answer quizzes per class via Claude, queued generation, printable sheets with answer keys                                                                                       | Done   |
+| **M9**    | AI essay review: teachers paste an essay per class and get Claude-powered rubric scores (grammar, organization, ideas, voice), strengths, and improvements — synchronous, nothing stored                                                         | Done   |
+| **M10**   | Launch hardening: security headers middleware (nosniff, frame, referrer, permissions-policy, HSTS over HTTPS), secure session cookies by default in production, Docker runtime runs migrations + queue worker + scheduler, container healthcheck | Done   |
 
 ## Documentation
 

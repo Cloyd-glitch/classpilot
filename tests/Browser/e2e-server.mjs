@@ -34,7 +34,9 @@ function resolvePhpBinary() {
 }
 
 if (!fs.existsSync(path.resolve('.env'))) {
-    console.error('Missing .env file. Run "cp .env.example .env" and "php artisan key:generate" first.');
+    console.error(
+        'Missing .env file. Run "cp .env.example .env" and "php artisan key:generate" first.',
+    );
     process.exit(1);
 }
 

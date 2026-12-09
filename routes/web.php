@@ -34,6 +34,7 @@ use App\Http\Controllers\Tenancy\TeamController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::get('/', function () {
     return view('welcome');
@@ -78,6 +79,7 @@ Route::middleware('auth')->group(function (): void {
 
 Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/inertia-check', fn () => Inertia::render('InertiaCheck'))->name('inertia-check');
     Route::get('/portal', [PortalController::class, 'index'])->name('portal.index');
     Route::post('/portal/report-cards', [PortalReportCardController::class, 'store'])
         ->middleware('throttle:report-exports')
