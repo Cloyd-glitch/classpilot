@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureSchoolContext;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Http\Middleware\ResolveTenant;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             ResolveTenant::class,
         ]);
+
+        $middleware->append(SecurityHeaders::class);
 
         $middleware->prependToPriorityList(
             SubstituteBindings::class,
