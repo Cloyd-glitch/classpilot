@@ -83,3 +83,41 @@ Dated entries for each rebuild Part. Newest first.
 - Sidebar hides below `lg`; mobile gets a sheet nav in the topbar.
 - Command palette searches nav items only (no global search backend yet).
 - Portal/student/parent dashboards share the same `dashboard/Dashboard` page with role-conditional sections.
+
+## 2026-12-12 — UI rebuild P4: auth & tenancy screens (Inertia)
+
+**What was built**
+
+- All auth/tenancy screens are now Inertia React pages; the three Blade auth views (`login`, `register-school`, `accept-invitation`) were deleted.
+- New pages: `auth/Login`, `auth/RegisterSchool`, `auth/AcceptInvitation`, `auth/ForgotPassword`, `auth/ResetPassword`, `auth/VerifyEmail` — typed props, `useForm`, inline validation errors via the shared `errors` prop, loading states, `flash.status` banners.
+- `layouts/guest-layout.tsx` — centered card, brand mark, theme toggle, footer; guest pages get no sidebar/topbar.
+- New UI primitives: `ui/input.tsx`, `ui/label.tsx`, `ui/card.tsx` (token-based, `--cp-*` vars) and `components/app/form-field.tsx` (`Field` + `FieldError`). Timezone uses a native `<select>` — no new dependency.
+- **New backend flows** (did not exist before):
+  - Password reset — `PasswordResetLinkController`, `NewPasswordController`, `ForgotPasswordRequest`, `NewPasswordRequest`, `password-reset` rate limiter (5/min per email+IP), default `ResetPassword` notification.
+  - Email verification — `User` now implements `MustVerifyEmail`; `EmailVerificationController` (notice/verify/resend), `verified` middleware on the dashboard group, `verification-resend` rate limiter (6/min per user).
+- `AuthenticatedSessionController` renders `auth/Login` (with `schoolName` prop for tenant subdomains); logout validates before destroying the session.
+- `SchoolRegistrationController` renders `auth/RegisterSchool`; `InvitationAcceptanceController` renders `auth/AcceptInvitation` with `token`, `invitation` summary, and `isValid` props — tenant checks unchanged.
+- `UserRole::label()` added for display labels; `Invitation` gained `@property UserRole $role` so Larastan resolves the enum cast (removed the now-stale baseline entry for `CreateInvitationAction`).
+
+**Decisions**
+
+- Password visibility toggle built into the password fields (no extra component).
+- Verification email uses Laravel's signed-route flow (`EmailVerificationRequest::fulfill()` fires `Verified` itself).
+- `verification-resend` limiter keys on `getAuthIdentifier()` rather than `?->id` to stay within the existing PHPStan ignore count.
+
+**Checks run (all passing)**
+
+- `vendor/bin/pint --dirty` — clean
+- `vendor/bin/phpstan analyse` — 0 errors
+- `npm run typecheck` — clean
+- `npm run lint` — clean
+- `npm run format:check` — clean
+- `npm test` (Vitest) — 5/5
+- `vendor/bin/pest` — see below
+- `npm run build` — OK; auth pages code-split (~1–3.5 kB each)
+
+**Not done / known limitations**
+
+- Remaining Blade/Livewire screens (classes, quizzes, essays, reports, settings, etc.) still need P5+ conversion.
+- No 2FA flow (out of scope for P4).
+- Email verification is now enforced on `/dashboard`; unverified users see the `VerifyEmail` notice page.

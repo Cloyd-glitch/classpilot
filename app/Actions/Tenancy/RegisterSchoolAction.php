@@ -23,7 +23,7 @@ class RegisterSchoolAction
      */
     public function execute(array $data): array
     {
-        return DB::transaction(function () use ($data): array {
+        $result = DB::transaction(function () use ($data): array {
             $school = School::query()->create([
                 'name' => trim($data['school_name']),
                 'slug' => Str::lower(trim($data['school_slug'])),
@@ -40,7 +40,6 @@ class RegisterSchoolAction
                     'password' => $data['password'],
                     'role' => UserRole::SchoolAdmin,
                     'is_active' => true,
-                    'email_verified_at' => now(),
                 ]);
             });
 
@@ -49,5 +48,9 @@ class RegisterSchoolAction
                 'admin' => $admin,
             ];
         });
+
+        $result['admin']->sendEmailVerificationNotification();
+
+        return $result;
     }
 }

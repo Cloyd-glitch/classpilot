@@ -4,15 +4,22 @@ use App\Enums\UserRole;
 use App\Models\School;
 use App\Models\User;
 use App\Services\TenantContext;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('renders the school registration page', function (): void {
     $this->get('/register-school')
         ->assertOk()
-        ->assertSee('Create your school workspace');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('auth/RegisterSchool')
+            ->has('timezones'));
 });
 
 it('registers a new school and initial school admin', function (): void {
+    Notification::fake();
+
     $response = $this->post('/register-school', [
         'school_name' => 'Oakridge High School',
         'school_slug' => 'oakridge-high',
@@ -26,7 +33,9 @@ it('registers a new school and initial school admin', function (): void {
     $response->assertRedirect('/dashboard');
     $this->assertAuthenticated();
 
-    app(TenantContext::class)->withoutTenancy(function (): void {
+    $admin = null;
+
+    app(TenantContext::class)->withoutTenancy(function () use (&$admin): void {
         $school = School::query()->where('slug', 'oakridge-high')->first();
         expect($school)->not->toBeNull()
             ->and($school->name)->toBe('Oakridge High School')
@@ -38,8 +47,12 @@ it('registers a new school and initial school admin', function (): void {
             ->and($admin->school_id)->toBe($school->id)
             ->and($admin->role)->toBe(UserRole::SchoolAdmin)
             ->and($admin->is_active)->toBeTrue()
+            ->and($admin->email_verified_at)->toBeNull()
             ->and(Hash::check('StrongPass123!', $admin->password))->toBeTrue();
     });
+
+    expect($admin)->not->toBeNull();
+    Notification::assertSentTo($admin, VerifyEmail::class);
 });
 
 it('rejects duplicate, reserved, or invalid school registration data', function (): void {

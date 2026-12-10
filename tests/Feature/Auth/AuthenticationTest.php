@@ -3,11 +3,12 @@
 use App\Models\School;
 use App\Models\User;
 use Illuminate\Support\Facades\RateLimiter;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('renders the login screen', function (): void {
     $this->get('/login')
         ->assertOk()
-        ->assertSee('Sign in');
+        ->assertInertia(fn (Assert $page) => $page->component('auth/Login'));
 });
 
 it('authenticates an active school user and redirects to dashboard', function (): void {

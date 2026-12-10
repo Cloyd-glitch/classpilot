@@ -12,6 +12,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/**
+ * @property UserRole $role
+ */
 #[Fillable(['school_id', 'invited_by_user_id', 'email', 'role', 'token_hash', 'expires_at', 'accepted_at'])]
 #[Hidden(['token_hash'])]
 class Invitation extends Model

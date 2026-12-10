@@ -12,7 +12,10 @@ use App\Http\Controllers\Announcements\AnnouncementController;
 use App\Http\Controllers\Attendance\ClassAttendanceController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\InvitationAcceptanceController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\SchoolRegistrationController;
 use App\Http\Controllers\Billing\BillingController;
 use App\Http\Controllers\Calendar\CalendarController;
@@ -66,6 +69,16 @@ Route::middleware('guest')->group(function (): void {
     Route::post('/login', [AuthenticatedSessionController::class, 'store'])
         ->middleware('throttle:login')
         ->name('login.store');
+
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        ->middleware('throttle:password-reset')
+        ->name('password.email');
+
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])
+        ->middleware('throttle:password-reset')
+        ->name('password.update');
 });
 
 Route::get('/invitations/{token}', [InvitationAcceptanceController::class, 'show'])->name('invitations.show');
@@ -75,9 +88,17 @@ Route::post('/invitations/{token}', [InvitationAcceptanceController::class, 'sto
 
 Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])
+        ->middleware('throttle:verification-resend')
+        ->name('verification.send');
 });
 
-Route::middleware(['auth', 'tenant'])->group(function (): void {
+Route::middleware(['auth', 'tenant', 'verified'])->group(function (): void {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::get('/inertia-check', fn () => Inertia::render('InertiaCheck'))->name('inertia-check');
     Route::get('/portal', [PortalController::class, 'index'])->name('portal.index');
@@ -173,7 +194,7 @@ Route::middleware(['auth', 'tenant'])->group(function (): void {
     Route::delete('/announcements/{announcement}', [AnnouncementController::class, 'destroy'])->name('announcements.destroy');
 });
 
-Route::middleware(['auth', 'super_admin'])->prefix('admin')->name('admin.')->group(function (): void {
+Route::middleware(['auth', 'super_admin', 'verified'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/schools', [SchoolOverviewController::class, 'index'])->name('schools.index');
     Route::patch('/schools/{school}/toggle', [SchoolOverviewController::class, 'toggleActive'])->name('schools.toggle');
 });
