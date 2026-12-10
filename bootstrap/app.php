@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureSchoolContext;
 use App\Http\Middleware\EnsureSuperAdmin;
+use App\Http\Middleware\ForceFullPageLoad;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\ResolveTenant;
 use App\Http\Middleware\SecurityHeaders;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             ResolveTenant::class,
             HandleInertiaRequests::class,
+            ForceFullPageLoad::class,
         ]);
 
         $middleware->append(SecurityHeaders::class);

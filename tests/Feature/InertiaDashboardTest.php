@@ -34,6 +34,41 @@ it('shares role-based navigation items', function (): void {
             ->where('nav', fn ($nav) => collect($nav)->contains('label', 'Team & Invitations')));
 });
 
+it('forces a full page load when an inertia visit targets a blade route', function (): void {
+    $school = School::factory()->create();
+    $teacher = User::factory()->forSchool($school)->teacher()->create();
+
+    $manifest = public_path('build/manifest.json');
+    $version = is_file($manifest) ? (string) hash_file('xxh128', $manifest) : '';
+
+    $response = $this->actingAs($teacher)
+        ->withHeaders([
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => $version,
+        ])
+        ->get('/classes');
+
+    $response->assertStatus(409);
+    expect($response->headers->get('X-Inertia-Location'))->toEndWith('/classes');
+});
+
+it('serves inertia pages normally for inertia requests', function (): void {
+    $school = School::factory()->create();
+    $teacher = User::factory()->forSchool($school)->teacher()->create();
+
+    $manifest = public_path('build/manifest.json');
+    $version = is_file($manifest) ? (string) hash_file('xxh128', $manifest) : '';
+
+    $this->actingAs($teacher)
+        ->withHeaders([
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => $version,
+        ])
+        ->get('/dashboard')
+        ->assertOk()
+        ->assertHeader('X-Inertia', 'true');
+});
+
 it('renders the error page for missing routes', function (): void {
     $this->get('/definitely-not-a-real-page')
         ->assertNotFound()

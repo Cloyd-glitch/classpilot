@@ -62,7 +62,7 @@ export default function RegisterSchool({ timezones }: { timezones: string[] }) {
                             />
                         </Field>
                         <Field
-                            label="School URL slug"
+                            label="School subdomain slug"
                             htmlFor="school_slug"
                             error={errors.school_slug}
                             hint="Used in your school address, e.g. yourschool.classpilot.app"
@@ -92,7 +92,7 @@ export default function RegisterSchool({ timezones }: { timezones: string[] }) {
                                 ))}
                             </select>
                         </Field>
-                        <Field label="Your full name" htmlFor="name" error={errors.name}>
+                        <Field label="Administrator name" htmlFor="name" error={errors.name}>
                             <Input
                                 id="name"
                                 value={data.name}
@@ -101,7 +101,7 @@ export default function RegisterSchool({ timezones }: { timezones: string[] }) {
                                 required
                             />
                         </Field>
-                        <Field label="Email address" htmlFor="email" error={errors.email}>
+                        <Field label="Administrator email" htmlFor="email" error={errors.email}>
                             <Input
                                 id="email"
                                 type="email"
