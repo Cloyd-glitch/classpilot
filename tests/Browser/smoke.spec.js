@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
 
 test.describe('ClassPilot core browser flows', () => {
     test('landing page loads and light/dark theme toggle persists', async ({ page }) => {
@@ -41,6 +42,21 @@ test.describe('ClassPilot core browser flows', () => {
         await page.getByLabel('Confirm password').fill('StrongPass123!');
         await page.getByRole('button', { name: 'Create school workspace' }).click();
 
+        // New admins must verify their email before reaching the dashboard
+        await expect(page).toHaveURL(/\/email\/verify$/);
+        await expect(
+            page.getByRole('heading', { name: 'Verify your email address' }),
+        ).toBeVisible();
+
+        // The log mailer writes the verification email to storage/logs/laravel.log
+        const log = fs.readFileSync('storage/logs/laravel.log', 'utf8');
+        const verifyLinks = [
+            ...log.matchAll(/https?:\/\/[^\s"'<>]*\/email\/verify\/\d+\/[a-f0-9]+\?[^\s"'<>]*/g),
+        ];
+        const verifyUrl = verifyLinks.at(-1)?.[0].replaceAll('&amp;', '&');
+        expect(verifyUrl, 'verification link in laravel.log').toBeTruthy();
+
+        await page.goto(verifyUrl);
         await expect(page).toHaveURL(/\/dashboard$/);
         await expect(page.getByRole('heading', { name: `E2E Academy ${unique}` })).toBeVisible();
 

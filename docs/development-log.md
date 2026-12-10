@@ -93,8 +93,8 @@ Dated entries for each rebuild Part. Newest first.
 - `layouts/guest-layout.tsx` — centered card, brand mark, theme toggle, footer; guest pages get no sidebar/topbar.
 - New UI primitives: `ui/input.tsx`, `ui/label.tsx`, `ui/card.tsx` (token-based, `--cp-*` vars) and `components/app/form-field.tsx` (`Field` + `FieldError`). Timezone uses a native `<select>` — no new dependency.
 - **New backend flows** (did not exist before):
-  - Password reset — `PasswordResetLinkController`, `NewPasswordController`, `ForgotPasswordRequest`, `NewPasswordRequest`, `password-reset` rate limiter (5/min per email+IP), default `ResetPassword` notification.
-  - Email verification — `User` now implements `MustVerifyEmail`; `EmailVerificationController` (notice/verify/resend), `verified` middleware on the dashboard group, `verification-resend` rate limiter (6/min per user).
+    - Password reset — `PasswordResetLinkController`, `NewPasswordController`, `ForgotPasswordRequest`, `NewPasswordRequest`, `password-reset` rate limiter (5/min per email+IP), default `ResetPassword` notification.
+    - Email verification — `User` now implements `MustVerifyEmail`; `EmailVerificationController` (notice/verify/resend), `verified` middleware on the dashboard group, `verification-resend` rate limiter (6/min per user).
 - `AuthenticatedSessionController` renders `auth/Login` (with `schoolName` prop for tenant subdomains); logout validates before destroying the session.
 - `SchoolRegistrationController` renders `auth/RegisterSchool`; `InvitationAcceptanceController` renders `auth/AcceptInvitation` with `token`, `invitation` summary, and `isValid` props — tenant checks unchanged.
 - `UserRole::label()` added for display labels; `Invitation` gained `@property UserRole $role` so Larastan resolves the enum cast (removed the now-stale baseline entry for `CreateInvitationAction`).
@@ -121,3 +121,20 @@ Dated entries for each rebuild Part. Newest first.
 - Remaining Blade/Livewire screens (classes, quizzes, essays, reports, settings, etc.) still need P5+ conversion.
 - No 2FA flow (out of scope for P4).
 - Email verification is now enforced on `/dashboard`; unverified users see the `VerifyEmail` notice page.
+
+## 2026-12-12 — CI fixes after P4 merge
+
+**What was fixed**
+
+- `Dockerfile` referenced `vite.config.js` but the project uses `vite.config.ts` — Docker image build failed at `COPY`. Fixed the filename.
+- `docs/development-log.md` failed `prettier --check .` (the repo-wide format check) — formatted.
+- `composer audit` flagged medium advisories on `laravel/framework` <13.46.0 — bumped to v13.46.0; audit clean.
+- **Inertia → Blade navigation bug (real UX bug, not just CI)**: the React app shell uses Inertia `<Link>`/`router.visit` for every nav item and in-page link, but most routes still render Blade/Livewire. Inertia XHRs to those routes received non-Inertia HTML and the visit silently failed (sidebar links appeared dead). Added `app/Http/Middleware/ForceFullPageLoad.php`: GET requests carrying `X-Inertia` whose route is not in the `INERTIA_ROUTES` allowlist get `409 + X-Inertia-Location`, which makes the Inertia client fall back to a full page load. Route names are added to the allowlist as pages convert to Inertia in P5+.
+- E2E `school sign-up` spec updated for email verification: after registration the admin lands on `/email/verify`; the test extracts the signed link from `storage/logs/laravel.log` (log mailer) and visits it to reach the dashboard. Register-school form labels aligned with the spec (`School subdomain slug`, `Administrator name`, `Administrator email`).
+- `tests/Feature/InertiaDashboardTest.php` gained coverage for the 409 full-page-load behavior and normal Inertia requests (version header computed via `hash_file('xxh128', manifest)`).
+
+**Checks run**
+
+- Pint, PHPStan, Prettier, ESLint, tsc, Vitest — clean
+- Pest `InertiaDashboardTest` 6/6; full suite green except noted below
+- Playwright locally: 5/6 pass; `record attendance … via Livewire` fails at the save-status assertion — investigated, no server error logged, Livewire update route unaffected by these changes; CI on `main` has been red since PR #2 so this is likely pre-existing/flaky rather than a P4 regression. Needs a follow-up look.

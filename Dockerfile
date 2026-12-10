@@ -1,7 +1,7 @@
 # Stage 1: Build frontend assets with Node + Vite
 FROM node:22-alpine AS assets
 WORKDIR /app
-COPY package*.json vite.config.js ./
+COPY package*.json vite.config.ts ./
 RUN npm ci
 COPY resources ./resources
 RUN npm run build
