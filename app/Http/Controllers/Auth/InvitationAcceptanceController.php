@@ -10,11 +10,12 @@ use App\Models\Scopes\SchoolScope;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class InvitationAcceptanceController extends Controller
 {
-    public function show(string $token, TenantContext $tenantContext): View
+    public function show(string $token, TenantContext $tenantContext): Response
     {
         $invitation = $this->findInvitation($token);
 
@@ -27,9 +28,13 @@ class InvitationAcceptanceController extends Controller
             && $invitation->school !== null
             && $invitation->school->is_active;
 
-        return view('auth.accept-invitation', [
+        return Inertia::render('auth/AcceptInvitation', [
             'token' => $token,
-            'invitation' => $invitation,
+            'invitation' => $invitation === null ? null : [
+                'email' => $invitation->email,
+                'roleLabel' => $invitation->role->label(),
+                'schoolName' => $invitation->school?->name,
+            ],
             'isValid' => $isValid,
         ]);
     }

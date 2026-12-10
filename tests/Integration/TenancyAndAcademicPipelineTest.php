@@ -36,6 +36,7 @@ it('runs full academic onboarding, queued csv import, and class roster sync end-
 
     $school = School::query()->where('slug', 'integration-prep')->firstOrFail();
     $admin = User::query()->withoutGlobalScopes()->where('email', 'dean@integration.test')->firstOrFail();
+    $admin->markEmailAsVerified();
     $teacher = User::factory()->forSchool($school)->teacher()->create(['name' => 'Mr. Integration']);
 
     // 2. Build academic structure via HTTP endpoints

@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\SchoolInvitationNotification;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('allows a school admin to send a queued invitation with hashed token storage', function (): void {
     Notification::fake();
@@ -84,8 +85,11 @@ it('allows an invitee to accept a valid invitation and prevents token reuse', fu
 
     $this->get("/invitations/{$plainToken}")
         ->assertOk()
-        ->assertSee($school->name)
-        ->assertSee('invited.parent@example.com');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('auth/AcceptInvitation')
+            ->where('isValid', true)
+            ->where('invitation.email', 'invited.parent@example.com')
+            ->where('invitation.schoolName', $school->name));
 
     $this->post("/invitations/{$plainToken}", [
         'name' => 'Jordan Guardian',
@@ -126,7 +130,9 @@ it('rejects expired or unknown invitation tokens', function (): void {
 
     $this->get('/invitations/expired-token-123')
         ->assertOk()
-        ->assertSee('Invitation unavailable');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('auth/AcceptInvitation')
+            ->where('isValid', false));
 
     $this->post('/invitations/expired-token-123', [
         'name' => 'Late User',

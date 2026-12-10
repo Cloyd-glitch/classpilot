@@ -19,12 +19,6 @@ parameters:
 			path: app/Actions/Tenancy/AcceptInvitationAction.php
 
 		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Actions/Tenancy/CreateInvitationAction.php
-
-		-
 			message: '#^Parameter \$expiresAt of class App\\Notifications\\SchoolInvitationNotification constructor expects Carbon\\CarbonInterface, string given\.$#'
 			identifier: argument.type
 			count: 1

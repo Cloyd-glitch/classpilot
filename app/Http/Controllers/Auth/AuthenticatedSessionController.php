@@ -10,14 +10,15 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class AuthenticatedSessionController extends Controller
 {
-    public function create(TenantContext $tenantContext): View
+    public function create(TenantContext $tenantContext): Response
     {
-        return view('auth.login', [
-            'school' => $tenantContext->school(),
+        return Inertia::render('auth/Login', [
+            'schoolName' => $tenantContext->school()?->name,
         ]);
     }
 

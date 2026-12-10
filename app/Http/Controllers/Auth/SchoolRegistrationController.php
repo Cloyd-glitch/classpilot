@@ -9,17 +9,18 @@ use App\Services\TenantContext;
 use DateTimeZone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class SchoolRegistrationController extends Controller
 {
-    public function create(TenantContext $tenantContext): View
+    public function create(TenantContext $tenantContext): Response
     {
         if ($tenantContext->hasSchool()) {
             abort(404);
         }
 
-        return view('auth.register-school', [
+        return Inertia::render('auth/RegisterSchool', [
             'timezones' => DateTimeZone::listIdentifiers(),
         ]);
     }
@@ -34,6 +35,8 @@ class SchoolRegistrationController extends Controller
         $validated = $request->validated();
 
         $result = $action->execute($validated);
+
+        $result['admin']->sendEmailVerificationNotification();
 
         Auth::login($result['admin']);
         $request->session()->regenerate();

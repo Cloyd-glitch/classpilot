@@ -6,6 +6,7 @@ const baseProps = {
     auth: { user: { id: 1, name: 'Test Teacher', email: 't@example.com', role: 'teacher' } },
     school: { id: 1, name: 'Test School' },
     nav: [],
+    billing: { warning: false, url: null },
     flash: {},
 };
 
