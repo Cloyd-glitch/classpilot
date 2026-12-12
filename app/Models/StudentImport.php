@@ -30,7 +30,7 @@ class StudentImport extends Model
     use BelongsToSchool, HasFactory;
 
     /**
-     * @return array<string, string>
+     * @return array{status: StudentImportStatus::class, total_rows: 'integer', valid_rows: 'integer', error_rows: 'integer', imported_rows: 'integer', completed_at: 'datetime'}
      */
     protected function casts(): array
     {

@@ -173,6 +173,8 @@ Route::middleware(['auth', 'tenant', 'verified'])->group(function (): void {
     Route::get('/students', [StudentController::class, 'index'])->name('students.index');
     Route::post('/students', [StudentController::class, 'store'])->name('students.store');
     Route::get('/students/imports', [StudentImportController::class, 'index'])->name('students.imports.index');
+    Route::post('/students/imports', [StudentImportController::class, 'store'])->name('students.imports.store');
+    Route::post('/students/imports/{studentImport}/confirm', [StudentImportController::class, 'confirm'])->name('students.imports.confirm');
     Route::get('/students/imports/template.csv', [StudentImportController::class, 'template'])->name('students.imports.template');
     Route::get('/students/imports/{studentImport}/errors.csv', [StudentImportController::class, 'errors'])->name('students.imports.errors');
     Route::get('/students/{student}', [StudentController::class, 'show'])->name('students.show');

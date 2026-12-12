@@ -23,7 +23,7 @@ class StudentImportRow extends Model
     use BelongsToSchool;
 
     /**
-     * @return array<string, string>
+     * @return array{row_number: 'integer', raw_data: 'array', normalized_data: 'array', errors: 'array', is_valid: 'boolean', status: StudentImportRowStatus::class}
      */
     protected function casts(): array
     {

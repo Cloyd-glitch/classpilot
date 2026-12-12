@@ -205,3 +205,22 @@ Dated entries for each rebuild Part. Newest first.
 
 - `/students/imports` CSV wizard is still a Livewire component — decide whether to port to React or keep Livewire embedded.
 - Guardian link form now sends `is_primary` (new capability vs the old Blade form).
+
+## 2026-12-13 — P5a slice 4: Student CSV import wizard → Inertia
+
+**What changed**
+
+- `/students/imports` now renders `students/imports/Index` (Inertia); the Blade wrapper and the `⚡student-import-wizard` Livewire single-file component are deleted.
+- New endpoints on `StudentImportController`: `POST /students/imports` (multipart upload → store file, create `StudentImport`, dispatch `ParseStudentImportPreviewJob`) and `POST /students/imports/{import}/confirm` (PreviewReady + valid rows → Processing + `CommitStudentImportJob`). Template download and error-report CSV endpoints unchanged.
+- Wizard state moved to query params (`?import=`, `?filter=`, `?page=`) — recent-imports list, row filter tabs, and pagination are plain Inertia links; in-progress imports poll via `router.reload({only})` every 1.5s (replaces `wire:poll`).
+- `students.imports.index` added to the `ForceFullPageLoad` allowlist.
+- `StudentImport`/`StudentImportRow` `casts()` docblocks tightened to array shapes — this also resolved 4 stale phpstan-baseline entries in `CommitStudentImportJob` (the "impossible" comparisons were false positives from the erased enum cast type).
+- Tests: `StudentCsvImportTest` and `TenancyAndAcademicPipelineTest` now drive upload/confirm via HTTP posts instead of `Livewire::test`; page assertion uses `assertInertia`. Class-show roster assertions in the pipeline test updated for the Inertia page.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier — clean
+- Pest Students + pipeline: 12/12; full suite below
+- `npm run build` — OK
+
+**P5a (M2 academics & students) is now fully on Inertia.** Remaining Livewire components: attendance sheet, gradebook grid, report exports — those belong to P5b+ milestones.

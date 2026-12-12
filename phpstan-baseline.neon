@@ -55,30 +55,6 @@ parameters:
 			path: app/Http/Requests/Calendar/SaveSchoolEventRequest.php
 
 		-
-			message: '#^Anonymous function has an unused use \$school\.$#'
-			identifier: closure.unusedUse
-			count: 1
-			path: app/Jobs/CommitStudentImportJob.php
-
-		-
-			message: '#^Anonymous function has an unused use \$upsertAction\.$#'
-			identifier: closure.unusedUse
-			count: 1
-			path: app/Jobs/CommitStudentImportJob.php
-
-		-
-			message: '#^Call to function in_array\(\) with arguments string, array\{App\\Enums\\StudentImportStatus\:\:PreviewReady, App\\Enums\\StudentImportStatus\:\:Processing\} and true will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: app/Jobs/CommitStudentImportJob.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Jobs/CommitStudentImportJob.php
-
-		-
 			message: '#^Anonymous function has an unused use \$generator\.$#'
 			identifier: closure.unusedUse
 			count: 1
