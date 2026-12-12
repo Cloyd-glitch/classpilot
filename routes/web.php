@@ -161,6 +161,7 @@ Route::middleware(['auth', 'tenant', 'verified'])->group(function (): void {
         ->middleware('throttle:essay-reviews')
         ->name('classes.essay-review.store');
     Route::get('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'index'])->name('classes.attendance.index');
+    Route::post('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'store'])->name('classes.attendance.store');
     Route::get('/classes/{schoolClass}/gradebook', [ClassGradebookController::class, 'index'])->name('classes.gradebook.index');
     Route::delete('/classes/{schoolClass}', [SchoolClassController::class, 'destroy'])->name('classes.destroy');
 

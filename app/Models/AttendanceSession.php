@@ -19,7 +19,7 @@ class AttendanceSession extends Model
     use Auditable, BelongsToSchool, HasFactory, SoftDeletes;
 
     /**
-     * @return array<string, string>
+     * @return array{recorded_date: 'date'}
      */
     protected function casts(): array
     {

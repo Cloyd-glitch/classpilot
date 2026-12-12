@@ -137,7 +137,7 @@ class AttendanceSummaryService
         ];
 
         foreach ($rows as $row) {
-            $statusKey = $row->status instanceof AttendanceStatus ? $row->status->value : (string) $row->status;
+            $statusKey = $row->status->value;
             if (array_key_exists($statusKey, $counts)) {
                 $counts[$statusKey] = (int) $row->getAttribute('aggregate');
             }

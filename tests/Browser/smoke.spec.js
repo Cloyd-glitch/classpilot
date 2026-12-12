@@ -69,9 +69,7 @@ test.describe('ClassPilot core browser flows', () => {
         await expect(page).toHaveURL(/\/login$/);
     });
 
-    test('seeded teacher can record attendance and enter gradebook scores via Livewire', async ({
-        page,
-    }) => {
+    test('seeded teacher can record attendance and enter gradebook scores', async ({ page }) => {
         const errors = [];
         page.on('pageerror', (err) => errors.push(err.message));
 

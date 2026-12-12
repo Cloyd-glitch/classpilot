@@ -28,7 +28,7 @@ class AttendanceRecord extends Model
     use Auditable, BelongsToSchool, HasFactory, SoftDeletes;
 
     /**
-     * @return array<string, string>
+     * @return array{status: AttendanceStatus::class, notified_at: 'datetime'}
      */
     protected function casts(): array
     {

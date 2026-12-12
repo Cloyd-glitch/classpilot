@@ -224,3 +224,20 @@ Dated entries for each rebuild Part. Newest first.
 - `npm run build` — OK
 
 **P5a (M2 academics & students) is now fully on Inertia.** Remaining Livewire components: attendance sheet, gradebook grid, report exports — those belong to P5b+ milestones.
+
+## 2026-12-13 — P5b slice 1: Class attendance sheet → Inertia
+
+**What changed**
+
+- `GET /classes/{schoolClass}/attendance` now renders `attendance/Index` (Inertia); `resources/views/attendance/index.blade.php` and the `⚡attendance-sheet` Livewire single-file component are deleted.
+- New endpoint `POST /classes/{schoolClass}/attendance` (`classes.attendance.store`) — validates `recorded_date`, `notes`, `entries.*.status`/`remarks` and delegates to the unchanged `RecordClassAttendanceAction` (audit logs + guardian-absence notifications preserved). Redirects back with `?date=` and a status flash.
+- React page: date picker reloads entries for that date via `?date=` (parity with Livewire's `updatedRecordedDate`), per-student status button group (Present/Late/Absent/Excused with the same badge colors + icons), remarks inputs, "Mark All Present", term attendance summary table (from `AttendanceSummaryService::forClass` shipped as props).
+- `classes.attendance.index` added to the `ForceFullPageLoad` allowlist; gradebook/roster links work (gradebook still Blade → middleware forces full page load).
+- `AttendanceRecord`/`AttendanceSession` `casts()` docblocks tightened to array shapes — cleared 6 stale phpstan-baseline entries (`RecordClassAttendanceAction`, `NotifyGuardiansOfAbsenceJob` ×4, `AttendanceSummaryService`) that were false positives from the erased enum cast type; simplified a now-always-true `instanceof` in `AttendanceSummaryService`.
+- Tests: `AttendanceTest`, `AttendanceIsolationTest`, `AttendanceAndGradebookIntegrationTest`, `PortalIntegrationTest`, `ReportExportIntegrationTest` now save attendance via HTTP POST; GET assertions use `assertInertia`. Browser spec title updated (attendance no longer Livewire).
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier — clean
+- Attendance + integration tests: 9/9; full suite 158/158
+- `npm run build` — OK
