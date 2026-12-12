@@ -12,7 +12,6 @@ use App\Models\Student;
 use App\Models\User;
 use App\Services\TenantContext;
 use Illuminate\Validation\ValidationException;
-use Livewire\Livewire;
 
 it('fails closed on attendance sessions, records, and audit logs outside tenant context', function (): void {
     $school = School::factory()->create();
@@ -45,8 +44,11 @@ it('forbids unassigned teachers, students, and parents from viewing or recording
             ->get("/classes/{$schoolClass->id}/attendance")
             ->assertForbidden();
 
-        Livewire::actingAs($unauthorized)
-            ->test('attendance.attendance-sheet', ['schoolClass' => $schoolClass])
+        $this->actingAs($unauthorized)
+            ->post("/classes/{$schoolClass->id}/attendance", [
+                'recorded_date' => '2026-10-12',
+                'entries' => [],
+            ])
             ->assertForbidden();
     }
 });

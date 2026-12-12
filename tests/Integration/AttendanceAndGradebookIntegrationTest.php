@@ -40,12 +40,14 @@ it('dispatches absence notifications through the real redis queue worker and per
     Redis::connection()->del('queues:default');
 
     try {
-        Livewire::actingAs($teacher)
-            ->test('attendance.attendance-sheet', ['schoolClass' => $schoolClass])
-            ->set('recordedDate', '2026-10-18')
-            ->set("entries.{$student->id}.status", AttendanceStatus::Absent->value)
-            ->call('save')
-            ->assertHasNoErrors();
+        $this->actingAs($teacher)
+            ->post("/classes/{$schoolClass->id}/attendance", [
+                'recorded_date' => '2026-10-18',
+                'entries' => [
+                    $student->id => ['status' => AttendanceStatus::Absent->value, 'remarks' => ''],
+                ],
+            ])
+            ->assertRedirect();
 
         expect(Queue::connection('redis')->size('default'))->toBeGreaterThanOrEqual(1);
 
@@ -75,17 +77,23 @@ it('propagates attendance, gradebook scores, term grades, and audit logs across 
     $student = Student::factory()->forSchool($school)->create(['first_name' => 'Nora', 'last_name' => 'Pipeline']);
     Enrollment::factory()->forClass($schoolClass)->create(['student_id' => $student->id]);
 
-    Livewire::actingAs($teacher)
-        ->test('attendance.attendance-sheet', ['schoolClass' => $schoolClass])
-        ->set('recordedDate', '2026-10-19')
-        ->set("entries.{$student->id}.status", AttendanceStatus::Present->value)
-        ->call('save');
+    $this->actingAs($teacher)
+        ->post("/classes/{$schoolClass->id}/attendance", [
+            'recorded_date' => '2026-10-19',
+            'entries' => [
+                $student->id => ['status' => AttendanceStatus::Present->value, 'remarks' => ''],
+            ],
+        ])
+        ->assertRedirect();
 
-    Livewire::actingAs($teacher)
-        ->test('attendance.attendance-sheet', ['schoolClass' => $schoolClass])
-        ->set('recordedDate', '2026-10-20')
-        ->set("entries.{$student->id}.status", AttendanceStatus::Late->value)
-        ->call('save');
+    $this->actingAs($teacher)
+        ->post("/classes/{$schoolClass->id}/attendance", [
+            'recorded_date' => '2026-10-20',
+            'entries' => [
+                $student->id => ['status' => AttendanceStatus::Late->value, 'remarks' => ''],
+            ],
+        ])
+        ->assertRedirect();
 
     $gradebook = Livewire::actingAs($teacher)
         ->test('grades.gradebook-grid', ['schoolClass' => $schoolClass])

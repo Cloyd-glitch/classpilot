@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Property App\\Models\\AttendanceRecord\:\:\$status \(string\) does not accept App\\Enums\\AttendanceStatus\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Actions/Attendance/RecordClassAttendanceAction.php
-
-		-
 			message: '#^Strict comparison using \!\=\= between string and null will always evaluate to true\.$#'
 			identifier: notIdentical.alwaysTrue
 			count: 2
@@ -101,30 +95,6 @@ parameters:
 			identifier: deadCode.unreachable
 			count: 1
 			path: app/Jobs/GenerateReportExportJob.php
-
-		-
-			message: '#^Anonymous function has an unused use \$school\.$#'
-			identifier: closure.unusedUse
-			count: 1
-			path: app/Jobs/NotifyGuardiansOfAbsenceJob.php
-
-		-
-			message: '#^Result of \|\| is always true\.$#'
-			identifier: booleanOr.alwaysTrue
-			count: 5
-			path: app/Jobs/NotifyGuardiansOfAbsenceJob.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\AttendanceStatus\:\:Absent will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Jobs/NotifyGuardiansOfAbsenceJob.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Jobs/NotifyGuardiansOfAbsenceJob.php
 
 		-
 			message: '#^Strict comparison using \=\=\= between resource\|null and false will always evaluate to false\.$#'
@@ -509,12 +479,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 3
 			path: app/Providers/AppServiceProvider.php
-
-		-
-			message: '#^Instanceof between string and App\\Enums\\AttendanceStatus will always evaluate to false\.$#'
-			identifier: instanceof.alwaysFalse
-			count: 1
-			path: app/Services/Attendance/AttendanceSummaryService.php
 
 		-
 			message: '#^Cannot call method toDateString\(\) on string\.$#'

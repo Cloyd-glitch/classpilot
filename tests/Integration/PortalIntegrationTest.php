@@ -44,13 +44,14 @@ it('propagates livewire attendance, published gradebook scores, announcements, a
     ]);
     Enrollment::factory()->forClass($schoolClass)->create(['student_id' => $student->id]);
 
-    Livewire::actingAs($teacher)
-        ->test('attendance.attendance-sheet', ['schoolClass' => $schoolClass])
-        ->set('recordedDate', '2026-10-20')
-        ->set("entries.{$student->id}.status", AttendanceStatus::Present->value)
-        ->set("entries.{$student->id}.remarks", 'Attended lab')
-        ->call('save')
-        ->assertHasNoErrors();
+    $this->actingAs($teacher)
+        ->post("/classes/{$schoolClass->id}/attendance", [
+            'recorded_date' => '2026-10-20',
+            'entries' => [
+                $student->id => ['status' => AttendanceStatus::Present->value, 'remarks' => 'Attended lab'],
+            ],
+        ])
+        ->assertRedirect();
 
     $gradebook = Livewire::actingAs($teacher)
         ->test('grades.gradebook-grid', ['schoolClass' => $schoolClass])

@@ -19,7 +19,6 @@ use App\Services\TenantContext;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
-use Livewire\Livewire;
 
 it('allows an assigned teacher to quick-mark attendance, logs audit changes, and queues guardian absence notices', function (): void {
     Queue::fake();
@@ -46,17 +45,21 @@ it('allows an assigned teacher to quick-mark attendance, logs audit changes, and
     $this->actingAs($teacher)
         ->get("/classes/{$schoolClass->id}/attendance")
         ->assertOk()
-        ->assertSee('Mark All Present');
+        ->assertInertia(fn ($page) => $page
+            ->component('attendance/Index')
+            ->where('schoolClass.id', $schoolClass->id)
+            ->has('students', 2));
 
-    Livewire::actingAs($teacher)
-        ->test('attendance.attendance-sheet', ['schoolClass' => $schoolClass])
-        ->set('recordedDate', '2026-10-12')
-        ->set('notes', 'Morning check')
-        ->call('markAllPresent')
-        ->set("entries.{$absentStudent->id}.status", AttendanceStatus::Absent->value)
-        ->set("entries.{$absentStudent->id}.remarks", 'Called in sick')
-        ->call('save')
-        ->assertHasNoErrors();
+    $this->actingAs($teacher)
+        ->post("/classes/{$schoolClass->id}/attendance", [
+            'recorded_date' => '2026-10-12',
+            'notes' => 'Morning check',
+            'entries' => [
+                $presentStudent->id => ['status' => AttendanceStatus::Present->value, 'remarks' => ''],
+                $absentStudent->id => ['status' => AttendanceStatus::Absent->value, 'remarks' => 'Called in sick'],
+            ],
+        ])
+        ->assertRedirect();
 
     Queue::assertPushed(NotifyGuardiansOfAbsenceJob::class, 1);
 

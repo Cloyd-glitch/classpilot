@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Livewire;
 
 it('generates attendance summary and report card pdfs through the real redis queue worker', function (): void {
     Storage::fake('local');
@@ -31,12 +30,14 @@ it('generates attendance summary and report card pdfs through the real redis que
         fn () => Section::query()->whereKey($schoolClass->section_id)->update(['adviser_user_id' => $teacher->id]),
     );
 
-    Livewire::actingAs($teacher)
-        ->test('attendance.attendance-sheet', ['schoolClass' => $schoolClass])
-        ->set('recordedDate', '2026-10-18')
-        ->set("entries.{$student->id}.status", AttendanceStatus::Late->value)
-        ->call('save')
-        ->assertHasNoErrors();
+    $this->actingAs($teacher)
+        ->post("/classes/{$schoolClass->id}/attendance", [
+            'recorded_date' => '2026-10-18',
+            'entries' => [
+                $student->id => ['status' => AttendanceStatus::Late->value, 'remarks' => ''],
+            ],
+        ])
+        ->assertRedirect();
 
     $previousQueue = config('queue.default');
     config(['queue.default' => 'redis']);
