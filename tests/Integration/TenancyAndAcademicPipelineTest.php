@@ -18,7 +18,7 @@ use App\Models\User;
 use App\Services\TenantContext;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('runs full academic onboarding, queued csv import, and class roster sync end-to-end', function (): void {
     Storage::fake('local');
@@ -108,19 +108,16 @@ it('runs full academic onboarding, queued csv import, and class roster sync end-
 
     $file = UploadedFile::fake()->createWithContent('students.csv', $csv);
 
-    Livewire::actingAs($admin)
-        ->test('students.student-import-wizard')
-        ->set('csvFile', $file)
-        ->call('uploadCsv');
+    $this->actingAs($admin)
+        ->post('/students/imports', ['csv_file' => $file]);
 
     $import = app(TenantContext::class)->runForSchool($school, fn (): StudentImport => StudentImport::query()->latest()->firstOrFail());
     if ($import->status === StudentImportStatus::PendingPreview) {
         app()->call([new ParseStudentImportPreviewJob($import->id, $school->id), 'handle']);
     }
 
-    Livewire::actingAs($admin)
-        ->test('students.student-import-wizard')
-        ->call('confirmImport');
+    $this->actingAs($admin)
+        ->post("/students/imports/{$import->id}/confirm");
 
     if ($import->fresh()->status !== StudentImportStatus::Completed) {
         app()->call([new CommitStudentImportJob($import->id, $school->id), 'handle']);
@@ -139,6 +136,9 @@ it('runs full academic onboarding, queued csv import, and class roster sync end-
     $this->actingAs($teacher)
         ->get("/classes/{$schoolClass->id}")
         ->assertOk()
-        ->assertSee('Lovelace, Ada')
-        ->assertSee('Turing, Alan');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('academics/classes/Show')
+            ->has('enrollments', 2)
+            ->where('enrollments.0.studentName', 'Lovelace, Ada')
+            ->where('enrollments.1.studentName', 'Turing, Alan'));
 });

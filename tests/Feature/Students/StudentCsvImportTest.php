@@ -16,7 +16,7 @@ use App\Services\TenantContext;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('allows a school admin to download the import template and open the import page', function (): void {
     $school = School::factory()->create();
@@ -25,7 +25,7 @@ it('allows a school admin to download the import template and open the import pa
     $this->actingAs($admin)
         ->get('/students/imports')
         ->assertOk()
-        ->assertSee('Student CSV Import');
+        ->assertInertia(fn (Assert $page) => $page->component('students/imports/Index'));
 
     $response = $this->actingAs($admin)
         ->get('/students/imports/template.csv')
@@ -62,11 +62,9 @@ it('queues preview parsing, validates valid and invalid rows, exports neutralize
 
     $file = UploadedFile::fake()->createWithContent('roster.csv', $csvContent);
 
-    $component = Livewire::actingAs($admin)
-        ->test('students.student-import-wizard')
-        ->set('csvFile', $file)
-        ->call('uploadCsv')
-        ->assertHasNoErrors();
+    $this->actingAs($admin)
+        ->post('/students/imports', ['csv_file' => $file])
+        ->assertRedirect();
 
     Queue::assertPushed(ParseStudentImportPreviewJob::class);
 
@@ -100,7 +98,9 @@ it('queues preview parsing, validates valid and invalid rows, exports neutralize
         ->not->toContain('NEW-101');
 
     // Confirm import and run queued commit job
-    $component->call('confirmImport')->assertHasNoErrors();
+    $this->actingAs($admin)
+        ->post("/students/imports/{$import->id}/confirm")
+        ->assertRedirect();
     Queue::assertPushed(CommitStudentImportJob::class);
 
     app()->call([new CommitStudentImportJob($import->id, $school->id), 'handle']);
@@ -133,10 +133,8 @@ it('flags missing required csv headers cleanly', function (): void {
 
     $file = UploadedFile::fake()->createWithContent('bad_headers.csv', "first_name,email\nAlex,alex@test.com");
 
-    Livewire::actingAs($admin)
-        ->test('students.student-import-wizard')
-        ->set('csvFile', $file)
-        ->call('uploadCsv');
+    $this->actingAs($admin)
+        ->post('/students/imports', ['csv_file' => $file]);
 
     $import = app(TenantContext::class)->runForSchool(
         $school,
@@ -185,10 +183,8 @@ it('forbids non-admin roles and isolates imports and sections across schools', f
         "student_number,first_name,last_name,section_name\nX-1,Jane,Doe,School B Exclusive",
     );
 
-    Livewire::actingAs($adminA)
-        ->test('students.student-import-wizard')
-        ->set('csvFile', $file)
-        ->call('uploadCsv');
+    $this->actingAs($adminA)
+        ->post('/students/imports', ['csv_file' => $file]);
 
     $importA = app(TenantContext::class)->runForSchool(
         $schoolA,

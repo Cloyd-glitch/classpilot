@@ -24,6 +24,7 @@ class ForceFullPageLoad
         'classes.show',
         'students.index',
         'students.show',
+        'students.imports.index',
         'login',
         'login.store',
         'logout',
