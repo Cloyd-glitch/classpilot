@@ -13,10 +13,10 @@ use App\Models\User;
 use App\Notifications\StudentAbsenceNotification;
 use App\Services\TenantContext;
 use Illuminate\Support\Facades\Artisan;
-use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
+use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 
 it('dispatches absence notifications through the real redis queue worker and persists notified_at', function (): void {
