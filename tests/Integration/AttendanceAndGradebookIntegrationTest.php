@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Notifications\StudentAbsenceNotification;
 use App\Services\TenantContext;
 use Illuminate\Support\Facades\Artisan;
+use Inertia\Testing\AssertableInertia as Assert;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
@@ -116,8 +117,11 @@ it('propagates attendance, gradebook scores, term grades, and audit logs across 
     $this->actingAs($admin)
         ->get("/students/{$student->id}")
         ->assertOk()
-        ->assertSee('100%')
-        ->assertSee('90% (A-)');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('students/Show')
+            ->where('attendanceSummary.rate', 100)
+            ->where('enrollments.0.percentage', 90)
+            ->where('enrollments.0.letterGrade', 'A-'));
 
     $this->actingAs($admin)
         ->get('/audit-logs')

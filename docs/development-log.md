@@ -182,3 +182,26 @@ Dated entries for each rebuild Part. Newest first.
 **Not done**
 
 - `/students` index/show and the Livewire import wizard remain Blade — next P5a slices.
+
+## 2026-12-13 — P5a slice 3: Students index/show → Inertia
+
+**What changed**
+
+- `GET /students` and `GET /students/{id}` (`StudentController`) now render `students/Index` and `students/Show`; both Blade views deleted. `/students/imports` (CSV wizard) stays Blade/Livewire for now.
+- Index: debounced-free GET filter form (search + section), paginated table (25/page, custom pager preserving filters), "Add student" form incl. optional guardian fields, Import CSV link gated by `create Student`.
+- Show: attendance summary cards (React port of `x-attendance-summary-cards`), student details edit form (PATCH), guardians list + link/unlink forms, class enrollments table with computed term grades, archive action.
+- `students.index`/`students.show` added to the `ForceFullPageLoad` allowlist.
+- Guardian relationship/primary-contact data is read via a typed `GuardianStudent` pivot query instead of the magic `$guardian->pivot` property (Larastan can't see it); added an `is_primary` checkbox to the link form (the request already supported it — the Blade form just never sent it).
+- `Student`/`GuardianStudent` `casts()` docblocks tightened to array shapes (same Larastan fix as before).
+- `StudentAndEnrollmentTest` teacher-scope assertions converted to `assertInertia`.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier — clean
+- Pest Students+Academics+Portal: 24/24; full suite below
+- `npm run build` — OK
+
+**Not done**
+
+- `/students/imports` CSV wizard is still a Livewire component — decide whether to port to React or keep Livewire embedded.
+- Guardian link form now sends `is_primary` (new capability vs the old Blade form).

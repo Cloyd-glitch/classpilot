@@ -11,6 +11,7 @@ use App\Models\Section;
 use App\Models\Student;
 use App\Models\User;
 use App\Services\TenantContext;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('allows a school admin to create, update, link guardians, and archive students', function (): void {
     $school = School::factory()->create();
@@ -160,10 +161,17 @@ it('limits teachers to viewing students enrolled in their assigned classes', fun
     $this->actingAs($teacherA)
         ->get('/students')
         ->assertOk()
-        ->assertSee('Alice')
-        ->assertDontSee('Bob');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('students/Index')
+            ->has('students', 1)
+            ->where('students.0.name', 'Enrolled, Alice'));
 
-    $this->actingAs($teacherA)->get("/students/{$studentInClassA->id}")->assertOk();
+    $this->actingAs($teacherA)
+        ->get("/students/{$studentInClassA->id}")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('students/Show')
+            ->where('student.fullName', 'Alice Enrolled'));
     $this->actingAs($teacherA)->get("/students/{$studentInClassB->id}")->assertForbidden();
 
     // Teachers cannot create/edit/archive students or enroll/drop

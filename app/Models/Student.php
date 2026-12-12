@@ -20,7 +20,7 @@ class Student extends Model
     use BelongsToSchool, HasFactory, SoftDeletes;
 
     /**
-     * @return array<string, string>
+     * @return array{status: StudentStatus::class}
      */
     protected function casts(): array
     {
