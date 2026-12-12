@@ -160,3 +160,25 @@ Dated entries for each rebuild Part. Newest first.
 
 - `/classes` (SchoolClassController index/show) and `/students` pages still Blade — next slices of P5a.
 - Student import wizard (`⚡student-import-wizard` Livewire component) untouched — needs a React port or a decision on keeping Livewire for it.
+
+## 2026-12-13 — P5a slice 2: Classes index/show → Inertia
+
+**What changed**
+
+- `GET /classes` and `GET /classes/{id}` (`SchoolClassController`) now render `academics/classes/Index` and `academics/classes/Show`; both Blade views deleted.
+- Index: teacher-scoped list (admins see all), "Schedule a class" form (term/section/subject/teacher/room), per-row archive gated by `canDelete`, links to attendance/gradebook (still Blade — plain anchors), Academic Setup link gated by `viewAny SchoolYear`.
+- Show: class header, roster table with per-enrollment `canDrop`, individual-enroll form + "Enroll Section Roster" (both gated by `create Enrollment`), ability-gated links to attendance/gradebook/quizzes/essay-review.
+- `classes.index`/`classes.show` added to the `ForceFullPageLoad` allowlist.
+- `Enrollment` `casts()` docblock tightened to an array shape (same Larastan fix as SchoolYear/Term).
+- `StudentPortalService::buildForStudent()` cleanup unlocked by the typed `status` cast: typed the map callback as `Enrollment`, guarded the nullable `schoolClass` relation (skip enrollments without one), annotated `Collection<int, Assessment>`/`Collection<int, AssessmentScore>` generics — removed 3 now-stale phpstan-baseline entries.
+- `AcademicStructureTest` teacher-scope test now asserts Inertia component + props.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier — clean
+- Pest Academics+Students+Portal+Integration: 31/31; full suite below
+- `npm run build` — OK
+
+**Not done**
+
+- `/students` index/show and the Livewire import wizard remain Blade — next P5a slices.

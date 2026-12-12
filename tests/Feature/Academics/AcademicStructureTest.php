@@ -128,10 +128,17 @@ it('limits teachers to classes assigned to them and forbids non-admin academic s
     $this->actingAs($teacherA)
         ->get('/classes')
         ->assertOk()
-        ->assertSee('Biology Alpha')
-        ->assertDontSee('Chemistry Beta');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('academics/classes/Index')
+            ->has('schoolClasses', 1)
+            ->where('schoolClasses.0.subjectName', 'Biology Alpha'));
 
-    $this->actingAs($teacherA)->get("/classes/{$classA->id}")->assertOk();
+    $this->actingAs($teacherA)
+        ->get("/classes/{$classA->id}")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('academics/classes/Show')
+            ->where('schoolClass.subjectName', 'Biology Alpha'));
     $this->actingAs($teacherA)->get("/classes/{$classB->id}")->assertForbidden();
 
     // Teacher cannot access admin academic setup or create/delete classes

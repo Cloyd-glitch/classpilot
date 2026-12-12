@@ -20,6 +20,8 @@ class ForceFullPageLoad
         'dashboard',
         'inertia-check',
         'academics.index',
+        'classes.index',
+        'classes.show',
         'login',
         'login.store',
         'logout',

@@ -679,24 +679,6 @@ parameters:
 			path: app/Services/Grades/TermGradeCalculator.php
 
 		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Portal/StudentPortalService.php
-
-		-
-			message: '#^Method App\\Services\\Portal\\StudentPortalService\:\:buildForStudent\(\) should return array\{student\: App\\Models\\Student, attendanceSummary\: array\{present\: int, late\: int, absent\: int, excused\: int, total\: int, rate\: float\|null\}, attendanceHistory\: Illuminate\\Support\\Collection\<int, App\\Models\\AttendanceRecord\>, classCards\: Illuminate\\Support\\Collection\<int, array\{enrollment_id\: int, schoolClass\: App\\Models\\SchoolClass, status_label\: string, gradeSummary\: array\{percentage\: float\|null, letter_grade\: string\|null, categories\: array\<int, array\{category_id\: int, name\: string, weight\: float, percentage\: float\|null, earned\: float, max_points\: float, graded_count\: int, total_count\: int\}\>\}, assessments\: Illuminate\\Support\\Collection\<int, array\{assessment\: App\\Models\\Assessment, score\: App\\Models\\AssessmentScore\|null\}\>\}\>\} but returns array\{student\: App\\Models\\Student, attendanceSummary\: array\{present\: int, late\: int, absent\: int, excused\: int, total\: int, rate\: float\|null\}, attendanceHistory\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\AttendanceRecord\>, classCards\: Illuminate\\Support\\Collection\<int, array\{enrollment_id\: int, schoolClass\: App\\Models\\SchoolClass\|null, status_label\: mixed, gradeSummary\: array\{percentage\: float\|null, letter_grade\: string\|null, categories\: array\<int, array\{category_id\: int, name\: string, weight\: float, percentage\: float\|null, earned\: float, max_points\: float, graded_count\: int, total_count\: int\}\>\}, assessments\: mixed\}\>\}\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Services/Portal/StudentPortalService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\Enrollment\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: app/Services/Portal/StudentPortalService.php
-
-		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 1

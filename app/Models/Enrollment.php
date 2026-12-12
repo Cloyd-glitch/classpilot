@@ -18,7 +18,7 @@ class Enrollment extends Model
     use BelongsToSchool, HasFactory, SoftDeletes;
 
     /**
-     * @return array<string, string>
+     * @return array{status: EnrollmentStatus::class, enrolled_at: 'datetime', dropped_at: 'datetime'}
      */
     protected function casts(): array
     {
