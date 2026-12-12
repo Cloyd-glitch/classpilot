@@ -64,7 +64,8 @@ test.describe('ClassPilot core browser flows', () => {
         await expect(page).toHaveURL(/\/academics$/);
         await expect(page.getByRole('heading', { name: 'Academic Structure' })).toBeVisible();
 
-        await page.getByRole('button', { name: 'Sign out' }).click();
+        await page.getByRole('button', { name: 'Account menu' }).click();
+        await page.getByRole('menuitem', { name: 'Log out' }).click();
         await expect(page).toHaveURL(/\/login$/);
     });
 

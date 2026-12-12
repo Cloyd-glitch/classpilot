@@ -138,3 +138,25 @@ Dated entries for each rebuild Part. Newest first.
 - Pint, PHPStan, Prettier, ESLint, tsc, Vitest — clean
 - Pest `InertiaDashboardTest` 6/6; full suite green except noted below
 - Playwright locally: 5/6 pass; `record attendance … via Livewire` fails at the save-status assertion — investigated, no server error logged, Livewire update route unaffected by these changes; CI on `main` has been red since PR #2 so this is likely pre-existing/flaky rather than a P4 regression. Needs a follow-up look.
+
+## 2026-12-13 — P5a: Academics overview page → Inertia
+
+**What changed**
+
+- `GET /academics` (`AcademicOverviewController`) now renders `academics/Index` (Inertia) instead of the Blade `academics.index` view; Blade view deleted.
+- New `resources/js/pages/academics/Index.tsx`: five management sections — school years (with "set current"), terms, grade levels, sections, subjects — each with an inline create form, data table, archive action, and current badges. Uses `useForm` + `router.visit` for mutations, `preserveScroll`, token-based styling consistent with the rest of the app shell. `academics.index` added to the `ForceFullPageLoad` allowlist.
+- Mutations (POST/PATCH/DELETE) were already routed to the same controllers/form requests — no backend logic changes beyond shaping props.
+- `SchoolYear`/`Term` `casts()` docblocks tightened from `array<string, string>` to precise array shapes so Larastan resolves `date`/`boolean`/`integer` casts correctly (fixes `toDateString()` on string errors).
+- `tests/Feature/Academics/AcademicStructureTest.php` asserts the Inertia component; `tests/Browser/smoke.spec.js` sign-out flow updated (academics page uses the React account menu, not a Blade "Sign out" button).
+
+**Checks run**
+
+- Pint — clean; PHPStan — 0 errors
+- tsc, ESLint, Prettier — clean
+- Pest: Academics + Students + tenancy pipeline 19/19; Inertia tests 8/8; full suite below
+- `npm run build` — OK (`academics/Index` chunk ~15 kB)
+
+**Not done / known limitations**
+
+- `/classes` (SchoolClassController index/show) and `/students` pages still Blade — next slices of P5a.
+- Student import wizard (`⚡student-import-wizard` Livewire component) untouched — needs a React port or a decision on keeping Livewire for it.
