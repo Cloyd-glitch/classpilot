@@ -17,7 +17,7 @@ class SchoolYear extends Model
     use BelongsToSchool, HasFactory, SoftDeletes;
 
     /**
-     * @return array<string, string>
+     * @return array{starts_on: 'date', ends_on: 'date', is_current: 'boolean'}
      */
     protected function casts(): array
     {

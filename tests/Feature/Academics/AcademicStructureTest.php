@@ -9,13 +9,17 @@ use App\Models\Subject;
 use App\Models\Term;
 use App\Models\User;
 use App\Services\TenantContext;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('allows a school admin to build academic structure and schedule classes', function (): void {
     $school = School::factory()->create();
     $admin = User::factory()->forSchool($school)->schoolAdmin()->create();
     $teacher = User::factory()->forSchool($school)->teacher()->create(['name' => 'Ms. Hopper']);
 
-    $this->actingAs($admin)->get('/academics')->assertOk();
+    $this->actingAs($admin)
+        ->get('/academics')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('academics/Index'));
 
     $this->actingAs($admin)->post('/academics/school-years', [
         'name' => '2026-2027',

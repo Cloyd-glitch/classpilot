@@ -18,7 +18,7 @@ class Term extends Model
     use BelongsToSchool, HasFactory, SoftDeletes;
 
     /**
-     * @return array<string, string>
+     * @return array{sequence: 'integer', starts_on: 'date', ends_on: 'date', is_current: 'boolean'}
      */
     protected function casts(): array
     {

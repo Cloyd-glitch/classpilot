@@ -19,6 +19,7 @@ class ForceFullPageLoad
     private const INERTIA_ROUTES = [
         'dashboard',
         'inertia-check',
+        'academics.index',
         'login',
         'login.store',
         'logout',
