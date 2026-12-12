@@ -46,10 +46,10 @@ it('forces a full page load when an inertia visit targets a blade route', functi
             'X-Inertia' => 'true',
             'X-Inertia-Version' => $version,
         ])
-        ->get('/classes');
+        ->get('/calendar');
 
     $response->assertStatus(409);
-    expect($response->headers->get('X-Inertia-Location'))->toEndWith('/classes');
+    expect($response->headers->get('X-Inertia-Location'))->toEndWith('/calendar');
 });
 
 it('serves inertia pages normally for inertia requests', function (): void {

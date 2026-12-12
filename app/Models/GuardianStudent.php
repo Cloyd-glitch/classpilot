@@ -15,7 +15,7 @@ class GuardianStudent extends Pivot
     public $incrementing = true;
 
     /**
-     * @return array<string, string>
+     * @return array{relationship: GuardianRelationship::class, is_primary: 'boolean'}
      */
     protected function casts(): array
     {

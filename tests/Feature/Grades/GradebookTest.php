@@ -14,6 +14,7 @@ use App\Models\TermGradeFormula;
 use App\Models\User;
 use App\Services\Grades\TermGradeCalculator;
 use App\Services\TenantContext;
+use Inertia\Testing\AssertableInertia as Assert;
 use Livewire\Livewire;
 
 it('allows an assigned teacher to configure categories, add assessments, save scores, and compute term grades with audit logs', function (): void {
@@ -108,7 +109,10 @@ it('allows an assigned teacher to configure categories, add assessments, save sc
     $this->actingAs($teacher)
         ->get("/students/{$student->id}")
         ->assertOk()
-        ->assertSee('92% (A-)');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('students/Show')
+            ->where('enrollments.0.percentage', 92)
+            ->where('enrollments.0.letterGrade', 'A-'));
 });
 
 it('allows school admins to configure the school default grading formula and blocks teachers', function (): void {

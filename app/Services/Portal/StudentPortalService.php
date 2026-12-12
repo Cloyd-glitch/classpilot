@@ -5,6 +5,7 @@ namespace App\Services\Portal;
 use App\Models\Assessment;
 use App\Models\AssessmentScore;
 use App\Models\AttendanceRecord;
+use App\Models\Enrollment;
 use App\Models\SchoolClass;
 use App\Models\Student;
 use App\Models\User;
@@ -84,6 +85,7 @@ class StudentPortalService
 
         $classIds = $student->enrollments->pluck('school_class_id')->all();
 
+        /** @var Collection<int, Collection<int, Assessment>> $publishedAssessmentsByClass */
         $publishedAssessmentsByClass = $classIds === []
             ? collect()
             : Assessment::query()
@@ -95,6 +97,7 @@ class StudentPortalService
                 ->get()
                 ->groupBy('school_class_id');
 
+        /** @var Collection<int, AssessmentScore> $scoresByAssessment */
         $scoresByAssessment = $classIds === []
             ? collect()
             : AssessmentScore::query()
@@ -106,12 +109,17 @@ class StudentPortalService
                 ->get()
                 ->keyBy('assessment_id');
 
-        $classCards = $student->enrollments->map(function ($enrollment) use (
+        $classCards = $student->enrollments->map(function (Enrollment $enrollment) use (
             $student,
             $publishedAssessmentsByClass,
             $scoresByAssessment,
-        ): array {
+        ): ?array {
             $schoolClass = $enrollment->schoolClass;
+
+            if ($schoolClass === null) {
+                return null;
+            }
+
             $gradeSummary = $this->termGradeCalculator->calculateForStudent(
                 $schoolClass,
                 $student,
@@ -133,7 +141,7 @@ class StudentPortalService
                 'gradeSummary' => $gradeSummary,
                 'assessments' => $assessments,
             ];
-        })->values();
+        })->filter()->values();
 
         return [
             'student' => $student,
