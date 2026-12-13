@@ -47,7 +47,7 @@ class ReportExport extends Model
     }
 
     /**
-     * @return array<string, string>
+     * @return array{type: ReportType::class, status: ReportExportStatus::class, date_from: 'date', date_to: 'date', file_size: 'integer', completed_at: 'datetime'}
      */
     protected function casts(): array
     {

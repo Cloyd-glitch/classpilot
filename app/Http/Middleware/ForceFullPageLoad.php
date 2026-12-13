@@ -24,6 +24,7 @@ class ForceFullPageLoad
         'classes.show',
         'classes.attendance.index',
         'classes.gradebook.index',
+        'reports.index',
         'students.index',
         'students.show',
         'students.imports.index',

@@ -14,7 +14,6 @@ use App\Models\Student;
 use App\Models\Term;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Livewire;
 
 function linkGuardian(Student $student, User $parentUser): Guardian
 {
@@ -102,9 +101,8 @@ it('hides exports requested by other teachers in the same school', function (): 
     $this->actingAs($colleague)->delete(route('reports.destroy', $reportExport))->assertForbidden();
     $this->actingAs($colleague)->get('/reports')->assertOk()->assertDontSee('Owner only summary');
 
-    Livewire::actingAs($colleague)
-        ->test('reports.report-export-list')
-        ->call('deleteExport', $reportExport->id)
+    $this->actingAs($colleague)
+        ->delete(route('reports.destroy', $reportExport))
         ->assertForbidden();
 
     $this->actingAs($owner)->get(route('reports.download', $reportExport))->assertOk();

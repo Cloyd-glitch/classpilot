@@ -258,3 +258,20 @@ Dated entries for each rebuild Part. Newest first.
 - Pint, PHPStan (0 errors), tsc, ESLint, Prettier — clean
 - Pest 158/158
 - `npm run build` — OK
+
+## 2026-12-13 — P5d slice 1: Reports index → Inertia
+
+**What changed**
+
+- `GET /reports` now renders `reports/Index` (Inertia); `resources/views/reports/index.blade.php` deleted. Store/download/destroy endpoints unchanged (the two generate forms just `useForm.post('/reports')` with the same payloads).
+- The `⚡report-export-list` Livewire usage on `/reports` is replaced by server-driven props: paginated exports (`?page=`, 10/page, same admin-vs-owner scoping + per-row `view` policy filter), `hasExportsInProgress` drives a 2s `router.reload({only:['reportExports']})` poll (replaces `wire:poll.2s`), delete goes through the existing `reports.destroy` DELETE route, download stays a plain `<a href>` (streamed PDF).
+- `⚡report-export-list` component is **kept** — it is still embedded in the Blade parent portal (`portal/index.blade.php`) until portals convert in M5.
+- `reports.index` added to the `ForceFullPageLoad` allowlist.
+- `ReportExport` `casts()` docblock tightened to an array shape — cleared 11 more stale phpstan-baseline entries across `GenerateReportExportJob`, `ReportExport`, and `ReportExportGenerator` (enum/date cast types were erased, making real comparisons look impossible).
+- Tests: report feature/isolation/integration tests now assert Inertia props and use the `reports.destroy` route instead of `Livewire::test('reports.report-export-list')`. Portal assertions untouched (portal still Blade+Livewire).
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier — clean
+- Pest 158/158
+- `npm run build` — OK
