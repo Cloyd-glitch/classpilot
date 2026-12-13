@@ -366,3 +366,17 @@ Dated entries for each rebuild Part. Newest first.
 
 - Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
 - Pest attendance/tenancy/dashboard suites 30/30
+
+## 2026-12-14 — P6 slice 5: Tenancy settings + team → Inertia (P6 complete)
+
+- `SchoolSettingsController::edit` renders `tenancy/Settings`: school profile form (name/timezone, disabled subdomain display), all `DateTimeZone` identifiers, and the default term-grade formula form (name, computation mode, missing-score policy, rounding) posting to unchanged `settings.school.update` / `settings.school.formula.update`.
+- `TeamController::index` renders `tenancy/Team`: invite form (email + invitable role), pending invitations table (resend/revoke via existing POST/DELETE routes), and the members table with per-row role/status selects + Save (PATCH `team.members.update`). Member drafts held in React state, initialized from props.
+- Both Blade views deleted; `team.index` + `settings.school.edit` allowlisted.
+- **Dead Blade cleanup**: `dashboard.blade.php` (route already Inertia) and unused components (`attendance-badge`, `attendance-summary-cards`, `event-category-badge`) deleted. Remaining Blade is intentional: `app.blade.php` (Inertia root), `components/layouts/app` + `nav-links` (welcome page shell), `welcome.blade.php` (guest landing), `quizzes/print`, `reports/pdf/*`.
+- `Invitation` casts docblock tightened → cleared 4 more stale baseline entries (`AcceptInvitationAction`, `CreateInvitationAction`, `Invitation` ×2). Baseline now ~72 entries.
+- Tests: `RoleAuthorizationTest` settings assertion + `TenantIsolationTest` team assertions → `assertInertia`; `InertiaDashboardTest` ForceFullPageLoad probe retargeted to `/` (welcome — last non-Inertia GET page).
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest **159/159**

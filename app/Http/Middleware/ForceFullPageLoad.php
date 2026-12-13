@@ -38,6 +38,8 @@ class ForceFullPageLoad
         'billing.edit',
         'admin.schools.index',
         'audit-logs.index',
+        'team.index',
+        'settings.school.edit',
         'login',
         'login.store',
         'logout',

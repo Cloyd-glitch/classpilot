@@ -55,7 +55,9 @@ it('allows a school admin to update member roles and school settings', function 
     $this->actingAs($admin)
         ->get('/settings/school')
         ->assertOk()
-        ->assertSee('Cedar School');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('tenancy/Settings')
+            ->where('school.name', 'Cedar School'));
 
     $this->actingAs($admin)
         ->patch('/settings/school', [

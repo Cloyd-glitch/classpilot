@@ -7,18 +7,6 @@ parameters:
 			path: app/Actions/Students/UpsertStudentWithGuardianAction.php
 
 		-
-			message: '#^Cannot call method isPast\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Actions/Tenancy/AcceptInvitationAction.php
-
-		-
-			message: '#^Parameter \$expiresAt of class App\\Notifications\\SchoolInvitationNotification constructor expects Carbon\\CarbonInterface, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Actions/Tenancy/CreateInvitationAction.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between null and null will always evaluate to true\.$#'
 			identifier: identical.alwaysTrue
 			count: 1
@@ -207,18 +195,6 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: app/Models/Invitation.php
-
-		-
-			message: '#^Cannot call method isFuture\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Invitation.php
-
-		-
-			message: '#^Cannot call method isPast\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Models/Invitation.php
 
