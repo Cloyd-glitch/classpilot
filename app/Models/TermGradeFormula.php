@@ -45,7 +45,7 @@ class TermGradeFormula extends Model
     ];
 
     /**
-     * @return array<string, string>
+     * @return array{computation_mode: GradeComputationMode::class, missing_score_policy: MissingScorePolicy::class, round_precision: 'integer', letter_scale: 'array', is_active: 'boolean'}
      */
     protected function casts(): array
     {

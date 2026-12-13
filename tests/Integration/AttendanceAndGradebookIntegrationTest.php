@@ -17,7 +17,6 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Redis;
 use Inertia\Testing\AssertableInertia as Assert;
-use Livewire\Livewire;
 
 it('dispatches absence notifications through the real redis queue worker and persists notified_at', function (): void {
     Notification::fake();
@@ -95,31 +94,44 @@ it('propagates attendance, gradebook scores, term grades, and audit logs across 
         ])
         ->assertRedirect();
 
-    $gradebook = Livewire::actingAs($teacher)
-        ->test('grades.gradebook-grid', ['schoolClass' => $schoolClass])
-        ->set('categoryName', 'Labs')
-        ->set('categoryWeight', '50')
-        ->call('addCategory')
-        ->set('categoryName', 'Tests')
-        ->set('categoryWeight', '50')
-        ->call('addCategory');
+    $gradebookUrl = "/classes/{$schoolClass->id}/gradebook";
+
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/categories", ['name' => 'Labs', 'weight' => '50', 'drop_lowest' => '0'])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/categories", ['name' => 'Tests', 'weight' => '50', 'drop_lowest' => '0'])
+        ->assertSessionHasNoErrors();
 
     $categories = app(TenantContext::class)->runForSchool($school, fn () => $schoolClass->assessmentCategories()->get()->keyBy('name'));
 
-    $gradebook->set('assessmentTitle', 'Lab 1')
-        ->set('assessmentCategoryId', (string) $categories['Labs']->id)
-        ->set('assessmentMaxPoints', '20')
-        ->call('addAssessment')
-        ->set('assessmentTitle', 'Unit Test')
-        ->set('assessmentCategoryId', (string) $categories['Tests']->id)
-        ->set('assessmentMaxPoints', '100')
-        ->call('addAssessment');
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/assessments", [
+            'title' => 'Lab 1',
+            'assessment_category_id' => $categories['Labs']->id,
+            'max_points' => '20',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/assessments", [
+            'title' => 'Unit Test',
+            'assessment_category_id' => $categories['Tests']->id,
+            'max_points' => '100',
+        ])
+        ->assertSessionHasNoErrors();
 
     $assessments = app(TenantContext::class)->runForSchool($school, fn () => $schoolClass->assessments()->get()->keyBy('title'));
 
-    $gradebook->set("scoreMatrix.{$assessments['Lab 1']->id}.{$student->id}.points_earned", '19')
-        ->set("scoreMatrix.{$assessments['Unit Test']->id}.{$student->id}.points_earned", '85')
-        ->call('saveScores');
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/scores", [
+            'score_matrix' => [
+                $assessments['Lab 1']->id => [$student->id => ['points_earned' => '19', 'is_excused' => false]],
+                $assessments['Unit Test']->id => [$student->id => ['points_earned' => '85', 'is_excused' => false]],
+            ],
+        ])
+        ->assertSessionHasNoErrors();
 
     // (19/20=95% * 0.5) + (85/100=85% * 0.5) = 90.00% (A-)
     $this->actingAs($admin)

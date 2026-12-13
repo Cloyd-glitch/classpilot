@@ -27,7 +27,7 @@ class Assessment extends Model
     use Auditable, BelongsToSchool, HasFactory, SoftDeletes;
 
     /**
-     * @return array<string, string>
+     * @return array{max_points: 'float', due_date: 'date', is_published: 'boolean'}
      */
     protected function casts(): array
     {

@@ -583,39 +583,9 @@ parameters:
 			path: app/Services/Essays/EssayReviewService.php
 
 		-
-			message: '#^Match arm comparison between string and App\\Enums\\GradeComputationMode\:\:TotalPoints is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Grades/TermGradeCalculator.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\GradeComputationMode\:\:WeightedCategories is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Grades/TermGradeCalculator.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/Grades/TermGradeCalculator.php
-
-		-
 			message: '#^Parameter \$assessmentsByCategory of method App\\Services\\Grades\\TermGradeCalculator\:\:computeFromPreparedData\(\) expects Illuminate\\Support\\Collection\<int, Illuminate\\Support\\Collection\<int, App\\Models\\Assessment\>\>, Illuminate\\Database\\Eloquent\\Collection\<\(int\|string\), Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Assessment\>\> given\.$#'
 			identifier: argument.type
 			count: 2
-			path: app/Services/Grades/TermGradeCalculator.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between \*NEVER\* and null will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Services/Grades/TermGradeCalculator.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\MissingScorePolicy\:\:Zero will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
 			path: app/Services/Grades/TermGradeCalculator.php
 
 		-

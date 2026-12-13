@@ -19,7 +19,7 @@ class AssessmentCategory extends Model
     use Auditable, BelongsToSchool, HasFactory, SoftDeletes;
 
     /**
-     * @return array<string, string>
+     * @return array{weight: 'float', drop_lowest: 'integer', sort_order: 'integer'}
      */
     protected function casts(): array
     {

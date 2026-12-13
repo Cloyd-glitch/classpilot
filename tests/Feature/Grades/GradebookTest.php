@@ -15,7 +15,6 @@ use App\Models\User;
 use App\Services\Grades\TermGradeCalculator;
 use App\Services\TenantContext;
 use Inertia\Testing\AssertableInertia as Assert;
-use Livewire\Livewire;
 
 it('allows an assigned teacher to configure categories, add assessments, save scores, and compute term grades with audit logs', function (): void {
     $school = School::factory()->create();
@@ -24,53 +23,63 @@ it('allows an assigned teacher to configure categories, add assessments, save sc
     $student = Student::factory()->forSchool($school)->create(['first_name' => 'Grace', 'last_name' => 'Hopper']);
     Enrollment::factory()->forClass($schoolClass)->create(['student_id' => $student->id]);
 
-    $this->actingAs($teacher)
-        ->get("/classes/{$schoolClass->id}/gradebook")
-        ->assertOk()
-        ->assertSee('Score Entry & Term Grades');
+    $gradebookUrl = "/classes/{$schoolClass->id}/gradebook";
 
-    $component = Livewire::actingAs($teacher)
-        ->test('grades.gradebook-grid', ['schoolClass' => $schoolClass])
-        ->set('categoryName', 'Quizzes')
-        ->set('categoryWeight', '40')
-        ->call('addCategory')
-        ->assertHasNoErrors()
-        ->set('categoryName', 'Exams')
-        ->set('categoryWeight', '60')
-        ->call('addCategory')
-        ->assertHasNoErrors();
+    $this->actingAs($teacher)
+        ->get($gradebookUrl)
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('grades/Index')
+            ->where('schoolClass.id', $schoolClass->id)
+            ->has('students', 1));
+
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/categories", ['name' => 'Quizzes', 'weight' => '40', 'drop_lowest' => '0'])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/categories", ['name' => 'Exams', 'weight' => '60', 'drop_lowest' => '0'])
+        ->assertSessionHasNoErrors();
 
     // Weight > 100% is rejected
-    $component->set('categoryName', 'Extra')
-        ->set('categoryWeight', '10')
-        ->call('addCategory')
-        ->assertHasErrors('categoryWeight');
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/categories", ['name' => 'Extra', 'weight' => '10', 'drop_lowest' => '0'])
+        ->assertSessionHasErrors('weight');
 
     [$quizCategory, $examCategory] = app(TenantContext::class)->runForSchool($school, fn (): array => [
         AssessmentCategory::query()->where('name', 'Quizzes')->firstOrFail(),
         AssessmentCategory::query()->where('name', 'Exams')->firstOrFail(),
     ]);
 
-    $component->set('assessmentTitle', 'Quiz 1')
-        ->set('assessmentCategoryId', (string) $quizCategory->id)
-        ->set('assessmentMaxPoints', '50')
-        ->call('addAssessment')
-        ->assertHasNoErrors()
-        ->set('assessmentTitle', 'Midterm')
-        ->set('assessmentCategoryId', (string) $examCategory->id)
-        ->set('assessmentMaxPoints', '100')
-        ->call('addAssessment')
-        ->assertHasNoErrors();
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/assessments", [
+            'title' => 'Quiz 1',
+            'assessment_category_id' => $quizCategory->id,
+            'max_points' => '50',
+        ])
+        ->assertSessionHasNoErrors();
+
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/assessments", [
+            'title' => 'Midterm',
+            'assessment_category_id' => $examCategory->id,
+            'max_points' => '100',
+        ])
+        ->assertSessionHasNoErrors();
 
     [$quiz, $exam] = app(TenantContext::class)->runForSchool($school, fn (): array => [
         Assessment::query()->where('title', 'Quiz 1')->firstOrFail(),
         Assessment::query()->where('title', 'Midterm')->firstOrFail(),
     ]);
 
-    $component->set("scoreMatrix.{$quiz->id}.{$student->id}.points_earned", '45')
-        ->set("scoreMatrix.{$exam->id}.{$student->id}.points_earned", '90')
-        ->call('saveScores')
-        ->assertHasNoErrors();
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/scores", [
+            'score_matrix' => [
+                $quiz->id => [$student->id => ['points_earned' => '45', 'is_excused' => false]],
+                $exam->id => [$student->id => ['points_earned' => '90', 'is_excused' => false]],
+            ],
+        ])
+        ->assertSessionHasNoErrors();
 
     // 45/50 (90% * 40%) + 90/100 (90% * 60%) = 90.00% (A-)
     app(TenantContext::class)->runForSchool($school, function () use ($schoolClass, $student, $quiz): void {
@@ -96,9 +105,13 @@ it('allows an assigned teacher to configure categories, add assessments, save sc
     });
 
     // Switch formula override to TotalPoints: (48 + 90) / (50 + 100) = 138 / 150 = 92.00%
-    $component->set('computationMode', GradeComputationMode::TotalPoints->value)
-        ->call('saveFormula')
-        ->assertHasNoErrors();
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/formula", [
+            'computation_mode' => GradeComputationMode::TotalPoints->value,
+            'missing_score_policy' => MissingScorePolicy::Exclude->value,
+            'round_precision' => 2,
+        ])
+        ->assertSessionHasNoErrors();
 
     app(TenantContext::class)->runForSchool($school, function () use ($schoolClass, $student): void {
         $computed = app(TermGradeCalculator::class)->calculateForStudent($schoolClass, $student);
