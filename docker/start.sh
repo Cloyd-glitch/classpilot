@@ -4,7 +4,14 @@ set -e
 cd /var/www/html
 
 if [ -n "$APP_KEY" ]; then
-    php artisan migrate --force
+    # Run migrations against the direct (non-pooled) database endpoint when
+    # available. DDL inside transactions through a PgBouncer-style pooler
+    # (Neon's -pooler host) can fail with aborted-transaction errors.
+    if [ -n "$NEON_POSTGRES_URL_NON_POOLING" ]; then
+        DB_URL="$NEON_POSTGRES_URL_NON_POOLING" php artisan migrate --force
+    else
+        php artisan migrate --force
+    fi
     php artisan config:cache
     php artisan route:cache
     php artisan view:cache
