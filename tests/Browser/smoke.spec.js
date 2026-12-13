@@ -7,7 +7,9 @@ test.describe('ClassPilot core browser flows', () => {
         page.on('pageerror', (err) => errors.push(err.message));
 
         await page.goto('/');
-        await expect(page.getByRole('heading', { name: 'ClassPilot' })).toBeVisible();
+        await expect(
+            page.getByRole('heading', { name: 'Run your whole school from one calm dashboard' }),
+        ).toBeVisible();
 
         const toggle = page.getByRole('button', { name: 'Toggle color theme' });
         const wasDark = await page.evaluate(() =>
