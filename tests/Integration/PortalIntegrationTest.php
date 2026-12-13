@@ -16,7 +16,6 @@ use App\Models\User;
 use App\Services\TenantContext;
 use Carbon\CarbonImmutable;
 use Inertia\Testing\AssertableInertia as Assert;
-use Livewire\Livewire;
 
 it('propagates livewire attendance, published gradebook scores, announcements, and events to student and parent portals', function (): void {
     $school = School::factory()->create(['timezone' => 'UTC']);
@@ -53,21 +52,24 @@ it('propagates livewire attendance, published gradebook scores, announcements, a
         ])
         ->assertRedirect();
 
-    $gradebook = Livewire::actingAs($teacher)
-        ->test('grades.gradebook-grid', ['schoolClass' => $schoolClass])
-        ->set('categoryName', 'Projects')
-        ->set('categoryWeight', '100')
-        ->call('addCategory');
+    $gradebookUrl = "/classes/{$schoolClass->id}/gradebook";
+
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/categories", ['name' => 'Projects', 'weight' => '100', 'drop_lowest' => '0'])
+        ->assertSessionHasNoErrors();
 
     $category = app(TenantContext::class)->runForSchool(
         $school,
         fn () => AssessmentCategory::query()->where('name', 'Projects')->firstOrFail(),
     );
 
-    $gradebook->set('assessmentTitle', 'Science Model')
-        ->set('assessmentCategoryId', (string) $category->id)
-        ->set('assessmentMaxPoints', '50')
-        ->call('addAssessment');
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/assessments", [
+            'title' => 'Science Model',
+            'assessment_category_id' => $category->id,
+            'max_points' => '50',
+        ])
+        ->assertSessionHasNoErrors();
 
     $assessments = app(TenantContext::class)->runForSchool(
         $school,
@@ -85,9 +87,14 @@ it('propagates livewire attendance, published gradebook scores, announcements, a
         ]),
     );
 
-    $gradebook->set("scoreMatrix.{$assessments['Science Model']->id}.{$student->id}.points_earned", '46')
-        ->set("scoreMatrix.{$draft->id}.{$student->id}.points_earned", '10')
-        ->call('saveScores');
+    $this->actingAs($teacher)
+        ->post("{$gradebookUrl}/scores", [
+            'score_matrix' => [
+                $assessments['Science Model']->id => [$student->id => ['points_earned' => '46', 'is_excused' => false]],
+                $draft->id => [$student->id => ['points_earned' => '10', 'is_excused' => false]],
+            ],
+        ])
+        ->assertSessionHasNoErrors();
 
     app(TenantContext::class)->runForSchool($school, function () use ($admin, $schoolClass): void {
         Announcement::factory()->forClass($schoolClass)->create([

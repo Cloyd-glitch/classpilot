@@ -241,3 +241,20 @@ Dated entries for each rebuild Part. Newest first.
 - Pint, PHPStan (0 errors), tsc, ESLint, Prettier — clean
 - Attendance + integration tests: 9/9; full suite 158/158
 - `npm run build` — OK
+
+## 2026-12-13 — P5c slice 1: Class gradebook → Inertia
+
+**What changed**
+
+- `GET /classes/{schoolClass}/gradebook` now renders `grades/Index` (Inertia); `resources/views/grades/index.blade.php` and the `⚡gradebook-grid` Livewire single-file component (581 lines) are deleted.
+- Seven new endpoints on `ClassGradebookController`: category create/archive, assessment create/archive, formula save/reset, and score-matrix save — all delegating to the same validation rules and `SaveAssessmentScoresAction`/`TermGradeCalculator` as the Livewire component. Category/assessment deletes verify the record belongs to the route's class (404 otherwise) plus the existing `manage` policies.
+- React page ports all four panels: categories + weight-total badge, term-grade formula config (computation mode / missing-score policy / decimals + school-default reset), add-assessment form, and the score-entry grid with per-cell excused toggles and computed term-grade column. All mutations redirect back and reload props (replaces Livewire's `unset($computed)` refreshes).
+- `classes.gradebook.index` added to the `ForceFullPageLoad` allowlist.
+- `casts()` docblocks tightened to array shapes on `Assessment`, `AssessmentCategory`, `AssessmentScore`, `TermGradeFormula` — cleared 5 more stale phpstan-baseline entries in `TermGradeCalculator` (match/identity "impossible comparison" ignores were false positives from erased enum cast types).
+- Tests: `GradebookTest`, `GradebookIsolationTest`, `AttendanceAndGradebookIntegrationTest`, `PortalIntegrationTest` now drive categories/assessments/scores/formula via HTTP posts; GET uses `assertInertia`. Browser spec gradebook steps updated from `wire:submit` selectors to form-scoped locators.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier — clean
+- Pest 158/158
+- `npm run build` — OK

@@ -97,12 +97,12 @@ test.describe('ClassPilot core browser flows', () => {
 
         await page.getByLabel('Name').fill('Quizzes');
         await page.getByLabel('Weight (%)').fill('100');
-        await page.locator('form[wire\\:submit="addCategory"] button[type="submit"]').click();
+        await page.locator('form:has(#cat_name) button[type="submit"]').click();
         await expect(page.getByText("Category 'Quizzes' added.")).toBeVisible();
 
         await page.getByLabel('Title').fill('E2E Quiz 1');
         await page.getByLabel('Max Points').fill('50');
-        await page.locator('form[wire\\:submit="addAssessment"] button[type="submit"]').click();
+        await page.locator('form:has(#assess_title) button[type="submit"]').click();
         await expect(page.getByText("Assessment 'E2E Quiz 1' created.")).toBeVisible();
 
         await page.getByLabel('E2E Quiz 1 score for Alex Student').fill('45');

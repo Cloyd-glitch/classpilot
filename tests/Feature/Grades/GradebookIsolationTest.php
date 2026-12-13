@@ -12,7 +12,6 @@ use App\Models\TermGradeFormula;
 use App\Models\User;
 use App\Services\TenantContext;
 use Illuminate\Validation\ValidationException;
-use Livewire\Livewire;
 
 it('fails closed on gradebook models outside tenant context', function (): void {
     $school = School::factory()->create();
@@ -48,8 +47,8 @@ it('forbids unassigned teachers, students, and parents from accessing another te
             ->get("/classes/{$schoolClass->id}/gradebook")
             ->assertForbidden();
 
-        Livewire::actingAs($unauthorized)
-            ->test('grades.gradebook-grid', ['schoolClass' => $schoolClass])
+        $this->actingAs($unauthorized)
+            ->post("/classes/{$schoolClass->id}/gradebook/scores", ['score_matrix' => []])
             ->assertForbidden();
     }
 });

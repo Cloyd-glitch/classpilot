@@ -27,7 +27,7 @@ class AssessmentScore extends Model
     use Auditable, BelongsToSchool, HasFactory, SoftDeletes;
 
     /**
-     * @return array<string, string>
+     * @return array{points_earned: 'float', is_excused: 'boolean', graded_at: 'datetime'}
      */
     protected function casts(): array
     {

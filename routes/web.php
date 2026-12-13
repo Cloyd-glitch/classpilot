@@ -163,6 +163,13 @@ Route::middleware(['auth', 'tenant', 'verified'])->group(function (): void {
     Route::get('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'index'])->name('classes.attendance.index');
     Route::post('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'store'])->name('classes.attendance.store');
     Route::get('/classes/{schoolClass}/gradebook', [ClassGradebookController::class, 'index'])->name('classes.gradebook.index');
+    Route::post('/classes/{schoolClass}/gradebook/categories', [ClassGradebookController::class, 'storeCategory'])->name('classes.gradebook.categories.store');
+    Route::delete('/classes/{schoolClass}/gradebook/categories/{category}', [ClassGradebookController::class, 'destroyCategory'])->name('classes.gradebook.categories.destroy');
+    Route::post('/classes/{schoolClass}/gradebook/assessments', [ClassGradebookController::class, 'storeAssessment'])->name('classes.gradebook.assessments.store');
+    Route::delete('/classes/{schoolClass}/gradebook/assessments/{assessment}', [ClassGradebookController::class, 'destroyAssessment'])->name('classes.gradebook.assessments.destroy');
+    Route::post('/classes/{schoolClass}/gradebook/formula', [ClassGradebookController::class, 'saveFormula'])->name('classes.gradebook.formula.save');
+    Route::delete('/classes/{schoolClass}/gradebook/formula', [ClassGradebookController::class, 'resetFormula'])->name('classes.gradebook.formula.reset');
+    Route::post('/classes/{schoolClass}/gradebook/scores', [ClassGradebookController::class, 'saveScores'])->name('classes.gradebook.scores.save');
     Route::delete('/classes/{schoolClass}', [SchoolClassController::class, 'destroy'])->name('classes.destroy');
 
     Route::get('/audit-logs', AuditLogController::class)->name('audit-logs.index');
