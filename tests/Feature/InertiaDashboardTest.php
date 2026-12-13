@@ -46,10 +46,10 @@ it('forces a full page load when an inertia visit targets a blade route', functi
             'X-Inertia' => 'true',
             'X-Inertia-Version' => $version,
         ])
-        ->get('/audit-logs');
+        ->get('/team');
 
     $response->assertStatus(409);
-    expect($response->headers->get('X-Inertia-Location'))->toEndWith('/audit-logs');
+    expect($response->headers->get('X-Inertia-Location'))->toEndWith('/team');
 });
 
 it('serves inertia pages normally for inertia requests', function (): void {

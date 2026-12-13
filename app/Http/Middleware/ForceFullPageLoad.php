@@ -36,6 +36,8 @@ class ForceFullPageLoad
         'classes.essay-review.create',
         'classes.essay-review.result',
         'billing.edit',
+        'admin.schools.index',
+        'audit-logs.index',
         'login',
         'login.store',
         'logout',

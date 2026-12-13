@@ -353,3 +353,16 @@ Dated entries for each rebuild Part. Newest first.
 
 - Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
 - Pest billing suite 12/12
+
+## 2026-12-14 — P6 slice 4: Admin schools + Audit log → Inertia
+
+- `SchoolOverviewController::index` renders `admin/Schools`; Blade deleted. Serialized school rows (users_count, is_active); `toggleActive` PATCH unchanged → `admin/Schools` uses `router.patch` with `preserveState: false` so status flips on fresh props.
+- `AuditLogController` renders `audit-logs/Index` with server-paginated (30/page, `?page=`) serialized rows: actor name ('System' fallback via `instanceof User` — `actor_user_id` is nullable but Larastan types the BelongsTo as non-null), ucfirst'd event label, `ClassBasename #id` record label, old/new values as arrays (JSON.stringified client-side).
+- `admin.schools.index` + `audit-logs.index` allowlisted.
+- Tests: `AttendanceTest` audit assertion → `assertInertia`; `AttendanceIsolationTest` cross-school check now asserts empty `logs.data` (school A has no audit rows); `RoleAuthorizationTest` super-admin school list → `assertInertia`; `InertiaDashboardTest` ForceFullPageLoad probe retargeted `/audit-logs` → `/team` (last remaining Blade app route).
+- `AuditLog` casts docblock tightened to array shape.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest attendance/tenancy/dashboard suites 30/30

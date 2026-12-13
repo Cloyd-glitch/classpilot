@@ -27,7 +27,7 @@ class AuditLog extends Model
     public $timestamps = false;
 
     /**
-     * @return array<string, string>
+     * @return array{old_values: 'array', new_values: 'array', created_at: 'datetime'}
      */
     protected function casts(): array
     {

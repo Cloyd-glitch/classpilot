@@ -6,11 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\School;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class SchoolOverviewController extends Controller
 {
-    public function index(): View
+    public function index(): Response
     {
         Gate::authorize('viewAny', School::class);
 
@@ -19,8 +20,15 @@ class SchoolOverviewController extends Controller
             ->latest()
             ->get();
 
-        return view('admin.schools', [
-            'schools' => $schools,
+        return Inertia::render('admin/Schools', [
+            'schools' => $schools->map(fn (School $school): array => [
+                'id' => $school->id,
+                'name' => $school->name,
+                'slug' => $school->slug,
+                'timezone' => $school->timezone,
+                'usersCount' => $school->users_count,
+                'isActive' => $school->is_active,
+            ])->values()->all(),
         ]);
     }
 
