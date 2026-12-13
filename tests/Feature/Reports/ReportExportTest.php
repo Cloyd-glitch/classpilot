@@ -29,7 +29,6 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
-use Livewire\Livewire;
 
 function reportExportsFor(School $school): Collection
 {
@@ -64,13 +63,18 @@ it('shows the reports page to admins and teachers but not to students or parents
     $this->actingAs(User::factory()->forSchool($school)->schoolAdmin()->create())
         ->get('/reports')
         ->assertOk()
-        ->assertSee('Report cards')
-        ->assertSee('Attendance summary');
+        ->assertInertia(fn ($page) => $page
+            ->component('reports/Index')
+            ->where('isAdmin', true));
 
     $this->actingAs(User::factory()->forSchool($school)->teacher()->create())
         ->get('/reports')
         ->assertOk()
-        ->assertSee('You are not the adviser of any section yet.');
+        ->assertInertia(fn ($page) => $page
+            ->component('reports/Index')
+            ->where('isAdmin', false)
+            ->has('sections', 0)
+            ->has('students', 0));
 
     $this->actingAs(User::factory()->forSchool($school)->student()->create())->get('/reports')->assertForbidden();
     $this->actingAs(User::factory()->forSchool($school)->parent()->create())->get('/reports')->assertForbidden();
@@ -143,7 +147,13 @@ it('generates an attendance summary pdf on the private disk and lets the teacher
         ->assertHeader('content-type', 'application/pdf')
         ->assertDownload($reportExport->filename);
 
-    $this->actingAs($teacher)->get('/reports')->assertOk()->assertSee('Download PDF');
+    $this->actingAs($teacher)
+        ->get('/reports')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('reports/Index')
+            ->where('reportExports.data.0.isDownloadable', true)
+            ->where('reportExports.data.0.title', $reportExport->title));
 });
 
 it('limits teachers to classes they teach and sections they advise', function (): void {
@@ -327,10 +337,9 @@ it('deletes the stored file when an export is deleted or pruned after the retent
         Storage::disk('local')->put($reportExport->storage_path, '%PDF-1.7');
     }
 
-    Livewire::actingAs($admin)
-        ->test('reports.report-export-list')
-        ->call('deleteExport', $deleted->id)
-        ->assertHasNoErrors();
+    $this->actingAs($admin)
+        ->delete(route('reports.destroy', $deleted))
+        ->assertRedirect();
 
     $this->artisan('model:prune', ['--model' => [ReportExport::class]])->assertSuccessful();
 

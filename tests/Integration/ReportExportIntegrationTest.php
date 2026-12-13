@@ -82,7 +82,12 @@ it('generates attendance summary and report card pdfs through the real redis que
                 ->assertHeader('content-type', 'application/pdf');
         }
 
-        $this->actingAs($teacher)->get('/reports')->assertOk()->assertSee('Download PDF');
+        $this->actingAs($teacher)
+            ->get('/reports')
+            ->assertOk()
+            ->assertInertia(fn ($page) => $page
+                ->component('reports/Index')
+                ->where('reportExports.data.0.isDownloadable', true));
     } finally {
         Redis::connection()->del('queues:default');
         config(['queue.default' => $previousQueue]);
