@@ -380,3 +380,24 @@ Dated entries for each rebuild Part. Newest first.
 
 - Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
 - Pest **159/159**
+
+## 2026-12-14 — P7: Marketing landing site + static pages (Inertia)
+
+- `/` now renders `welcome/Index` (Inertia) via new `layouts/site-layout` — sticky nav (features/pricing/FAQ/contact), auth-aware CTAs (Sign in / Register school / Go to workspace), footer with product/resources/legal link columns, `<Head>` title + meta description + Open Graph/Twitter tags on every page.
+- Landing sections: hero, problem, features grid, role benefits (teacher/admin/parent/student), AI features with honest limits, pricing (Starter/School/District from shared `lib/site-content.ts`), FAQ accordion, CTA, footer.
+- 3D hero per D-016: `components/landing/Hero3D` gates on WebGL availability, `prefers-reduced-motion`, `navigator.connection.saveData`, and `deviceMemory < 4`; lazy-loads the R3F chunk only after `window.load` + `requestIdleCallback` (no forced timeout — never competes with first paint); `HeroFallback` is an inline SVG dashboard illustration shown while loading, on unsupported devices, or on chunk/render failure (error boundary). Scene: three floating wireframe shapes, `powerPreference: 'low-power'`, dpr capped at 1.5, ~922 kB chunk / 244 kB gzip fetched only by eligible clients.
+- Static pages: `/pricing`, `/features`, `/faq`, `/contact`, `/terms`, `/privacy` — all Inertia, public, each with unique title/description/OG metadata.
+- Routes `home` + `site.*` allowlisted in `ForceFullPageLoad`.
+- **Dead Blade cleanup**: `welcome.blade.php`, `components/layouts/app.blade.php`, `components/nav-links.blade.php` deleted — remaining Blade is only `app.blade.php` (Inertia root), `quizzes/print`, `reports/pdf/*`.
+- New deps: `three`, `@react-three/fiber`, `@react-three/drei` (pinned, all published >7 days ago).
+- Tests: new `SitePagesTest` (7 marketing routes → `assertInertia`); `HealthCheckTest` home assertion → `assertInertia`; `InertiaDashboardTest` ForceFullPageLoad probe retargeted to `/students/imports/template.csv`.
+
+**Lighthouse (local `php artisan serve`, mobile sim, headless Chromium)**
+
+- `/`: Performance 38, Accessibility 95, Best Practices 100, SEO 100; FCP 4.1s, LCP 4.6s, TBT ~5.1s, CLS 0, TTFB ~1.6–2.2s.
+- Dominant costs are the dev server (single-threaded `artisan serve`, no opcache/prod tuning) and the shared `app.js` bundle (~365 kB) on simulated slow CPU — not the 3D chunk specifically. NFR-PERF-07/08 requirement docs are not in the repo, so budgets couldn't be verified literally; re-run Lighthouse against staging/production before sign-off. Architectural requirements (post-paint lazy load, gating, static fallback, code splitting) are met and verifiable in the bundle output.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest **166/166**

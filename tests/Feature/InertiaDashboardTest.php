@@ -46,10 +46,11 @@ it('forces a full page load when an inertia visit targets a blade route', functi
             'X-Inertia' => 'true',
             'X-Inertia-Version' => $version,
         ])
-        ->get('/');
+        ->get('/students/imports/template.csv');
 
     $response->assertStatus(409);
-    expect($response->headers->get('X-Inertia-Location'))->toBe(url('/'));
+    expect($response->headers->get('X-Inertia-Location'))
+        ->toBe(url('/students/imports/template.csv'));
 });
 
 it('serves inertia pages normally for inertia requests', function (): void {

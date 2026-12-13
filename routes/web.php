@@ -39,9 +39,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', fn () => Inertia::render('welcome/Index'))->name('home');
+
+Route::get('/pricing', fn () => Inertia::render('site/Pricing'))->name('site.pricing');
+Route::get('/features', fn () => Inertia::render('site/Features'))->name('site.features');
+Route::get('/faq', fn () => Inertia::render('site/Faq'))->name('site.faq');
+Route::get('/contact', fn () => Inertia::render('site/Contact'))->name('site.contact');
+Route::get('/terms', fn () => Inertia::render('site/Terms'))->name('site.terms');
+Route::get('/privacy', fn () => Inertia::render('site/Privacy'))->name('site.privacy');
 
 Route::get('/health', function (): JsonResponse {
     try {
