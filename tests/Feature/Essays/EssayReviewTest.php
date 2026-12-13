@@ -4,6 +4,7 @@ use App\Models\School;
 use App\Models\SchoolClass;
 use App\Models\User;
 use App\Services\AI\TextCompletionClient;
+use Inertia\Testing\AssertableInertia as Assert;
 
 function fakeEssayReviewClient(string $response): TextCompletionClient
 {
@@ -42,7 +43,9 @@ it('lets the class teacher open the essay review page', function (): void {
     $this->actingAs($teacher)
         ->get("/classes/{$schoolClass->id}/essay-review")
         ->assertOk()
-        ->assertSee('AI Essay Review');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('essays/Create')
+            ->where('schoolClass.id', $schoolClass->id));
 });
 
 it('forbids teachers who do not teach the class', function (): void {
@@ -71,16 +74,25 @@ it('lets admins review essays for any class in their school', function (): void 
 
     $essay = str_repeat('This is a well written student essay. ', 5);
 
-    $this->actingAs($admin)
+    $response = $this->actingAs($admin)
         ->post("/classes/{$schoolClass->id}/essay-review", [
             'essay_text' => $essay,
             'focus' => 'Weight argument strength heavily.',
         ])
+        ->assertRedirect("/classes/{$schoolClass->id}/essay-review/result");
+
+    $response->assertSessionHas('essay_review');
+
+    $this->actingAs($admin)
+        ->get("/classes/{$schoolClass->id}/essay-review/result")
         ->assertOk()
-        ->assertSee('4.2 / 5.0')
-        ->assertSee('A well-organized essay with a clear argument.')
-        ->assertSee('Grammar & Mechanics')
-        ->assertSee('Weight argument strength heavily.');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('essays/Review')
+            ->where('schoolClass.id', $schoolClass->id)
+            ->where('focus', 'Weight argument strength heavily.')
+            ->where('review.overall_score', 4.2)
+            ->where('review.summary', 'A well-organized essay with a clear argument.')
+            ->where('review.dimensions.0.label', 'Grammar & Mechanics'));
 });
 
 it('validates the essay input', function (): void {
@@ -108,6 +120,16 @@ it('redirects back with an error when the AI response is unusable', function ():
         ->post("/classes/{$schoolClass->id}/essay-review", ['essay_text' => $essay])
         ->assertRedirect()
         ->assertSessionHasErrors(['review']);
+});
+
+it('redirects the result page back to the form without a stored review', function (): void {
+    $school = School::factory()->create();
+    $teacher = User::factory()->forSchool($school)->teacher()->create();
+    $schoolClass = SchoolClass::factory()->forSchool($school)->create(['teacher_id' => $teacher->id]);
+
+    $this->actingAs($teacher)
+        ->get("/classes/{$schoolClass->id}/essay-review/result")
+        ->assertRedirect("/classes/{$schoolClass->id}/essay-review");
 });
 
 it('hides the essay review page from other schools', function (): void {

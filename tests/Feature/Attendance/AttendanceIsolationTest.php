@@ -12,6 +12,7 @@ use App\Models\Student;
 use App\Models\User;
 use App\Services\TenantContext;
 use Illuminate\Validation\ValidationException;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('fails closed on attendance sessions, records, and audit logs outside tenant context', function (): void {
     $school = School::factory()->create();
@@ -81,7 +82,9 @@ it('isolates attendance routes, student ids, and audit logs across schools', fun
     $this->actingAs($adminA)
         ->get('/audit-logs')
         ->assertOk()
-        ->assertDontSee('AttendanceRecord');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('audit-logs/Index')
+            ->where('logs.data', []));
 
     // Cross-school student_id cannot be forged into School A's attendance action
     app(TenantContext::class)->runForSchool($schoolA, function () use ($classA, $teacherA, $studentB): void {

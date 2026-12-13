@@ -23,7 +23,7 @@ class Invitation extends Model
     use BelongsToSchool, HasFactory;
 
     /**
-     * @return array<string, string>
+     * @return array{role: UserRole::class, expires_at: 'datetime', accepted_at: 'datetime'}
      */
     protected function casts(): array
     {

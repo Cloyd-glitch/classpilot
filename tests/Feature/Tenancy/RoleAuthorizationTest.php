@@ -4,6 +4,7 @@ use App\Enums\UserRole;
 use App\Models\Invitation;
 use App\Models\School;
 use App\Models\User;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('forbids teachers, students, and parents from admin team and settings endpoints', function (): void {
     $school = School::factory()->create();
@@ -54,7 +55,9 @@ it('allows a school admin to update member roles and school settings', function 
     $this->actingAs($admin)
         ->get('/settings/school')
         ->assertOk()
-        ->assertSee('Cedar School');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('tenancy/Settings')
+            ->where('school.name', 'Cedar School'));
 
     $this->actingAs($admin)
         ->patch('/settings/school', [
@@ -108,7 +111,9 @@ it('allows super admin to inspect and toggle schools while keeping tenant endpoi
     $this->actingAs($superAdmin)
         ->get('/admin/schools')
         ->assertOk()
-        ->assertSee('Riverdale Academy');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('admin/Schools')
+            ->where('schools.0.name', 'Riverdale Academy'));
 
     $this->actingAs($superAdmin)
         ->patch("/admin/schools/{$school->id}/toggle")

@@ -314,3 +314,90 @@ Dated entries for each rebuild Part. Newest first.
 - Pest 158/158 (portal/report/calendar/announcement suites green)
 - `npm run build` — OK
 - Playwright smoke: 6/6 locally
+
+## 2026-12-14 — P6 slice 1: Quizzes → Inertia
+
+- `QuizController::index` renders `quizzes/Index`; `show` renders `quizzes/Show`. `resources/views/quizzes/index.blade.php` and `show.blade.php` deleted; `print.blade.php` stays (standalone print document, not app shell — correctly excluded from the allowlist so links force a full load).
+- Index props: class header labels, serialized quiz rows (status label/value, isReady, questionCount), question-type options. React page ports the generate form (title, count, topic, type checkboxes), status-badged quiz table, print link (new tab) and delete. Polls `quizzes` prop every 4s while any quiz is pending/processing (replaces nothing — Blade had no polling, but generation is background so the list self-updates now).
+- Show props: quiz header, `isInProgress`/`isFailed`/`isReady` flags, error message, and questions with options/correctAnswer/explanation. React page polls every 3s while in progress and ports the questions + answer-key list (MC options lettered A/B/C…, correct highlighted, TF/short-answer answer lines).
+- `classes.quizzes.index` + `quizzes.show` added to `ForceFullPageLoad` allowlist; `quizzes.print` intentionally not added.
+- Tests: `QuizTest` page assertions converted `assertSee` → `assertInertia` (component + quiz/question props). `QuizIsolationTest` unchanged (404/200 assertions still valid).
+- PHPStan: `Quiz`/`QuizQuestion` `casts()` docblocks tightened to array shapes — cleared 7 stale baseline entries (`GenerateQuizJob` ×4, `Quiz` ×2, `QuizGeneratorService` ×1); baseline regenerated manually after one bad scripted edit (verified 0 errors).
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest quiz + dashboard suites 18/18; full suite pending
+
+## 2026-12-14 — P6 slice 2: Essay Review → Inertia
+
+- `EssayReviewController::create` renders `essays/Create`; new `result` action renders `essays/Review`. Both Blade views deleted.
+- **PRG pattern**: `store` no longer returns the review view directly — it flashes `{essay_text, focus, review}` to the session and redirects to new GET route `classes.essay-review.result` (`/classes/{id}/essay-review/result`). Refresh-safe (no essay resubmission), review never persisted. Missing session data redirects back to the form.
+- React `essays/Create` ports the paste form (essay textarea + focus input); `essays/Review` ports the overall score badge, summary, rubric dimension bars, strengths/improvements panels, and the reviewed-essay block.
+- `classes.essay-review.create` + `classes.essay-review.result` allowlisted; store route unchanged (same `ReviewEssayRequest` + `throttle:essay-reviews`).
+- Tests: page assertions → `assertInertia`; admin review test now asserts POST redirect + session flash, then GET result page props. New test: result without stored review redirects to form.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest essay suite 7/7
+
+## 2026-12-14 — P6 slice 3: Billing → Inertia
+
+- `BillingController::edit` renders `billing/Show`; `resources/views/billing/show.blade.php` deleted. Checkout/portal POST routes unchanged (external Stripe redirects — kept as plain form POSTs in React, not Inertia visits).
+- Props: school name, plan name, `canCheckout` (no subscription + price configured + cashier secret), serialized subscription (status label/tone computed server-side, trial/end/renew detail), `hasStripeCustomer`, `session('billing')` message, and up to 10 invoices (date/total/url via `Invoice::asStripeInvoice()` — the magic `__get` props aren't PHPStan-visible).
+- `billing.edit` allowlisted.
+- Test: page assertion → `assertInertia` (component + schoolName + null subscription).
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest billing suite 12/12
+
+## 2026-12-14 — P6 slice 4: Admin schools + Audit log → Inertia
+
+- `SchoolOverviewController::index` renders `admin/Schools`; Blade deleted. Serialized school rows (users_count, is_active); `toggleActive` PATCH unchanged → `admin/Schools` uses `router.patch` with `preserveState: false` so status flips on fresh props.
+- `AuditLogController` renders `audit-logs/Index` with server-paginated (30/page, `?page=`) serialized rows: actor name ('System' fallback via `instanceof User` — `actor_user_id` is nullable but Larastan types the BelongsTo as non-null), ucfirst'd event label, `ClassBasename #id` record label, old/new values as arrays (JSON.stringified client-side).
+- `admin.schools.index` + `audit-logs.index` allowlisted.
+- Tests: `AttendanceTest` audit assertion → `assertInertia`; `AttendanceIsolationTest` cross-school check now asserts empty `logs.data` (school A has no audit rows); `RoleAuthorizationTest` super-admin school list → `assertInertia`; `InertiaDashboardTest` ForceFullPageLoad probe retargeted `/audit-logs` → `/team` (last remaining Blade app route).
+- `AuditLog` casts docblock tightened to array shape.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest attendance/tenancy/dashboard suites 30/30
+
+## 2026-12-14 — P6 slice 5: Tenancy settings + team → Inertia (P6 complete)
+
+- `SchoolSettingsController::edit` renders `tenancy/Settings`: school profile form (name/timezone, disabled subdomain display), all `DateTimeZone` identifiers, and the default term-grade formula form (name, computation mode, missing-score policy, rounding) posting to unchanged `settings.school.update` / `settings.school.formula.update`.
+- `TeamController::index` renders `tenancy/Team`: invite form (email + invitable role), pending invitations table (resend/revoke via existing POST/DELETE routes), and the members table with per-row role/status selects + Save (PATCH `team.members.update`). Member drafts held in React state, initialized from props.
+- Both Blade views deleted; `team.index` + `settings.school.edit` allowlisted.
+- **Dead Blade cleanup**: `dashboard.blade.php` (route already Inertia) and unused components (`attendance-badge`, `attendance-summary-cards`, `event-category-badge`) deleted. Remaining Blade is intentional: `app.blade.php` (Inertia root), `components/layouts/app` + `nav-links` (welcome page shell), `welcome.blade.php` (guest landing), `quizzes/print`, `reports/pdf/*`.
+- `Invitation` casts docblock tightened → cleared 4 more stale baseline entries (`AcceptInvitationAction`, `CreateInvitationAction`, `Invitation` ×2). Baseline now ~72 entries.
+- Tests: `RoleAuthorizationTest` settings assertion + `TenantIsolationTest` team assertions → `assertInertia`; `InertiaDashboardTest` ForceFullPageLoad probe retargeted to `/` (welcome — last non-Inertia GET page).
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest **159/159**
+
+## 2026-12-14 — P7: Marketing landing site + static pages (Inertia)
+
+- `/` now renders `welcome/Index` (Inertia) via new `layouts/site-layout` — sticky nav (features/pricing/FAQ/contact), auth-aware CTAs (Sign in / Register school / Go to workspace), footer with product/resources/legal link columns, `<Head>` title + meta description + Open Graph/Twitter tags on every page.
+- Landing sections: hero, problem, features grid, role benefits (teacher/admin/parent/student), AI features with honest limits, pricing (Starter/School/District from shared `lib/site-content.ts`), FAQ accordion, CTA, footer.
+- 3D hero per D-016: `components/landing/Hero3D` gates on WebGL availability, `prefers-reduced-motion`, `navigator.connection.saveData`, and `deviceMemory < 4`; lazy-loads the R3F chunk only after `window.load` + `requestIdleCallback` (no forced timeout — never competes with first paint); `HeroFallback` is an inline SVG dashboard illustration shown while loading, on unsupported devices, or on chunk/render failure (error boundary). Scene: three floating wireframe shapes, `powerPreference: 'low-power'`, dpr capped at 1.5, ~922 kB chunk / 244 kB gzip fetched only by eligible clients.
+- Static pages: `/pricing`, `/features`, `/faq`, `/contact`, `/terms`, `/privacy` — all Inertia, public, each with unique title/description/OG metadata.
+- Routes `home` + `site.*` allowlisted in `ForceFullPageLoad`.
+- **Dead Blade cleanup**: `welcome.blade.php`, `components/layouts/app.blade.php`, `components/nav-links.blade.php` deleted — remaining Blade is only `app.blade.php` (Inertia root), `quizzes/print`, `reports/pdf/*`.
+- New deps: `three`, `@react-three/fiber`, `@react-three/drei` (pinned, all published >7 days ago).
+- Tests: new `SitePagesTest` (7 marketing routes → `assertInertia`); `HealthCheckTest` home assertion → `assertInertia`; `InertiaDashboardTest` ForceFullPageLoad probe retargeted to `/students/imports/template.csv`.
+
+**Lighthouse (local `php artisan serve`, mobile sim, headless Chromium)**
+
+- `/`: Performance 38, Accessibility 95, Best Practices 100, SEO 100; FCP 4.1s, LCP 4.6s, TBT ~5.1s, CLS 0, TTFB ~1.6–2.2s.
+- Dominant costs are the dev server (single-threaded `artisan serve`, no opcache/prod tuning) and the shared `app.js` bundle (~365 kB) on simulated slow CPU — not the 3D chunk specifically. NFR-PERF-07/08 requirement docs are not in the repo, so budgets couldn't be verified literally; re-run Lighthouse against staging/production before sign-off. Architectural requirements (post-paint lazy load, gating, static fallback, code splitting) are met and verifiable in the bundle output.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest **166/166**

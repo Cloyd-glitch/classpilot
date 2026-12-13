@@ -2,11 +2,12 @@
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Redis;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('renders the home page', function () {
     $this->get('/')
         ->assertOk()
-        ->assertSee('ClassPilot');
+        ->assertInertia(fn (Assert $page) => $page->component('welcome/Index'));
 });
 
 it('connects to postgres and reports healthy status', function () {

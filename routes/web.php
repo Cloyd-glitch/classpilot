@@ -39,9 +39,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-Route::get('/', function () {
-    return view('welcome');
-})->name('home');
+Route::get('/', fn () => Inertia::render('welcome/Index'))->name('home');
+
+Route::get('/pricing', fn () => Inertia::render('site/Pricing'))->name('site.pricing');
+Route::get('/features', fn () => Inertia::render('site/Features'))->name('site.features');
+Route::get('/faq', fn () => Inertia::render('site/Faq'))->name('site.faq');
+Route::get('/contact', fn () => Inertia::render('site/Contact'))->name('site.contact');
+Route::get('/terms', fn () => Inertia::render('site/Terms'))->name('site.terms');
+Route::get('/privacy', fn () => Inertia::render('site/Privacy'))->name('site.privacy');
 
 Route::get('/health', function (): JsonResponse {
     try {
@@ -160,6 +165,7 @@ Route::middleware(['auth', 'tenant', 'verified'])->group(function (): void {
     Route::post('/classes/{schoolClass}/essay-review', [EssayReviewController::class, 'store'])
         ->middleware('throttle:essay-reviews')
         ->name('classes.essay-review.store');
+    Route::get('/classes/{schoolClass}/essay-review/result', [EssayReviewController::class, 'result'])->name('classes.essay-review.result');
     Route::get('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'index'])->name('classes.attendance.index');
     Route::post('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'store'])->name('classes.attendance.store');
     Route::get('/classes/{schoolClass}/gradebook', [ClassGradebookController::class, 'index'])->name('classes.gradebook.index');

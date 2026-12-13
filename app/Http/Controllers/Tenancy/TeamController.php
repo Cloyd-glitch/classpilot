@@ -11,11 +11,12 @@ use App\Models\User;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class TeamController extends Controller
 {
-    public function index(TenantContext $tenantContext): View
+    public function index(TenantContext $tenantContext): Response
     {
         Gate::authorize('viewAny', User::class);
 
@@ -31,11 +32,27 @@ class TeamController extends Controller
             ->latest()
             ->get();
 
-        return view('tenancy.team', [
-            'school' => $tenantContext->school(),
-            'members' => $members,
-            'pendingInvitations' => $pendingInvitations,
-            'invitableRoles' => UserRole::invitable(),
+        return Inertia::render('tenancy/Team', [
+            'schoolName' => $tenantContext->school()->name,
+            'members' => $members->map(fn (User $member): array => [
+                'id' => $member->id,
+                'name' => $member->name,
+                'email' => $member->email,
+                'role' => $member->role->value,
+                'roleLabel' => $member->role->label(),
+                'isActive' => $member->is_active,
+            ])->values()->all(),
+            'pendingInvitations' => $pendingInvitations->map(fn (Invitation $invitation): array => [
+                'id' => $invitation->id,
+                'email' => $invitation->email,
+                'roleLabel' => $invitation->role->label(),
+                'invitedByName' => $invitation->invitedBy?->name,
+                'expiresAt' => $invitation->expires_at->toFormattedDateString(),
+            ])->values()->all(),
+            'invitableRoles' => array_map(static fn (UserRole $role): array => [
+                'value' => $role->value,
+                'label' => $role->label(),
+            ], UserRole::invitable()),
         ]);
     }
 

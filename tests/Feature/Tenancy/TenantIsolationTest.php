@@ -5,6 +5,7 @@ use App\Models\Invitation;
 use App\Models\School;
 use App\Models\User;
 use App\Services\TenantContext;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('fails closed when querying tenant-owned models without an active school context', function (): void {
     $school = School::factory()->create();
@@ -43,11 +44,14 @@ it('isolates school data across all tenant endpoints with 404 or 403', function 
     $this->actingAs($adminA)
         ->get('/team')
         ->assertOk()
-        ->assertSee('Admin Alpha')
-        ->assertSee('invite-a@alpha.test')
-        ->assertDontSee('Admin Beta')
-        ->assertDontSee('Teacher Beta')
-        ->assertDontSee('invite-b@beta.test');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('tenancy/Team')
+            ->where('schoolName', 'Alpha Academy')
+            ->where('members', fn ($members) => collect($members)->pluck('name')->contains('Admin Alpha')
+                && collect($members)->pluck('name')->doesntContain('Admin Beta')
+                && collect($members)->pluck('name')->doesntContain('Teacher Beta'))
+            ->where('pendingInvitations', fn ($invitations) => collect($invitations)->pluck('email')->contains('invite-a@alpha.test')
+                && collect($invitations)->pluck('email')->doesntContain('invite-b@beta.test')));
 
     // School A admin cannot modify School B members
     $this->actingAs($adminA)

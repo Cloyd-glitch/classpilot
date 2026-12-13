@@ -27,7 +27,7 @@ class QuizQuestion extends Model
     use BelongsToSchool, HasFactory;
 
     /**
-     * @return array<string, string>
+     * @return array{type: QuizQuestionType::class, options: 'array', points: 'integer', sort_order: 'integer'}
      */
     protected function casts(): array
     {

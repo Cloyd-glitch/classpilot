@@ -29,7 +29,7 @@ class Quiz extends Model
     use BelongsToSchool, HasFactory;
 
     /**
-     * @return array<string, string>
+     * @return array{status: QuizStatus::class, question_types: 'array', question_count: 'integer'}
      */
     protected function casts(): array
     {

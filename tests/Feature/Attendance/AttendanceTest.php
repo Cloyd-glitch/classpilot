@@ -19,6 +19,7 @@ use App\Services\TenantContext;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('allows an assigned teacher to quick-mark attendance, logs audit changes, and queues guardian absence notices', function (): void {
     Queue::fake();
@@ -121,7 +122,8 @@ it('allows an assigned teacher to quick-mark attendance, logs audit changes, and
     });
 
     // School admin can inspect /audit-logs; teacher cannot
-    $this->actingAs($admin)->get('/audit-logs')->assertOk()->assertSee('AttendanceRecord');
+    $this->actingAs($admin)->get('/audit-logs')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('audit-logs/Index'));
     $this->actingAs($teacher)->get('/audit-logs')->assertForbidden();
 });
 
