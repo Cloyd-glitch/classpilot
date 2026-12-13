@@ -328,3 +328,16 @@ Dated entries for each rebuild Part. Newest first.
 
 - Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
 - Pest quiz + dashboard suites 18/18; full suite pending
+
+## 2026-12-14 — P6 slice 2: Essay Review → Inertia
+
+- `EssayReviewController::create` renders `essays/Create`; new `result` action renders `essays/Review`. Both Blade views deleted.
+- **PRG pattern**: `store` no longer returns the review view directly — it flashes `{essay_text, focus, review}` to the session and redirects to new GET route `classes.essay-review.result` (`/classes/{id}/essay-review/result`). Refresh-safe (no essay resubmission), review never persisted. Missing session data redirects back to the form.
+- React `essays/Create` ports the paste form (essay textarea + focus input); `essays/Review` ports the overall score badge, summary, rubric dimension bars, strengths/improvements panels, and the reviewed-essay block.
+- `classes.essay-review.create` + `classes.essay-review.result` allowlisted; store route unchanged (same `ReviewEssayRequest` + `throttle:essay-reviews`).
+- Tests: page assertions → `assertInertia`; admin review test now asserts POST redirect + session flash, then GET result page props. New test: result without stored review redirects to form.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest essay suite 7/7

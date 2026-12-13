@@ -33,6 +33,8 @@ class ForceFullPageLoad
         'students.imports.index',
         'classes.quizzes.index',
         'quizzes.show',
+        'classes.essay-review.create',
+        'classes.essay-review.result',
         'login',
         'login.store',
         'logout',

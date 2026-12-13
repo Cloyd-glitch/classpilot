@@ -160,6 +160,7 @@ Route::middleware(['auth', 'tenant', 'verified'])->group(function (): void {
     Route::post('/classes/{schoolClass}/essay-review', [EssayReviewController::class, 'store'])
         ->middleware('throttle:essay-reviews')
         ->name('classes.essay-review.store');
+    Route::get('/classes/{schoolClass}/essay-review/result', [EssayReviewController::class, 'result'])->name('classes.essay-review.result');
     Route::get('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'index'])->name('classes.attendance.index');
     Route::post('/classes/{schoolClass}/attendance', [ClassAttendanceController::class, 'store'])->name('classes.attendance.store');
     Route::get('/classes/{schoolClass}/gradebook', [ClassGradebookController::class, 'index'])->name('classes.gradebook.index');
