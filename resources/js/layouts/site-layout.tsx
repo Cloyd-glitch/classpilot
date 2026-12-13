@@ -40,6 +40,12 @@ export default function SiteLayout({ title, description, children }: SiteLayoutP
 
     return (
         <div className="flex min-h-screen flex-col bg-[var(--cp-bg)] text-[var(--cp-text)]">
+            <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-[var(--cp-radius-sm)] focus:bg-[var(--cp-primary)] focus:px-4 focus:py-2 focus:text-white"
+            >
+                Skip to content
+            </a>
             <Head title={title}>
                 {description && <meta name="description" content={description} />}
                 <meta property="og:title" content={title} />

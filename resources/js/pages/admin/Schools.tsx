@@ -95,8 +95,8 @@ export default function AdminSchools({ schools }: AdminSchoolsProps) {
                                                 <span
                                                     className={`inline-flex items-center rounded-[var(--cp-radius-sm)] px-2 py-0.5 text-xs font-medium ${
                                                         school.isActive
-                                                            ? 'bg-[var(--cp-success-soft)] text-[var(--cp-success)]'
-                                                            : 'bg-[var(--cp-danger-soft)] text-[var(--cp-danger)]'
+                                                            ? 'bg-[var(--cp-success-soft)] text-[var(--cp-success-text)]'
+                                                            : 'bg-[var(--cp-danger-soft)] text-[var(--cp-danger-text)]'
                                                     }`}
                                                 >
                                                     {school.isActive ? 'Active' : 'Inactive'}

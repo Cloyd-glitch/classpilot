@@ -29,7 +29,7 @@ export function UserMenu({ user }: { user: User }) {
                     aria-label="Account menu"
                     className="rounded-full"
                 >
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--cp-primary-soft)] text-xs font-semibold text-[var(--cp-primary)]">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--cp-primary-soft)] text-xs font-semibold text-[var(--cp-primary-text)]">
                         {initials}
                     </span>
                 </Button>
@@ -48,7 +48,7 @@ export function UserMenu({ user }: { user: User }) {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                     onSelect={() => router.post('/logout')}
-                    className="text-[var(--cp-danger)] focus:text-[var(--cp-danger)]"
+                    className="text-[var(--cp-danger-text)] focus:text-[var(--cp-danger-text)]"
                 >
                     <LogOut className="mr-2 h-4 w-4" />
                     Log out

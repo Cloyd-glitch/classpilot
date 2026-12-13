@@ -51,7 +51,7 @@ const submitClass =
 
 const statusClasses: Record<string, string> = {
     completed: 'bg-[var(--cp-success-soft)] text-[var(--cp-text)] border-[var(--cp-success)]',
-    failed: 'bg-[var(--cp-danger-soft)] text-[var(--cp-danger)] border-[var(--cp-danger)]',
+    failed: 'bg-[var(--cp-danger-soft)] text-[var(--cp-danger-text)] border-[var(--cp-danger)]',
 };
 
 export default function ReportsIndex({
@@ -116,7 +116,7 @@ export default function ReportsIndex({
                 {errorList.length > 0 && (
                     <div
                         role="alert"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]"
                     >
                         <ul className="list-disc space-y-1 pl-5">
                             {errorList.map((error, i) => (
@@ -402,7 +402,7 @@ export default function ReportsIndex({
                                                         {reportExport.statusLabel}
                                                     </span>
                                                     {reportExport.errorMessage && (
-                                                        <div className="mt-1 text-xs text-[var(--cp-danger)]">
+                                                        <div className="mt-1 text-xs text-[var(--cp-danger-text)]">
                                                             {reportExport.errorMessage}
                                                         </div>
                                                     )}

@@ -63,7 +63,7 @@ interface AssessmentRow {
 function ScoreCell({ row }: { row: AssessmentRow }) {
     if (row.score?.isExcused) {
         return (
-            <span className="inline-flex rounded bg-[var(--cp-primary-soft)] px-2 py-0.5 font-sans font-medium text-[var(--cp-primary)]">
+            <span className="inline-flex rounded bg-[var(--cp-primary-soft)] px-2 py-0.5 font-sans font-medium text-[var(--cp-primary-text)]">
                 Excused
             </span>
         );
@@ -134,22 +134,22 @@ const submitClass =
     'px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary)] text-white hover:bg-[var(--cp-primary-hover)] cursor-pointer disabled:opacity-60';
 
 const attendanceBadgeClasses: Record<string, string> = {
-    present: 'border-[var(--cp-success)] bg-[var(--cp-success-soft)] text-[var(--cp-success)]',
-    late: 'border-[var(--cp-warning)] bg-[var(--cp-warning-soft)] text-[var(--cp-warning)]',
-    absent: 'border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] text-[var(--cp-danger)]',
-    excused: 'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]',
+    present: 'border-[var(--cp-success)] bg-[var(--cp-success-soft)] text-[var(--cp-success-text)]',
+    late: 'border-[var(--cp-warning)] bg-[var(--cp-warning-soft)] text-[var(--cp-warning-text)]',
+    absent: 'border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] text-[var(--cp-danger-text)]',
+    excused: 'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary-text)]',
 };
 
 const exportStatusClasses: Record<string, string> = {
     completed: 'bg-[var(--cp-success-soft)] text-[var(--cp-text)] border-[var(--cp-success)]',
-    failed: 'bg-[var(--cp-danger-soft)] text-[var(--cp-danger)] border-[var(--cp-danger)]',
+    failed: 'bg-[var(--cp-danger-soft)] text-[var(--cp-danger-text)] border-[var(--cp-danger)]',
 };
 
 const summaryCards = [
-    { key: 'present', label: 'Present', valueClass: 'text-[var(--cp-success)]' },
-    { key: 'late', label: 'Late', valueClass: 'text-[var(--cp-warning)]' },
-    { key: 'absent', label: 'Absent', valueClass: 'text-[var(--cp-danger)]' },
-    { key: 'excused', label: 'Excused', valueClass: 'text-[var(--cp-primary)]' },
+    { key: 'present', label: 'Present', valueClass: 'text-[var(--cp-success-text)]' },
+    { key: 'late', label: 'Late', valueClass: 'text-[var(--cp-warning-text)]' },
+    { key: 'absent', label: 'Absent', valueClass: 'text-[var(--cp-danger-text)]' },
+    { key: 'excused', label: 'Excused', valueClass: 'text-[var(--cp-primary-text)]' },
 ] as const;
 
 export default function PortalIndex({
@@ -219,7 +219,7 @@ export default function PortalIndex({
                             <h1 className="text-2xl font-semibold tracking-tight text-[var(--cp-text)]">
                                 {portalHeading}
                             </h1>
-                            <span className="inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--cp-primary)]">
+                            <span className="inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2.5 py-0.5 text-xs font-medium text-[var(--cp-primary-text)]">
                                 Read-Only
                             </span>
                         </div>
@@ -254,7 +254,7 @@ export default function PortalIndex({
                 {Object.keys(errors).length > 0 && (
                     <div
                         role="alert"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]"
                     >
                         {Object.values(errors).map((message) => (
                             <p key={message}>{message}</p>
@@ -279,7 +279,7 @@ export default function PortalIndex({
                                         className={cn(
                                             'cursor-pointer rounded-[var(--cp-radius-sm)] border px-3.5 py-2 text-sm font-medium',
                                             isActive
-                                                ? 'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]'
+                                                ? 'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary-text)]'
                                                 : 'border-[var(--cp-border)] bg-[var(--cp-bg)] text-[var(--cp-text)] hover:bg-[var(--cp-surface-muted)]',
                                         )}
                                     >
@@ -375,7 +375,7 @@ export default function PortalIndex({
                                                     {card.percentageLabel !== null ? (
                                                         <>
                                                             {card.percentageLabel}
-                                                            <span className="ml-1 inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--cp-primary)]">
+                                                            <span className="ml-1 inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--cp-primary-text)]">
                                                                 {card.letterGrade}
                                                             </span>
                                                         </>
@@ -522,7 +522,7 @@ export default function PortalIndex({
                                 )}
                             </div>
                             {errors.term_id && (
-                                <p role="alert" className="text-xs text-[var(--cp-danger)]">
+                                <p role="alert" className="text-xs text-[var(--cp-danger-text)]">
                                     {errors.term_id}
                                 </p>
                             )}
@@ -594,7 +594,7 @@ export default function PortalIndex({
                                                                         {reportExport.statusLabel}
                                                                     </span>
                                                                     {reportExport.errorMessage && (
-                                                                        <div className="mt-1 text-xs text-[var(--cp-danger)]">
+                                                                        <div className="mt-1 text-xs text-[var(--cp-danger-text)]">
                                                                             {
                                                                                 reportExport.errorMessage
                                                                             }

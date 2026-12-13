@@ -23,12 +23,16 @@
     --cp-primary: #1d4ed8;
     --cp-primary-hover: #1e40af;
     --cp-primary-soft: #eff6ff;
+    --cp-primary-text: #1d4ed8;
     --cp-success: #15803d;
     --cp-success-soft: #f0fdf4;
+    --cp-success-text: #15803d;
     --cp-warning: #b45309;
     --cp-warning-soft: #fffbeb;
+    --cp-warning-text: #b45309;
     --cp-danger: #b91c1c;
     --cp-danger-soft: #fef2f2;
+    --cp-danger-text: #b91c1c;
     --cp-radius-sm: 8px;
     --cp-radius-md: 10px;
     --cp-radius-lg: 12px;
@@ -49,12 +53,16 @@
     --cp-primary: #2563eb;
     --cp-primary-hover: #1d4ed8;
     --cp-primary-soft: rgba(37, 99, 235, 0.16);
+    --cp-primary-text: #60a5fa;
     --cp-success: #16a34a;
     --cp-success-soft: rgba(22, 163, 74, 0.16);
+    --cp-success-text: #22c55e;
     --cp-warning: #d97706;
     --cp-warning-soft: rgba(217, 119, 6, 0.16);
+    --cp-warning-text: #f59e0b;
     --cp-danger: #dc2626;
     --cp-danger-soft: rgba(220, 38, 38, 0.16);
+    --cp-danger-text: #f87171;
 }
 
 @layer base {

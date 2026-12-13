@@ -41,7 +41,7 @@ export default function Error({ status }: PageProps & { status: number }) {
     return (
         <AppLayout title={`${status} — ${title}`}>
             <div className="mx-auto flex max-w-xl flex-col items-center gap-6 px-4 py-24 text-center">
-                <p className="text-6xl font-bold text-[var(--cp-primary)]">{status}</p>
+                <p className="text-6xl font-bold text-[var(--cp-primary-text)]">{status}</p>
                 <div className="space-y-2">
                     <h1 className="text-2xl font-semibold text-[var(--cp-text)]">{title}</h1>
                     <p className="text-sm text-[var(--cp-text-muted)]">{description}</p>

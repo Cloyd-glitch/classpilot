@@ -85,7 +85,7 @@ export default function EssaysReview({ schoolClass, essayText, focus, review }: 
                         <h2 className="text-base font-semibold text-[var(--cp-text)]">
                             Overall assessment
                         </h2>
-                        <span className="inline-flex items-center rounded-[var(--cp-radius-sm)] border border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] px-3 py-1 text-sm font-semibold text-[var(--cp-primary)]">
+                        <span className="inline-flex items-center rounded-[var(--cp-radius-sm)] border border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] px-3 py-1 text-sm font-semibold text-[var(--cp-primary-text)]">
                             {formatScore(review.overall_score)} / 5.0
                         </span>
                     </div>

@@ -39,7 +39,7 @@ const primaryButtonClass =
 const smallButtonClass =
     'px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)] cursor-pointer';
 const dangerSmallButtonClass =
-    'px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
+    'px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
 const saveButtonClass =
     'px-3 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-surface)] hover:bg-[var(--cp-surface-muted)] cursor-pointer';
 const selectCellClass =
@@ -144,7 +144,7 @@ export default function TenancyTeam({
                 {errors.role && (
                     <div
                         role="alert"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]"
                     >
                         {errors.role}
                     </div>
@@ -239,7 +239,7 @@ export default function TenancyTeam({
                                                 {invitation.email}
                                             </td>
                                             <td className="px-4 py-2.5">
-                                                <span className="inline-flex items-center rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--cp-primary)]">
+                                                <span className="inline-flex items-center rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--cp-primary-text)]">
                                                     {invitation.roleLabel}
                                                 </span>
                                             </td>

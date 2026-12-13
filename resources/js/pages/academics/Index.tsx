@@ -73,7 +73,7 @@ const tdClass = 'px-4 py-2';
 const actionButtonClass =
     'px-2 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)] cursor-pointer';
 const dangerButtonClass =
-    'px-2 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
+    'px-2 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
 
 function Card({
     title,
@@ -136,7 +136,7 @@ function EmptyRow({ colSpan, label }: { colSpan: number; label: string }) {
 
 function CurrentBadge() {
     return (
-        <span className="ml-1 inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-success-soft)] px-2 py-0.5 text-xs text-[var(--cp-success)]">
+        <span className="ml-1 inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-success-soft)] px-2 py-0.5 text-xs text-[var(--cp-success-text)]">
             Current
         </span>
     );
@@ -229,7 +229,7 @@ export default function AcademicsIndex({
                 {errors && Object.keys(errors).length > 0 && (
                     <div
                         role="alert"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]"
                     >
                         <ul className="list-disc space-y-1 pl-5">
                             {Object.values(errors).map((message) => (

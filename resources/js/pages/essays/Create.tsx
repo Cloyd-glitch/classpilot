@@ -68,7 +68,7 @@ export default function EssaysCreate({ schoolClass }: EssaysCreateProps) {
                     </p>
 
                     {errors.review && (
-                        <p className="mt-3 text-sm text-[var(--cp-danger)]">{errors.review}</p>
+                        <p className="mt-3 text-sm text-[var(--cp-danger-text)]">{errors.review}</p>
                     )}
 
                     <form

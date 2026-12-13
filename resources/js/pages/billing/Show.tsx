@@ -120,7 +120,7 @@ export default function BillingShow({
                                     {invoice.url ? (
                                         <a
                                             href={invoice.url}
-                                            className="text-[var(--cp-primary)] hover:underline"
+                                            className="text-[var(--cp-primary-text)] hover:underline"
                                         >
                                             View
                                         </a>

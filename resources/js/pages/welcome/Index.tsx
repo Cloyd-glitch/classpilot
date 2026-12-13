@@ -17,7 +17,8 @@ import {
 } from 'lucide-react';
 
 const sectionClass = 'mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20';
-const eyebrowClass = 'text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary)]';
+const eyebrowClass =
+    'text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary-text)]';
 const h2Class = 'mt-2 text-3xl font-semibold tracking-tight text-[var(--cp-text)]';
 const cardClass =
     'rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] p-5';
@@ -145,7 +146,7 @@ export default function WelcomeIndex() {
                 <div className="relative mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 lg:grid-cols-2 lg:items-center lg:py-28">
                     <div>
                         <span className="inline-flex items-center gap-2 rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-surface)] px-3 py-1 text-xs font-medium text-[var(--cp-text-muted)]">
-                            <Sparkles className="h-3.5 w-3.5 text-[var(--cp-primary)]" />
+                            <Sparkles className="h-3.5 w-3.5 text-[var(--cp-primary-text)]" />
                             Built for small schools
                         </span>
                         <h1 className="mt-5 text-4xl font-semibold tracking-tight text-[var(--cp-text)] sm:text-5xl">
@@ -234,7 +235,7 @@ export default function WelcomeIndex() {
                 <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {features.map((feature) => (
                         <div key={feature.title} className={cardClass}>
-                            <feature.icon className="h-6 w-6 text-[var(--cp-primary)]" />
+                            <feature.icon className="h-6 w-6 text-[var(--cp-primary-text)]" />
                             <h3 className="mt-3 text-base font-semibold text-[var(--cp-text)]">
                                 {feature.title}
                             </h3>
@@ -265,7 +266,7 @@ export default function WelcomeIndex() {
                                         key={point}
                                         className="flex gap-2 text-sm text-[var(--cp-text-muted)]"
                                     >
-                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cp-success)]" />
+                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cp-success-text)]" />
                                         {point}
                                     </li>
                                 ))}
@@ -290,7 +291,7 @@ export default function WelcomeIndex() {
                             </h3>
                             <div className="mt-3 grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--cp-success)]">
+                                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--cp-success-text)]">
                                         What it does
                                     </p>
                                     <p className="mt-1 text-sm text-[var(--cp-text-muted)]">
@@ -298,7 +299,7 @@ export default function WelcomeIndex() {
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--cp-warning)]">
+                                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--cp-warning-text)]">
                                         Honest limits
                                     </p>
                                     <p className="mt-1 text-sm text-[var(--cp-text-muted)]">
@@ -310,7 +311,7 @@ export default function WelcomeIndex() {
                     ))}
                 </div>
                 <p className="mx-auto mt-8 flex max-w-2xl items-start gap-2 text-sm text-[var(--cp-text-muted)]">
-                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cp-primary)]" />
+                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cp-primary-text)]" />
                     AI features require an AI provider key configured by your school admin. They
                     never grade, publish, or message anyone automatically.
                 </p>
@@ -330,7 +331,7 @@ export default function WelcomeIndex() {
                             className={`${cardClass} flex flex-col ${plan.highlight ? 'border-[var(--cp-primary)] ring-1 ring-[var(--cp-primary)]' : ''}`}
                         >
                             {plan.highlight && (
-                                <span className="mb-3 inline-flex w-fit rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--cp-primary)]">
+                                <span className="mb-3 inline-flex w-fit rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--cp-primary-text)]">
                                     Most popular
                                 </span>
                             )}
@@ -354,7 +355,7 @@ export default function WelcomeIndex() {
                                         key={feature}
                                         className="flex gap-2 text-sm text-[var(--cp-text-muted)]"
                                     >
-                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cp-success)]" />
+                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cp-success-text)]" />
                                         {feature}
                                     </li>
                                 ))}
@@ -397,11 +398,11 @@ export default function WelcomeIndex() {
                 </div>
                 <p className="mt-8 text-center text-sm text-[var(--cp-text-muted)]">
                     Still curious?{' '}
-                    <Link href="/faq" className="text-[var(--cp-primary)] hover:underline">
+                    <Link href="/faq" className="text-[var(--cp-primary-text)] hover:underline">
                         See the full FAQ
                     </Link>{' '}
                     or{' '}
-                    <Link href="/contact" className="text-[var(--cp-primary)] hover:underline">
+                    <Link href="/contact" className="text-[var(--cp-primary-text)] hover:underline">
                         contact us
                     </Link>
                     .

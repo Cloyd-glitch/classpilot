@@ -12,7 +12,7 @@ export default function ContactPage() {
         >
             <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
                 <div className="text-center">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary)]">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary-text)]">
                         Contact
                     </p>
                     <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--cp-text)] sm:text-4xl">
@@ -29,17 +29,19 @@ export default function ContactPage() {
                         href="mailto:hello@classpilot.app?subject=ClassPilot%20inquiry"
                         className={`${cardClass} block transition-colors hover:border-[var(--cp-border-strong)]`}
                     >
-                        <Mail className="h-6 w-6 text-[var(--cp-primary)]" />
+                        <Mail className="h-6 w-6 text-[var(--cp-primary-text)]" />
                         <h2 className="mt-3 text-base font-semibold text-[var(--cp-text)]">
                             Email us
                         </h2>
                         <p className="mt-1 text-sm text-[var(--cp-text-muted)]">
                             hello@classpilot.app
                         </p>
-                        <p className="mt-3 text-sm text-[var(--cp-primary)]">Send a message →</p>
+                        <p className="mt-3 text-sm text-[var(--cp-primary-text)]">
+                            Send a message →
+                        </p>
                     </a>
                     <div className={cardClass}>
-                        <MessageSquare className="h-6 w-6 text-[var(--cp-primary)]" />
+                        <MessageSquare className="h-6 w-6 text-[var(--cp-primary-text)]" />
                         <h2 className="mt-3 text-base font-semibold text-[var(--cp-text)]">
                             Already a customer?
                         </h2>
@@ -49,7 +51,7 @@ export default function ContactPage() {
                         </p>
                         <a
                             href="/login"
-                            className="mt-3 inline-block text-sm text-[var(--cp-primary)] hover:underline"
+                            className="mt-3 inline-block text-sm text-[var(--cp-primary-text)] hover:underline"
                         >
                             Sign in →
                         </a>

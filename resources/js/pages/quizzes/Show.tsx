@@ -128,7 +128,7 @@ export default function QuizShow({ quiz }: QuizShowProps) {
                                                                     return (
                                                                         <li
                                                                             key={optionIndex}
-                                                                            className={`text-sm ${isCorrect ? 'font-semibold text-[var(--cp-success)]' : 'text-[var(--cp-text-muted)]'}`}
+                                                                            className={`text-sm ${isCorrect ? 'font-semibold text-[var(--cp-success-text)]' : 'text-[var(--cp-text-muted)]'}`}
                                                                         >
                                                                             {letter}. {option}
                                                                             {isCorrect && (

@@ -94,7 +94,7 @@ export default function Login({ schoolName }: LoginProps) {
                     <div className="mt-4 flex flex-col gap-2 text-center text-sm">
                         <Link
                             href="/forgot-password"
-                            className="text-[var(--cp-primary)] hover:underline"
+                            className="text-[var(--cp-primary-text)] hover:underline"
                         >
                             Forgot your password?
                         </Link>
@@ -102,7 +102,7 @@ export default function Login({ schoolName }: LoginProps) {
                             Setting up a new school?{' '}
                             <Link
                                 href="/register-school"
-                                className="font-medium text-[var(--cp-primary)] hover:underline"
+                                className="font-medium text-[var(--cp-primary-text)] hover:underline"
                             >
                                 Register your school
                             </Link>

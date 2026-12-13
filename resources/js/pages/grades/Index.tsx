@@ -86,7 +86,7 @@ const cardClass =
 const tableHeadClass =
     'bg-[var(--cp-surface-muted)] text-xs uppercase tracking-wide text-[var(--cp-text-muted)] border-b border-[var(--cp-border)]';
 const dangerButtonClass =
-    'px-2 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
+    'px-2 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
 
 export default function GradebookIndex({
     schoolClass,
@@ -205,7 +205,7 @@ export default function GradebookIndex({
                 {errorList.length > 0 && (
                     <div
                         role="alert"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]"
                     >
                         <ul className="list-disc space-y-1 pl-5">
                             {errorList.map((error, i) => (
@@ -225,8 +225,8 @@ export default function GradebookIndex({
                                 className={cn(
                                     'rounded-[var(--cp-radius-sm)] px-2 py-0.5 text-xs font-medium',
                                     weightTotal === 100
-                                        ? 'bg-[var(--cp-success-soft)] text-[var(--cp-success)]'
-                                        : 'bg-[var(--cp-warning-soft)] text-[var(--cp-warning)]',
+                                        ? 'bg-[var(--cp-success-soft)] text-[var(--cp-success-text)]'
+                                        : 'bg-[var(--cp-warning-soft)] text-[var(--cp-warning-text)]',
                                 )}
                             >
                                 Total Weight: {weightTotal}% / 100%
@@ -612,7 +612,7 @@ export default function GradebookIndex({
                                                         )
                                                     }
                                                     title="Archive assessment"
-                                                    className="cursor-pointer text-[11px] text-[var(--cp-danger)] hover:underline"
+                                                    className="cursor-pointer text-[11px] text-[var(--cp-danger-text)] hover:underline"
                                                 >
                                                     ×
                                                 </button>
@@ -716,7 +716,7 @@ export default function GradebookIndex({
                                                                 )}
                                                                 %
                                                             </span>
-                                                            <span className="ml-1 inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2 py-0.5 text-xs text-[var(--cp-primary)]">
+                                                            <span className="ml-1 inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2 py-0.5 text-xs text-[var(--cp-primary-text)]">
                                                                 {grade.letterGrade}
                                                             </span>
                                                         </>

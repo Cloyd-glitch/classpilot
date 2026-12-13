@@ -34,7 +34,7 @@ export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate
                         className={cn(
                             'flex min-h-11 items-center gap-3 rounded-[var(--cp-radius-sm)] px-3 py-2 text-sm font-medium transition-colors',
                             active
-                                ? 'bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]'
+                                ? 'bg-[var(--cp-primary-soft)] text-[var(--cp-primary-text)]'
                                 : 'text-[var(--cp-text-muted)] hover:bg-[var(--cp-surface-muted)] hover:text-[var(--cp-text)]',
                         )}
                     >
