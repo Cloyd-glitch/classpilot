@@ -97,6 +97,7 @@ class ClassGradebookController extends Controller
                 'id' => $enrollment->student_id,
                 'studentNumber' => $enrollment->student->student_number,
                 'studentName' => "{$enrollment->student->last_name}, {$enrollment->student->first_name}",
+                'fullName' => $enrollment->student->fullName(),
             ])->values(),
             'scoreMatrix' => $scoreMatrix,
             'computedGrades' => $computedGrades

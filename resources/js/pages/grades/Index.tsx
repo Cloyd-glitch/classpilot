@@ -38,6 +38,7 @@ interface StudentRow {
     id: number;
     studentNumber: string;
     studentName: string;
+    fullName: string;
 }
 
 interface CellState {
@@ -124,6 +125,7 @@ export default function GradebookIndex({
     const addCategory = () => {
         categoryForm.post(`${base}/categories`, {
             preserveScroll: true,
+            preserveState: false,
             onSuccess: () => categoryForm.reset(),
         });
     };
@@ -135,12 +137,13 @@ export default function GradebookIndex({
         }));
         assessmentForm.post(`${base}/assessments`, {
             preserveScroll: true,
+            preserveState: false,
             onSuccess: () => assessmentForm.reset('title', 'due_date'),
         });
     };
 
     const saveFormula = () => {
-        formulaForm.post(`${base}/formula`, { preserveScroll: true });
+        formulaForm.post(`${base}/formula`, { preserveScroll: true, preserveState: false });
     };
 
     const updateCell = (assessmentId: number, studentId: number, patch: Partial<CellState>) => {
@@ -163,7 +166,7 @@ export default function GradebookIndex({
         router.post(
             `${base}/scores`,
             { score_matrix: JSON.parse(JSON.stringify(matrix)) },
-            { preserveScroll: true },
+            { preserveScroll: true, preserveState: false },
         );
     };
 
@@ -333,6 +336,7 @@ export default function GradebookIndex({
                                             onClick={() =>
                                                 router.delete(`${base}/categories/${category.id}`, {
                                                     preserveScroll: true,
+                                                    preserveState: false,
                                                 })
                                             }
                                             className={dangerButtonClass}
@@ -441,6 +445,7 @@ export default function GradebookIndex({
                                         onClick={() =>
                                             router.delete(`${base}/formula`, {
                                                 preserveScroll: true,
+                                                preserveState: false,
                                             })
                                         }
                                     >
@@ -600,7 +605,10 @@ export default function GradebookIndex({
                                                     onClick={() =>
                                                         router.delete(
                                                             `${base}/assessments/${assessment.id}`,
-                                                            { preserveScroll: true },
+                                                            {
+                                                                preserveScroll: true,
+                                                                preserveState: false,
+                                                            },
                                                         )
                                                     }
                                                     title="Archive assessment"
@@ -668,7 +676,7 @@ export default function GradebookIndex({
                                                                             },
                                                                         )
                                                                     }
-                                                                    aria-label={`${assessment.title} score for ${student.studentName}`}
+                                                                    aria-label={`${assessment.title} score for ${student.fullName}`}
                                                                     disabled={cell.is_excused}
                                                                     placeholder="—"
                                                                     className="w-20 rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-bg)] px-2 py-1 text-sm disabled:opacity-50"

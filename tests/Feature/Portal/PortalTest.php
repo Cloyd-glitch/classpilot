@@ -108,8 +108,9 @@ it('shows student portal with attendance log and only published assessments', fu
     $this->actingAs($studentUser)
         ->get('/portal')
         ->assertOk()
-        ->assertSee('My Student Portal')
-        ->assertSee('Read-Only')
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('portal/Index')
+            ->where('isParent', false))
         ->assertSee('Published Quiz 1')
         ->assertSee('92.00%')
         ->assertSee('Great work')
@@ -148,14 +149,18 @@ it('lets parents switch seamlessly between multiple linked children in the famil
     $this->actingAs($parentUser)
         ->get('/portal')
         ->assertOk()
-        ->assertSee('Family Portal')
-        ->assertSee('Linked Children')
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('portal/Index')
+            ->where('isParent', true)
+            ->has('students', 2))
         ->assertSee('Maya Alpha')
         ->assertSee('Noah Beta');
 
     $this->actingAs($parentUser)
         ->get("/portal?student_id={$childTwo->id}")
         ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('selectedStudent.fullName', 'Noah Beta'))
         ->assertSee('Noah Beta')
         ->assertSee($childTwo->student_number);
 });
@@ -167,7 +172,10 @@ it('renders a graceful empty state when a student or parent user has no linked s
     $this->actingAs($unlinkedParent)
         ->get('/portal')
         ->assertOk()
-        ->assertSee('No student profile linked yet');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('portal/Index')
+            ->where('portalData', null)
+            ->where('selectedStudent', null));
 });
 
 it('keeps student and parent accounts strictly read-only and reserves portal routes for them', function (): void {

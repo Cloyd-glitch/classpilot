@@ -79,12 +79,6 @@ parameters:
 			path: app/Jobs/ParseStudentImportPreviewJob.php
 
 		-
-			message: '#^Cannot call method isFuture\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Jobs/SendAnnouncementEmailJob.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -105,24 +99,6 @@ parameters:
 		-
 			message: '#^Call to function method_exists\(\) with class\-string\<static\(App\\Models\\Announcement\)\> and ''restored'' will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Models/Announcement.php
-
-		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Announcement.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:SchoolClass is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Models/Announcement.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:Section is always false\.$#'
-			identifier: match.alwaysFalse
 			count: 1
 			path: app/Models/Announcement.php
 
@@ -433,12 +409,6 @@ parameters:
 			path: app/Models/User.php
 
 		-
-			message: '#^Parameter \#2 \$audience of method App\\Services\\Communication\\TenantScopeVisibility\:\:canManageAnnouncementScope\(\) expects App\\Enums\\AnnouncementAudience, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Policies/AnnouncementPolicy.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>id" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 3
@@ -461,84 +431,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Services/Calendar/EventRecurrenceExpander.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:AllSchool is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Communication/AudienceRecipientResolver.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:SchoolClass is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Communication/AudienceRecipientResolver.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:Section is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Communication/AudienceRecipientResolver.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:StaffOnly is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Communication/AudienceRecipientResolver.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:StudentsAndParents is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Communication/AudienceRecipientResolver.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/Communication/AudienceRecipientResolver.php
-
-		-
-			message: '#^Cannot call method lessThanOrEqualTo\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Services/Communication/TenantScopeVisibility.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:AllSchool is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Communication/TenantScopeVisibility.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:SchoolClass is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Communication/TenantScopeVisibility.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:Section is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Communication/TenantScopeVisibility.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:StaffOnly is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Communication/TenantScopeVisibility.php
-
-		-
-			message: '#^Match arm comparison between string and App\\Enums\\AnnouncementAudience\:\:StudentsAndParents is always false\.$#'
-			identifier: match.alwaysFalse
-			count: 1
-			path: app/Services/Communication/TenantScopeVisibility.php
-
-		-
-			message: '#^Match expression does not handle remaining value\: string$#'
-			identifier: match.unhandled
-			count: 1
-			path: app/Services/Communication/TenantScopeVisibility.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'

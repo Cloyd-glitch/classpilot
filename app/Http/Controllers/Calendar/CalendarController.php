@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Calendar\SaveSchoolEventRequest;
 use App\Models\SchoolClass;
 use App\Models\SchoolEvent;
-use App\Models\SchoolYear;
 use App\Models\Section;
 use App\Models\User;
 use App\Services\Calendar\EventRecurrenceExpander;
@@ -19,7 +18,8 @@ use Carbon\CarbonInterface;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class CalendarController extends Controller
 {
@@ -28,7 +28,7 @@ class CalendarController extends Controller
         TenantContext $tenantContext,
         EventRecurrenceExpander $expander,
         TenantScopeVisibility $visibility,
-    ): View {
+    ): Response {
         Gate::authorize('viewAny', SchoolEvent::class);
 
         /** @var User $user */
@@ -80,26 +80,74 @@ class CalendarController extends Controller
         $manageableClassIds = $visibility->manageableClassIdsFor($user);
         $manageableSectionIds = $visibility->manageableSectionIdsFor($user);
 
-        return view('calendar.index', [
-            'user' => $user,
+        $serializeOccurrence = static function (array $item) use ($user): array {
+            $event = $item['event'];
+
+            return [
+                'eventId' => $event->id,
+                'title' => $event->title,
+                'description' => $event->description,
+                'location' => $event->location,
+                'category' => $event->category->value,
+                'categoryLabel' => $event->category->label(),
+                'isAllDay' => (bool) $event->is_all_day,
+                'scopeLabel' => $event->scopeLabel(),
+                'recurrenceSummary' => $event->recurrenceSummary(),
+                'sendReminderEmail' => (bool) $event->send_reminder_email,
+                'reminderMinutesBefore' => $event->reminder_minutes_before,
+                'canDelete' => $user->can('delete', $event),
+                'occurrenceDate' => $item['occurrence_date'],
+                'startsAtLabel' => $item['starts_at']->format('g:i A'),
+                'endsAtLabel' => $item['ends_at']->format('g:i A'),
+                'dateTimeLabel' => $item['starts_at']->format('D, M j, Y · g:i A'),
+            ];
+        };
+
+        return Inertia::render('calendar/Index', [
             'timezone' => $timezone,
-            'activeMonth' => $activeMonth,
+            'activeMonth' => $activeMonth->format('F Y'),
+            'month' => $activeMonth->format('Y-m'),
             'previousMonth' => $activeMonth->subMonth()->format('Y-m'),
             'nextMonth' => $activeMonth->addMonth()->format('Y-m'),
             'selectedCategory' => $selectedCategory,
-            'days' => $days,
-            'monthOccurrences' => $monthOccurrences,
-            'categories' => EventCategory::cases(),
-            'frequencies' => RecurrenceFrequency::cases(),
+            'days' => array_map(static fn (array $day): array => [
+                'dateKey' => $day['dateKey'],
+                'dayNumber' => $day['date']->day,
+                'inMonth' => $day['inMonth'],
+                'isToday' => $day['isToday'],
+                'occurrences' => $day['occurrences']
+                    ->map($serializeOccurrence)
+                    ->values()
+                    ->all(),
+            ], $days),
+            'monthOccurrences' => $monthOccurrences
+                ->map($serializeOccurrence)
+                ->values()
+                ->all(),
+            'categories' => array_map(static fn (EventCategory $category): array => [
+                'value' => $category->value,
+                'label' => $category->label(),
+            ], EventCategory::cases()),
+            'frequencies' => array_map(static fn (RecurrenceFrequency $frequency): array => [
+                'value' => $frequency->value,
+                'label' => $frequency->label(),
+            ], RecurrenceFrequency::cases()),
+            'canCreate' => $user->can('create', SchoolEvent::class),
+            'isSchoolAdmin' => $user->isSchoolAdmin(),
             'manageableClasses' => $user->can('create', SchoolEvent::class) && $manageableClassIds !== []
                 ? SchoolClass::query()->with(['subject', 'section'])->whereIn('id', $manageableClassIds)->get()
-                : collect(),
+                    ->map(fn (SchoolClass $classItem): array => [
+                        'id' => $classItem->id,
+                        'label' => "{$classItem->subject->code} · {$classItem->subject->name} ({$classItem->section->name})",
+                    ])->values()->all()
+                : [],
             'manageableSections' => $user->can('create', SchoolEvent::class) && $manageableSectionIds !== []
                 ? Section::query()->with('gradeLevel')->whereIn('id', $manageableSectionIds)->get()
-                : collect(),
-            'schoolYears' => $user->isSchoolAdmin()
-                ? SchoolYear::query()->orderByDesc('is_current')->orderByDesc('starts_on')->get()
-                : collect(),
+                    ->map(fn (Section $section): array => [
+                        'id' => $section->id,
+                        'label' => "{$section->gradeLevel->name} — {$section->name}",
+                    ])->values()->all()
+                : [],
         ]);
     }
 

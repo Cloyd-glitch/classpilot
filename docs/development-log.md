@@ -275,3 +275,42 @@ Dated entries for each rebuild Part. Newest first.
 - Pint, PHPStan (0 errors), tsc, ESLint, Prettier — clean
 - Pest 158/158
 - `npm run build` — OK
+
+## 2026-12-13 — CI fix + M5: Calendar, Announcements & Portals → Inertia
+
+**CI fix (gradebook e2e)**
+
+- Playwright smoke test failed after P5c: adding a gradebook category then an assessment never showed the "created" flash. Root cause: Inertia preserves component state across same-page visits, so `assessment_category_id` stayed `''` (initialized before any category existed) and the POST failed validation silently — Livewire had auto-selected the first category server-side.
+- Fix: `preserveState: false` on all gradebook mutations so the page remounts with fresh props; added `fullName` to the students prop so score-input `aria-label`s match the old Livewire labels (`{assessment} score for {First Last}`).
+
+**Calendar (`/calendar`)**
+
+- `CalendarController::index` renders `calendar/Index`; `resources/views/calendar/index.blade.php` deleted. Store/update/destroy endpoints unchanged.
+- Props serialize expanded occurrences server-side (grouped by date for the month grid + flat month agenda), pre-formatted labels, per-event `canDelete`, category badge class map replicated in TS, manageable class/section option lists, and create-permission flags. The Blade's unused `schoolYears` prop was dropped.
+- React page ports the month grid, prev/today/next navigation, category filter, create form (Alpine `x-data` recurrence/reminder toggles → React state), and agenda list with delete. `starts_at`/`ends_at` keep the Blade defaults (active month 1st, 09:00/10:00) — required for the e2e flow that only fills title + recurrence.
+- `calendar.index` added to the `ForceFullPageLoad` allowlist.
+
+**Announcements (`/announcements`)**
+
+- `AnnouncementController::index` renders `announcements/Index`; Blade view deleted. Store/pin/send-email/destroy unchanged.
+- Props: serialized announcement cards (pinned/audience/email badges, author, dates, per-row canUpdate/canDelete), audience+search filters, manageable audiences/classes/sections for the create form.
+- React page ports filters, create form (audience-conditional section/class selects, admin-only pin checkbox, send-email default on), and the card list with pin/email/delete actions. `announcements.index` allowlisted.
+
+**Portal (`/portal`)**
+
+- `PortalController::index` renders `portal/Index`; `resources/views/portal/index.blade.php` deleted — the last Blade page in the authenticated app shell.
+- Props: child switcher list, selected-student header, `portalData` fully serialized (attendance summary cards, class cards with grade/categories/assessment rows, attendance history, guardians via `GuardianStudent` pivot links), report-card term options, and a student-scoped paginated `reportExports` list (`student_id` + `requested_by_user_id` + per-row `view` policy — same rules as the old Livewire component).
+- React page ports everything: summary cards, class/grade tables, report-card generation form (POSTs to unchanged `portal.report-cards.store`), export table with 2s partial-reload polling + pagination + delete/download, attendance log, guardians panel.
+- **`⚡report-export-list` Livewire component deleted** — no Livewire components remain in the app.
+- `portal.index` allowlisted. `ReportExportIsolationTest` portal assertions converted to `assertInertia` ("Report Cards"/"Download PDF" are client-rendered, not in props JSON).
+
+**PHPStan**
+
+- `Announcement` `casts()` docblock tightened to an array shape — cleared 18 stale baseline entries (regenerated baseline: 98 → 80 entries, 0 errors). `author` nullsafe and `category` nullsafe corrected to match non-nullable FKs.
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier — clean
+- Pest 158/158 (portal/report/calendar/announcement suites green)
+- `npm run build` — OK
+- Playwright smoke: 6/6 locally

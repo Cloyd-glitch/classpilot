@@ -32,7 +32,7 @@ class Announcement extends Model
     use Auditable, BelongsToSchool, HasFactory, SoftDeletes;
 
     /**
-     * @return array<string, string>
+     * @return array{audience: AnnouncementAudience::class, is_pinned: 'boolean', published_at: 'datetime', email_dispatched_at: 'datetime', email_recipients_count: 'integer'}
      */
     protected function casts(): array
     {
