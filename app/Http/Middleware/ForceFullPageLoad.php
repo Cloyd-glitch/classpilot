@@ -35,6 +35,7 @@ class ForceFullPageLoad
         'quizzes.show',
         'classes.essay-review.create',
         'classes.essay-review.result',
+        'billing.edit',
         'login',
         'login.store',
         'logout',

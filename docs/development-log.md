@@ -341,3 +341,15 @@ Dated entries for each rebuild Part. Newest first.
 
 - Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
 - Pest essay suite 7/7
+
+## 2026-12-14 — P6 slice 3: Billing → Inertia
+
+- `BillingController::edit` renders `billing/Show`; `resources/views/billing/show.blade.php` deleted. Checkout/portal POST routes unchanged (external Stripe redirects — kept as plain form POSTs in React, not Inertia visits).
+- Props: school name, plan name, `canCheckout` (no subscription + price configured + cashier secret), serialized subscription (status label/tone computed server-side, trial/end/renew detail), `hasStripeCustomer`, `session('billing')` message, and up to 10 invoices (date/total/url via `Invoice::asStripeInvoice()` — the magic `__get` props aren't PHPStan-visible).
+- `billing.edit` allowlisted.
+- Test: page assertion → `assertInertia` (component + schoolName + null subscription).
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest billing suite 12/12

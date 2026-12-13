@@ -5,24 +5,66 @@ namespace App\Http\Controllers\Billing;
 use App\Http\Controllers\Controller;
 use App\Services\TenantContext;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 use Laravel\Cashier\Checkout;
+use Laravel\Cashier\Invoice;
 
 class BillingController extends Controller
 {
-    public function edit(TenantContext $tenantContext): View
+    public function edit(Request $request, TenantContext $tenantContext): Response
     {
         $school = $tenantContext->school();
         abort_unless($school !== null, 404);
         Gate::authorize('manageBilling', $school);
 
-        return view('billing.show', [
-            'school' => $school,
-            'subscription' => $school->subscription('default'),
-            'priceId' => config('billing.price_id'),
+        $subscription = $school->subscription('default');
+        $status = $subscription?->stripe_status;
+
+        $statusLabels = [
+            'active' => 'Active',
+            'trialing' => 'Trial',
+            'past_due' => 'Past due',
+            'canceled' => 'Canceled',
+            'incomplete' => 'Incomplete',
+            'incomplete_expired' => 'Expired',
+            'unpaid' => 'Unpaid',
+            'paused' => 'Paused',
+        ];
+
+        return Inertia::render('billing/Show', [
+            'schoolName' => $school->name,
             'planName' => config('billing.plan_name'),
-            'billingConfigured' => filled(config('cashier.secret')),
+            'canCheckout' => $subscription === null
+                && filled(config('billing.price_id'))
+                && filled(config('cashier.secret')),
+            'subscription' => $subscription === null ? null : [
+                'statusLabel' => $status !== null
+                    ? ($statusLabels[$status] ?? ucfirst(str_replace('_', ' ', $status)))
+                    : 'No subscription',
+                'statusTone' => in_array($status, ['active', 'trialing'], true) ? 'success'
+                    : (in_array($status, ['past_due', 'unpaid', 'incomplete'], true) ? 'danger' : 'muted'),
+                'detail' => $subscription->trial_ends_at !== null
+                    ? 'Trial ends '.$subscription->trial_ends_at->toDayDateTimeString()
+                    : ($subscription->ends_at !== null
+                        ? 'Ends '.$subscription->ends_at->toDayDateTimeString()
+                        : 'Renews automatically via Stripe'),
+            ],
+            'hasStripeCustomer' => $school->hasStripeId(),
+            'billingMessage' => $request->session()->get('billing'),
+            'invoices' => $school->invoices()
+                ->take(10)
+                ->map(function (Invoice $invoice): array {
+                    $stripeInvoice = $invoice->asStripeInvoice();
+
+                    return [
+                        'date' => $invoice->date()->toFormattedDateString(),
+                        'total' => $invoice->total(),
+                        'url' => $stripeInvoice->hosted_invoice_url ?? $stripeInvoice->invoice_pdf,
+                    ];
+                })->values()->all(),
         ]);
     }
 

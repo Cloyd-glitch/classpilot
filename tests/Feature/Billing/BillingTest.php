@@ -36,8 +36,10 @@ it('shows the billing page to the school admin', function (): void {
     $this->actingAs($admin)
         ->get('/settings/billing')
         ->assertOk()
-        ->assertSee('Billing')
-        ->assertSee('No subscription');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('billing/Show')
+            ->where('schoolName', $school->name)
+            ->where('subscription', null));
 });
 
 it('forbids teachers from viewing or changing billing', function (): void {
