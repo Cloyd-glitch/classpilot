@@ -41,7 +41,7 @@ export default function AppLayout({ title, children }: { title?: string; childre
                         This school does not have an active subscription.{' '}
                         <a
                             href={billing.url}
-                            className="font-medium text-[var(--cp-primary)] hover:underline"
+                            className="font-medium text-[var(--cp-primary-text)] hover:underline"
                         >
                             Review billing
                         </a>

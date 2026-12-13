@@ -45,7 +45,7 @@ const selectClass =
 const linkButtonClass =
     'px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)]';
 const dangerButtonClass =
-    'px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
+    'px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
 
 export default function ClassesIndex({
     schoolClasses,
@@ -99,7 +99,7 @@ export default function ClassesIndex({
                 {flash.status && (
                     <div
                         role="status"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-success)] bg-[var(--cp-success-soft)] px-4 py-3 text-sm text-[var(--cp-success)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-success)] bg-[var(--cp-success-soft)] px-4 py-3 text-sm text-[var(--cp-success-text)]"
                     >
                         {flash.status}
                     </div>
@@ -215,7 +215,7 @@ export default function ClassesIndex({
                             </div>
                         </form>
                         {Object.keys(errors).length > 0 && (
-                            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[var(--cp-danger)]">
+                            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[var(--cp-danger-text)]">
                                 {Object.values(errors).map((message) => (
                                     <li key={message}>{message}</li>
                                 ))}
@@ -253,7 +253,7 @@ export default function ClassesIndex({
                                             <td className="px-4 py-2.5 font-medium">
                                                 <Link
                                                     href={`/classes/${schoolClass.id}`}
-                                                    className="text-[var(--cp-primary)] hover:underline"
+                                                    className="text-[var(--cp-primary-text)] hover:underline"
                                                 >
                                                     {schoolClass.subjectCode} ·{' '}
                                                     {schoolClass.subjectName}

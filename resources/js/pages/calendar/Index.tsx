@@ -64,14 +64,15 @@ const submitClass =
 const navButtonClass =
     'px-3 py-1.5 text-sm font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-surface)] hover:bg-[var(--cp-surface-muted)] cursor-pointer';
 const dangerButtonClass =
-    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
+    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
 
 const categoryBadgeClasses: Record<string, string> = {
-    school_event: 'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]',
-    holiday: 'border-[var(--cp-success)] bg-[var(--cp-success-soft)] text-[var(--cp-success)]',
-    exam: 'border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] text-[var(--cp-danger)]',
+    school_event:
+        'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary-text)]',
+    holiday: 'border-[var(--cp-success)] bg-[var(--cp-success-soft)] text-[var(--cp-success-text)]',
+    exam: 'border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] text-[var(--cp-danger-text)]',
     class_session: 'border-[var(--cp-border)] bg-[var(--cp-surface-muted)] text-[var(--cp-text)]',
-    meeting: 'border-[var(--cp-warning)] bg-[var(--cp-warning-soft)] text-[var(--cp-warning)]',
+    meeting: 'border-[var(--cp-warning)] bg-[var(--cp-warning-soft)] text-[var(--cp-warning-text)]',
 };
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -224,7 +225,7 @@ export default function CalendarIndex({
                 {Object.keys(errors).length > 0 && (
                     <div
                         role="alert"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]"
                     >
                         {Object.values(errors).map((message) => (
                             <p key={message}>{message}</p>

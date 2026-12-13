@@ -16,7 +16,7 @@ export default function FaqPage() {
         >
             <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
                 <div className="text-center">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary)]">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary-text)]">
                         FAQ
                     </p>
                     <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--cp-text)] sm:text-4xl">
@@ -24,7 +24,10 @@ export default function FaqPage() {
                     </h1>
                     <p className="mt-3 text-base text-[var(--cp-text-muted)]">
                         Can't find your answer?{' '}
-                        <Link href="/contact" className="text-[var(--cp-primary)] hover:underline">
+                        <Link
+                            href="/contact"
+                            className="text-[var(--cp-primary-text)] hover:underline"
+                        >
                             Contact us
                         </Link>
                         .

@@ -18,7 +18,7 @@ export default function PricingPage() {
         >
             <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
                 <div className="mx-auto max-w-2xl text-center">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary)]">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary-text)]">
                         Pricing
                     </p>
                     <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--cp-text)] sm:text-4xl">
@@ -37,7 +37,7 @@ export default function PricingPage() {
                             className={`${cardClass} flex flex-col ${plan.highlight ? 'border-[var(--cp-primary)] ring-1 ring-[var(--cp-primary)]' : ''}`}
                         >
                             {plan.highlight && (
-                                <span className="mb-3 inline-flex w-fit rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--cp-primary)]">
+                                <span className="mb-3 inline-flex w-fit rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--cp-primary-text)]">
                                     Most popular
                                 </span>
                             )}
@@ -61,7 +61,7 @@ export default function PricingPage() {
                                         key={feature}
                                         className="flex gap-2 text-sm text-[var(--cp-text-muted)]"
                                     >
-                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cp-success)]" />
+                                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--cp-success-text)]" />
                                         {feature}
                                     </li>
                                 ))}
@@ -84,7 +84,10 @@ export default function PricingPage() {
                         School plans are billed monthly through Stripe and can be managed any time
                         from Settings → Billing. Cancel anytime — your data stays exportable for 30
                         days. Non-profit and public schools qualify for discounts;{' '}
-                        <Link href="/contact" className="text-[var(--cp-primary)] hover:underline">
+                        <Link
+                            href="/contact"
+                            className="text-[var(--cp-primary-text)] hover:underline"
+                        >
                             contact us
                         </Link>{' '}
                         to learn more.

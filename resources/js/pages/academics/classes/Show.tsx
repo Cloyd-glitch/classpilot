@@ -47,7 +47,7 @@ const selectClass =
 const headerLinkClass =
     'px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] bg-[var(--cp-surface)] hover:bg-[var(--cp-surface-muted)]';
 const dangerButtonClass =
-    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
+    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
 
 export default function ClassShow({
     schoolClass,
@@ -126,7 +126,7 @@ export default function ClassShow({
                 {flash.status && (
                     <div
                         role="status"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-success)] bg-[var(--cp-success-soft)] px-4 py-3 text-sm text-[var(--cp-success)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-success)] bg-[var(--cp-success-soft)] px-4 py-3 text-sm text-[var(--cp-success-text)]"
                     >
                         {flash.status}
                     </div>
@@ -212,7 +212,7 @@ export default function ClassShow({
                                             <td className="px-4 py-2.5 font-medium">
                                                 <a
                                                     href={`/students/${enrollment.studentId}`}
-                                                    className="text-[var(--cp-primary)] hover:underline"
+                                                    className="text-[var(--cp-primary-text)] hover:underline"
                                                 >
                                                     {enrollment.studentName}
                                                 </a>
@@ -248,7 +248,7 @@ export default function ClassShow({
                     <div
                         role="alert"
                         className={cn(
-                            'rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]',
+                            'rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]',
                         )}
                     >
                         <ul className="list-disc space-y-1 pl-5">

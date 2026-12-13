@@ -37,7 +37,7 @@ const submitClass =
 const smallButtonClass =
     'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)]';
 const dangerSmallButtonClass =
-    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
+    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
 
 const statusBadgeClasses: Record<string, string> = {
     completed: 'border-[var(--cp-success)] bg-[var(--cp-success-soft)]',
@@ -126,7 +126,7 @@ export default function QuizzesIndex({ schoolClass, quizzes, questionTypes }: Qu
                 {Object.keys(errors).length > 0 && (
                     <div
                         role="alert"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]"
                     >
                         {Object.values(errors).map((message) => (
                             <p key={message}>{message}</p>
@@ -224,7 +224,7 @@ export default function QuizzesIndex({ schoolClass, quizzes, questionTypes }: Qu
                                 Object.entries(errors).find(([key]) =>
                                     key.startsWith('types.'),
                                 )?.[1]) && (
-                                <p className="mt-1 text-xs text-[var(--cp-danger)]">
+                                <p className="mt-1 text-xs text-[var(--cp-danger-text)]">
                                     {errors.types ??
                                         Object.entries(errors).find(([key]) =>
                                             key.startsWith('types.'),
@@ -272,7 +272,7 @@ export default function QuizzesIndex({ schoolClass, quizzes, questionTypes }: Qu
                                             <td className="px-4 py-2.5 font-medium">
                                                 <Link
                                                     href={`/quizzes/${quiz.id}`}
-                                                    className="text-[var(--cp-primary)] hover:underline"
+                                                    className="text-[var(--cp-primary-text)] hover:underline"
                                                 >
                                                     {quiz.title}
                                                 </Link>

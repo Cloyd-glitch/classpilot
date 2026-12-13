@@ -336,7 +336,7 @@ export default function StudentsIndex({
                             </div>
                         </form>
                         {Object.keys(errors).length > 0 && (
-                            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[var(--cp-danger)]">
+                            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-[var(--cp-danger-text)]">
                                 {Object.values(errors).map((message) => (
                                     <li key={message}>{message}</li>
                                 ))}
@@ -385,7 +385,7 @@ export default function StudentsIndex({
                                             <td className={cn(tdClass, 'font-medium')}>
                                                 <Link
                                                     href={`/students/${student.id}`}
-                                                    className="text-[var(--cp-primary)] hover:underline"
+                                                    className="text-[var(--cp-primary-text)] hover:underline"
                                                 >
                                                     {student.name}
                                                 </Link>

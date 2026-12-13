@@ -11,7 +11,7 @@ export default function TermsPage() {
         >
             <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
                 <div className="text-center">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary)]">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary-text)]">
                         Legal
                     </p>
                     <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--cp-text)] sm:text-4xl">

@@ -1,6 +1,6 @@
 export default function HeroFallback() {
     return (
-        <div aria-hidden="true" className="relative h-full w-full max-w-lg">
+        <div className="relative h-full w-full max-w-lg">
             <svg
                 viewBox="0 0 400 400"
                 className="h-full w-full"

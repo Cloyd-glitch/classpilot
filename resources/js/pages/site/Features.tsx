@@ -85,7 +85,7 @@ export default function FeaturesPage() {
         >
             <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
                 <div className="mx-auto max-w-2xl text-center">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary)]">
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[var(--cp-primary-text)]">
                         Features
                     </p>
                     <h1 className="mt-2 text-3xl font-semibold tracking-tight text-[var(--cp-text)] sm:text-4xl">
@@ -100,7 +100,7 @@ export default function FeaturesPage() {
                 <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     {featureGroups.map((group) => (
                         <div key={group.title} className={cardClass}>
-                            <group.icon className="h-6 w-6 text-[var(--cp-primary)]" />
+                            <group.icon className="h-6 w-6 text-[var(--cp-primary-text)]" />
                             <h2 className="mt-3 text-base font-semibold text-[var(--cp-text)]">
                                 {group.title}
                             </h2>
@@ -134,7 +134,7 @@ export default function FeaturesPage() {
                         },
                     ].map((item) => (
                         <div key={item.title} className={cardClass}>
-                            <item.icon className="h-6 w-6 text-[var(--cp-primary)]" />
+                            <item.icon className="h-6 w-6 text-[var(--cp-primary-text)]" />
                             <h2 className="mt-3 text-base font-semibold text-[var(--cp-text)]">
                                 {item.title}
                             </h2>

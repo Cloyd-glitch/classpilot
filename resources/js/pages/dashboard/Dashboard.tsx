@@ -41,11 +41,12 @@ interface DashboardData {
 }
 
 const categoryTones: Record<string, string> = {
-    school_event: 'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]',
-    holiday: 'border-[var(--cp-success)] bg-[var(--cp-success-soft)] text-[var(--cp-success)]',
-    exam: 'border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] text-[var(--cp-danger)]',
+    school_event:
+        'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary-text)]',
+    holiday: 'border-[var(--cp-success)] bg-[var(--cp-success-soft)] text-[var(--cp-success-text)]',
+    exam: 'border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] text-[var(--cp-danger-text)]',
     class_session: 'border-[var(--cp-border)] bg-[var(--cp-surface-muted)] text-[var(--cp-text)]',
-    meeting: 'border-[var(--cp-warning)] bg-[var(--cp-warning-soft)] text-[var(--cp-warning)]',
+    meeting: 'border-[var(--cp-warning)] bg-[var(--cp-warning-soft)] text-[var(--cp-warning-text)]',
 };
 
 function CategoryBadge({ category, label }: { category: string; label: string }) {
@@ -165,7 +166,7 @@ export default function Dashboard({ dashboard }: PageProps & { dashboard: Dashbo
                             </h2>
                             <Link
                                 href="/calendar"
-                                className="text-xs font-medium text-[var(--cp-primary)] hover:underline"
+                                className="text-xs font-medium text-[var(--cp-primary-text)] hover:underline"
                             >
                                 Open Calendar
                             </Link>
@@ -211,7 +212,7 @@ export default function Dashboard({ dashboard }: PageProps & { dashboard: Dashbo
                             </h2>
                             <Link
                                 href="/announcements"
-                                className="text-xs font-medium text-[var(--cp-primary)] hover:underline"
+                                className="text-xs font-medium text-[var(--cp-primary-text)] hover:underline"
                             >
                                 View All
                             </Link>
@@ -229,7 +230,7 @@ export default function Dashboard({ dashboard }: PageProps & { dashboard: Dashbo
                                     >
                                         <div className="flex flex-wrap items-center gap-2">
                                             {announcement.isPinned ? (
-                                                <span className="inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-warning-soft)] px-2 py-0.5 text-xs font-medium text-[var(--cp-warning)]">
+                                                <span className="inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-warning-soft)] px-2 py-0.5 text-xs font-medium text-[var(--cp-warning-text)]">
                                                     Pinned
                                                 </span>
                                             ) : null}

@@ -66,7 +66,7 @@ const filterButtonClass = (active: boolean) =>
     cn(
         'px-2.5 py-1 rounded-[var(--cp-radius-sm)] cursor-pointer',
         active
-            ? 'bg-[var(--cp-primary-soft)] text-[var(--cp-primary)] font-medium'
+            ? 'bg-[var(--cp-primary-soft)] text-[var(--cp-primary-text)] font-medium'
             : 'text-[var(--cp-text-muted)] hover:bg-[var(--cp-surface-muted)]',
     );
 
@@ -142,7 +142,7 @@ export default function ImportsIndex({
                 {flash.status && (
                     <div
                         role="status"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-success)] bg-[var(--cp-success-soft)] px-4 py-3 text-sm text-[var(--cp-success)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-success)] bg-[var(--cp-success-soft)] px-4 py-3 text-sm text-[var(--cp-success-text)]"
                     >
                         {flash.status}
                     </div>
@@ -217,7 +217,7 @@ export default function ImportsIndex({
                                 {activeImport.errorRows > 0 && (
                                     <a
                                         href={`/students/imports/${activeImport.id}/errors.csv`}
-                                        className="px-3 py-1.5 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)]"
+                                        className="px-3 py-1.5 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)]"
                                     >
                                         Download Error Report ({activeImport.errorRows})
                                     </a>
@@ -232,7 +232,7 @@ export default function ImportsIndex({
                         </div>
 
                         {activeImport.errorSummary && (
-                            <div className="m-5 rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]">
+                            <div className="m-5 rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]">
                                 {activeImport.errorSummary}
                             </div>
                         )}
@@ -250,19 +250,19 @@ export default function ImportsIndex({
                                 <div className="text-xs text-[var(--cp-text-muted)]">
                                     Valid Rows
                                 </div>
-                                <div className="text-lg font-semibold text-[var(--cp-success)]">
+                                <div className="text-lg font-semibold text-[var(--cp-success-text)]">
                                     {activeImport.validRows}
                                 </div>
                             </div>
                             <div>
                                 <div className="text-xs text-[var(--cp-text-muted)]">Errors</div>
-                                <div className="text-lg font-semibold text-[var(--cp-danger)]">
+                                <div className="text-lg font-semibold text-[var(--cp-danger-text)]">
                                     {activeImport.errorRows}
                                 </div>
                             </div>
                             <div>
                                 <div className="text-xs text-[var(--cp-text-muted)]">Imported</div>
-                                <div className="text-lg font-semibold text-[var(--cp-primary)]">
+                                <div className="text-lg font-semibold text-[var(--cp-primary-text)]">
                                     {activeImport.importedRows}
                                 </div>
                             </div>
@@ -349,8 +349,8 @@ export default function ImportsIndex({
                                                                 className={cn(
                                                                     'inline-flex rounded-[var(--cp-radius-sm)] px-2 py-0.5 text-xs font-medium',
                                                                     row.isValid
-                                                                        ? 'bg-[var(--cp-success-soft)] text-[var(--cp-success)]'
-                                                                        : 'bg-[var(--cp-danger-soft)] text-[var(--cp-danger)]',
+                                                                        ? 'bg-[var(--cp-success-soft)] text-[var(--cp-success-text)]'
+                                                                        : 'bg-[var(--cp-danger-soft)] text-[var(--cp-danger-text)]',
                                                                 )}
                                                             >
                                                                 {row.statusLabel}
@@ -362,7 +362,7 @@ export default function ImportsIndex({
                                                                 'text-xs',
                                                                 row.isValid
                                                                     ? 'text-[var(--cp-text-muted)]'
-                                                                    : 'text-[var(--cp-danger)]',
+                                                                    : 'text-[var(--cp-danger-text)]',
                                                             )}
                                                         >
                                                             {row.notes}
@@ -438,7 +438,7 @@ export default function ImportsIndex({
                                         <Link
                                             href={importUrl({ import: past.id })}
                                             preserveScroll
-                                            className="font-medium text-[var(--cp-primary)] hover:underline"
+                                            className="font-medium text-[var(--cp-primary-text)] hover:underline"
                                         >
                                             #{past.id} · {past.originalFilename}
                                         </Link>
@@ -453,7 +453,7 @@ export default function ImportsIndex({
                                     {past.errorRows > 0 && (
                                         <a
                                             href={`/students/imports/${past.id}/errors.csv`}
-                                            className="text-xs text-[var(--cp-danger)] hover:underline"
+                                            className="text-xs text-[var(--cp-danger-text)] hover:underline"
                                         >
                                             Errors CSV ({past.errorRows})
                                         </a>

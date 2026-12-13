@@ -66,10 +66,10 @@ const cardClass =
     'rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] overflow-hidden';
 
 const statusSelectedClasses: Record<string, string> = {
-    present: 'border-[var(--cp-success)] bg-[var(--cp-success-soft)] text-[var(--cp-success)]',
-    late: 'border-[var(--cp-warning)] bg-[var(--cp-warning-soft)] text-[var(--cp-warning)]',
-    absent: 'border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] text-[var(--cp-danger)]',
-    excused: 'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]',
+    present: 'border-[var(--cp-success)] bg-[var(--cp-success-soft)] text-[var(--cp-success-text)]',
+    late: 'border-[var(--cp-warning)] bg-[var(--cp-warning-soft)] text-[var(--cp-warning-text)]',
+    absent: 'border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] text-[var(--cp-danger-text)]',
+    excused: 'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary-text)]',
 };
 
 function StatusIcon({ value }: { value: string }) {
@@ -247,7 +247,7 @@ export default function AttendanceIndex({
                     </div>
 
                     {errors.entries && (
-                        <p className="border-b border-[var(--cp-border)] px-5 py-2 text-sm text-[var(--cp-danger)]">
+                        <p className="border-b border-[var(--cp-border)] px-5 py-2 text-sm text-[var(--cp-danger-text)]">
                             {errors.entries}
                         </p>
                     )}
@@ -313,7 +313,7 @@ export default function AttendanceIndex({
                                                                             ? (statusSelectedClasses[
                                                                                   status.value
                                                                               ] ??
-                                                                                  'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary)]')
+                                                                                  'border-[var(--cp-primary)] bg-[var(--cp-primary-soft)] text-[var(--cp-primary-text)]')
                                                                             : 'border-[var(--cp-border)] text-[var(--cp-text-muted)] hover:bg-[var(--cp-surface-muted)]',
                                                                     )}
                                                                 >

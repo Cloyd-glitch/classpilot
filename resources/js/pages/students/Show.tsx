@@ -77,7 +77,7 @@ const cardClass =
 const sectionClass =
     'rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)]';
 const dangerButtonClass =
-    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
+    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
 
 function SummaryCard({ label, value, tone }: { label: string; value: string; tone?: string }) {
     return (
@@ -171,7 +171,7 @@ export default function StudentShow({
                             <button
                                 type="button"
                                 onClick={archiveStudent}
-                                className="px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)] cursor-pointer"
+                                className="px-4 py-2 text-sm font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)] cursor-pointer"
                             >
                                 Archive Student
                             </button>
@@ -182,7 +182,7 @@ export default function StudentShow({
                 {flash.status && (
                     <div
                         role="status"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-success)] bg-[var(--cp-success-soft)] px-4 py-3 text-sm text-[var(--cp-success)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-success)] bg-[var(--cp-success-soft)] px-4 py-3 text-sm text-[var(--cp-success-text)]"
                     >
                         {flash.status}
                     </div>
@@ -192,22 +192,22 @@ export default function StudentShow({
                     <SummaryCard
                         label="Present"
                         value={String(attendanceSummary.present)}
-                        tone="text-[var(--cp-success)]"
+                        tone="text-[var(--cp-success-text)]"
                     />
                     <SummaryCard
                         label="Late"
                         value={String(attendanceSummary.late)}
-                        tone="text-[var(--cp-warning)]"
+                        tone="text-[var(--cp-warning-text)]"
                     />
                     <SummaryCard
                         label="Absent"
                         value={String(attendanceSummary.absent)}
-                        tone="text-[var(--cp-danger)]"
+                        tone="text-[var(--cp-danger-text)]"
                     />
                     <SummaryCard
                         label="Excused"
                         value={String(attendanceSummary.excused)}
-                        tone="text-[var(--cp-primary)]"
+                        tone="text-[var(--cp-primary-text)]"
                     />
                     <SummaryCard
                         label="Attendance Rate"
@@ -535,7 +535,7 @@ export default function StudentShow({
                 {Object.keys(errors).length > 0 && (
                     <div
                         role="alert"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]"
                     >
                         <ul className="list-disc space-y-1 pl-5">
                             {Object.values(errors).map((message) => (

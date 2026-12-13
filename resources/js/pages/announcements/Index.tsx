@@ -46,9 +46,9 @@ const submitClass =
 const smallButtonClass =
     'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)] cursor-pointer';
 const primarySmallButtonClass =
-    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-primary)] text-[var(--cp-primary)] hover:bg-[var(--cp-primary-soft)] cursor-pointer';
+    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-primary)] text-[var(--cp-primary-text)] hover:bg-[var(--cp-primary-soft)] cursor-pointer';
 const dangerSmallButtonClass =
-    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
+    'px-2.5 py-1 text-xs rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] text-[var(--cp-danger-text)] hover:bg-[var(--cp-danger-soft)] cursor-pointer';
 
 export default function AnnouncementsIndex({
     announcements,
@@ -161,7 +161,7 @@ export default function AnnouncementsIndex({
                 {Object.keys(errors).length > 0 && (
                     <div
                         role="alert"
-                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger)]"
+                        className="rounded-[var(--cp-radius-sm)] border border-[var(--cp-danger)] bg-[var(--cp-danger-soft)] px-4 py-3 text-sm text-[var(--cp-danger-text)]"
                     >
                         {Object.values(errors).map((message) => (
                             <p key={message}>{message}</p>
@@ -388,15 +388,15 @@ export default function AnnouncementsIndex({
                                     <div className="space-y-1">
                                         <div className="flex flex-wrap items-center gap-2">
                                             {announcement.isPinned && (
-                                                <span className="inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-warning-soft)] px-2 py-0.5 text-xs font-medium text-[var(--cp-warning)]">
+                                                <span className="inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-warning-soft)] px-2 py-0.5 text-xs font-medium text-[var(--cp-warning-text)]">
                                                     Pinned
                                                 </span>
                                             )}
-                                            <span className="inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--cp-primary)]">
+                                            <span className="inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] px-2 py-0.5 text-xs font-medium text-[var(--cp-primary-text)]">
                                                 {announcement.audienceSummary}
                                             </span>
                                             {announcement.emailDispatched && (
-                                                <span className="inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-success-soft)] px-2 py-0.5 text-xs font-medium text-[var(--cp-success)]">
+                                                <span className="inline-flex rounded-[var(--cp-radius-sm)] bg-[var(--cp-success-soft)] px-2 py-0.5 text-xs font-medium text-[var(--cp-success-text)]">
                                                     Emailed to {announcement.emailRecipientsCount}{' '}
                                                     recipients
                                                 </span>

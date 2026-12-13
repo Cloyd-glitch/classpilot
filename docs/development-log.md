@@ -401,3 +401,17 @@ Dated entries for each rebuild Part. Newest first.
 
 - Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
 - Pest **166/166**
+
+## 2026-12-14 — P8: Polish & QA (accessibility, motion, resilience)
+
+- **Contrast fix (WCAG AA)**: Lighthouse flagged `text-[var(--cp-primary)]` (and semantic colors) failing 4.5:1 in dark mode — `#2563eb` on `#0b1120` ≈ 3.6:1. Added text-safe tokens `--cp-primary-text`, `--cp-success-text`, `--cp-warning-text`, `--cp-danger-text` (light = existing values; dark = `#60a5fa`/`#22c55e`/`#f59e0b`/`#f87171`, all ≥4.5:1 on every surface incl. `*-soft` badges). Migrated all `text-[var(--cp-*)]` usages across `resources/js` (~130 sites); fills/borders/icons keep the original tokens.
+- **Skip link** added to `site-layout` (marketing pages) matching `app-layout`.
+- Removed stray `aria-hidden` on `HeroFallback` wrapper that contradicted the inner `role="img"` (hero visual stays `aria-hidden` at the section level as decorative — intentional).
+- New `tests/Browser/a11y.spec.js` (6 tests): keyboard tab order + visible focus rings + skip link on landing; keyboard-only login; `prefers-reduced-motion` → no canvas, SVG fallback; WebGL-unavailable → fallback; no horizontal overflow at ~200% zoom on `/`, `/login`, `/pricing`, `/faq`; landing usable under 4x CPU throttle + ~1.6 Mbps network.
+- **Env gotcha found**: `vercel env pull` had created `.env.local`; Laravel prefers `.env.{APP_ENV}` when present, so `APP_ENV=local` (e2e server) loaded only the OIDC-token file → `MissingAppKeyException` 500s. Renamed to `.env.vercel`. Worth remembering: never let `vercel env pull` write `.env.local` in this repo.
+- Not automatable here: real screen-reader pass, color-independence review, usability sessions with teachers — flagged for human QA.
+
+**Checks run**
+
+- tsc, ESLint, Prettier, `npm run build` — clean
+- Playwright **12/12** locally (6 smoke + 6 a11y); 2 smoke flakes passed on retry (shared manual server, unrelated)

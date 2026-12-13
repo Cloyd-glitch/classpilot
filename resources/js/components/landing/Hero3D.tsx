@@ -20,13 +20,17 @@ function prefersReducedMotion(): boolean {
     );
 }
 
-function saveDataEnabled(): boolean {
+function slowConnection(): boolean {
     const connection = (
         navigator as Navigator & {
-            connection?: { saveData?: boolean };
+            connection?: { saveData?: boolean; effectiveType?: string };
         }
     ).connection;
-    return connection?.saveData === true;
+    return (
+        connection?.saveData === true ||
+        connection?.effectiveType === 'slow-2g' ||
+        connection?.effectiveType === '2g'
+    );
 }
 
 function lowMemoryDevice(): boolean {
@@ -53,7 +57,7 @@ export default function Hero3D() {
     const [shouldRender, setShouldRender] = useState(false);
 
     useEffect(() => {
-        if (!webglAvailable() || prefersReducedMotion() || saveDataEnabled() || lowMemoryDevice()) {
+        if (!webglAvailable() || prefersReducedMotion() || slowConnection() || lowMemoryDevice()) {
             return;
         }
 

@@ -6,7 +6,7 @@ export function FieldError({ message }: { message?: string | undefined }) {
         return null;
     }
 
-    return <p className="text-sm text-[var(--cp-danger)]">{message}</p>;
+    return <p className="text-sm text-[var(--cp-danger-text)]">{message}</p>;
 }
 
 export function Field({
