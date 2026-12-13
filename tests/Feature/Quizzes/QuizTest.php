@@ -12,6 +12,7 @@ use App\Services\AI\TextCompletionClient;
 use App\Services\Quizzes\QuizGeneratorService;
 use App\Services\TenantContext;
 use Illuminate\Support\Facades\Queue;
+use Inertia\Testing\AssertableInertia as Assert;
 
 function fakeQuizAiClient(string $response): TextCompletionClient
 {
@@ -57,7 +58,9 @@ it('lets the class teacher open the quiz generator page', function (): void {
     $this->actingAs($teacher)
         ->get("/classes/{$schoolClass->id}/quizzes")
         ->assertOk()
-        ->assertSee('AI Quiz Generator');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('quizzes/Index')
+            ->where('schoolClass.id', $schoolClass->id));
 });
 
 it('forbids teachers who do not teach the class', function (): void {
@@ -126,9 +129,11 @@ it('shows generated questions with the answer key', function (): void {
     $this->actingAs($teacher)
         ->get("/quizzes/{$quiz->id}")
         ->assertOk()
-        ->assertSee('What is 2 + 2?')
-        ->assertSee('4')
-        ->assertSee('Answer:');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('quizzes/Show')
+            ->where('quiz.id', $quiz->id)
+            ->where('quiz.questions.0.prompt', 'What is 2 + 2?')
+            ->where('quiz.questions.0.correctAnswer', 'B'));
 });
 
 it('prints a student sheet without answers plus a separate answer key', function (): void {

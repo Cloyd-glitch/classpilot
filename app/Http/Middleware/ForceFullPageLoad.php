@@ -31,6 +31,8 @@ class ForceFullPageLoad
         'students.index',
         'students.show',
         'students.imports.index',
+        'classes.quizzes.index',
+        'quizzes.show',
         'login',
         'login.store',
         'logout',

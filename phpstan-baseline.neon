@@ -49,30 +49,6 @@ parameters:
 			path: app/Http/Requests/Calendar/SaveSchoolEventRequest.php
 
 		-
-			message: '#^Anonymous function has an unused use \$generator\.$#'
-			identifier: closure.unusedUse
-			count: 1
-			path: app/Jobs/GenerateQuizJob.php
-
-		-
-			message: '#^Result of \|\| is always true\.$#'
-			identifier: booleanOr.alwaysTrue
-			count: 1
-			path: app/Jobs/GenerateQuizJob.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\QuizStatus\:\:Pending will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: app/Jobs/GenerateQuizJob.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 1
-			path: app/Jobs/GenerateQuizJob.php
-
-		-
 			message: '#^Strict comparison using \=\=\= between resource\|null and false will always evaluate to false\.$#'
 			identifier: identical.alwaysFalse
 			count: 1
@@ -249,18 +225,6 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:shouldAutoAssignSchoolId\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: app/Models/Quiz.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: app/Models/Quiz.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\QuizStatus\:\:Completed will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: app/Models/Quiz.php
 
@@ -443,12 +407,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: app/Services/Grades/TermGradeCalculator.php
-
-		-
-			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 1
-			path: app/Services/Quizzes/QuizGeneratorService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'

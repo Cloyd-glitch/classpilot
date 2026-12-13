@@ -314,3 +314,17 @@ Dated entries for each rebuild Part. Newest first.
 - Pest 158/158 (portal/report/calendar/announcement suites green)
 - `npm run build` — OK
 - Playwright smoke: 6/6 locally
+
+## 2026-12-14 — P6 slice 1: Quizzes → Inertia
+
+- `QuizController::index` renders `quizzes/Index`; `show` renders `quizzes/Show`. `resources/views/quizzes/index.blade.php` and `show.blade.php` deleted; `print.blade.php` stays (standalone print document, not app shell — correctly excluded from the allowlist so links force a full load).
+- Index props: class header labels, serialized quiz rows (status label/value, isReady, questionCount), question-type options. React page ports the generate form (title, count, topic, type checkboxes), status-badged quiz table, print link (new tab) and delete. Polls `quizzes` prop every 4s while any quiz is pending/processing (replaces nothing — Blade had no polling, but generation is background so the list self-updates now).
+- Show props: quiz header, `isInProgress`/`isFailed`/`isReady` flags, error message, and questions with options/correctAnswer/explanation. React page polls every 3s while in progress and ports the questions + answer-key list (MC options lettered A/B/C…, correct highlighted, TF/short-answer answer lines).
+- `classes.quizzes.index` + `quizzes.show` added to `ForceFullPageLoad` allowlist; `quizzes.print` intentionally not added.
+- Tests: `QuizTest` page assertions converted `assertSee` → `assertInertia` (component + quiz/question props). `QuizIsolationTest` unchanged (404/200 assertions still valid).
+- PHPStan: `Quiz`/`QuizQuestion` `casts()` docblocks tightened to array shapes — cleared 7 stale baseline entries (`GenerateQuizJob` ×4, `Quiz` ×2, `QuizGeneratorService` ×1); baseline regenerated manually after one bad scripted edit (verified 0 errors).
+
+**Checks run**
+
+- Pint, PHPStan (0 errors), tsc, ESLint, Prettier, `npm run build` — clean
+- Pest quiz + dashboard suites 18/18; full suite pending
