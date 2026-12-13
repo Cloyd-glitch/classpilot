@@ -17,6 +17,7 @@ use App\Notifications\EventReminderNotification;
 use App\Services\TenantContext;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Notification;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('allows school admin to create recurring events, filter by category, and soft-delete with audit logging', function (): void {
     $school = School::factory()->create(['timezone' => 'UTC']);
@@ -40,6 +41,11 @@ it('allows school admin to create recurring events, filter by category, and soft
     $this->actingAs($admin)
         ->get('/calendar?month=2026-10&category='.EventCategory::Meeting->value)
         ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('calendar/Index')
+            ->where('month', '2026-10')
+            ->where('selectedCategory', EventCategory::Meeting->value)
+            ->has('monthOccurrences', 3))
         ->assertSee('Weekly Staff Briefing')
         ->assertSee('Oct 5, 2026')
         ->assertSee('Oct 12, 2026')

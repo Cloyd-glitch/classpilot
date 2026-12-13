@@ -14,11 +14,12 @@ use App\Services\Communication\TenantScopeVisibility;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class AnnouncementController extends Controller
 {
-    public function index(Request $request, TenantScopeVisibility $visibility): View
+    public function index(Request $request, TenantScopeVisibility $visibility): Response
     {
         Gate::authorize('viewAny', Announcement::class);
 
@@ -57,19 +58,46 @@ class AnnouncementController extends Controller
                 $manageableSectionIds !== [] ? AnnouncementAudience::Section : null,
             ]));
 
-        return view('announcements.index', [
-            'user' => $user,
-            'announcements' => $announcements,
+        return Inertia::render('announcements/Index', [
+            'announcements' => $announcements->map(fn (Announcement $announcement): array => [
+                'id' => $announcement->id,
+                'title' => $announcement->title,
+                'body' => $announcement->body,
+                'isPinned' => (bool) $announcement->is_pinned,
+                'audienceSummary' => $announcement->audienceSummary(),
+                'authorName' => $announcement->author->name,
+                'publishedAtLabel' => $announcement->published_at?->toFormattedDateString(),
+                'emailDispatched' => $announcement->email_dispatched_at !== null,
+                'emailRecipientsCount' => $announcement->email_recipients_count,
+                'canUpdate' => $user->can('update', $announcement),
+                'canDelete' => $user->can('delete', $announcement),
+            ])->values()->all(),
             'selectedAudience' => $selectedAudience,
             'search' => $search,
-            'audiences' => AnnouncementAudience::cases(),
-            'manageableAudiences' => $manageableAudiences,
+            'audiences' => array_map(static fn (AnnouncementAudience $audience): array => [
+                'value' => $audience->value,
+                'label' => $audience->label(),
+            ], AnnouncementAudience::cases()),
+            'canCreate' => $user->can('create', Announcement::class) && $manageableAudiences !== [],
+            'isSchoolAdmin' => $user->isSchoolAdmin(),
+            'manageableAudiences' => array_map(static fn (AnnouncementAudience $audience): array => [
+                'value' => $audience->value,
+                'label' => $audience->label(),
+            ], $manageableAudiences),
             'manageableClasses' => $manageableClassIds !== []
                 ? SchoolClass::query()->with(['subject', 'section'])->whereIn('id', $manageableClassIds)->get()
-                : collect(),
+                    ->map(fn (SchoolClass $classItem): array => [
+                        'id' => $classItem->id,
+                        'label' => "{$classItem->subject->code} · {$classItem->subject->name} ({$classItem->section->name})",
+                    ])->values()->all()
+                : [],
             'manageableSections' => $manageableSectionIds !== []
                 ? Section::query()->with('gradeLevel')->whereIn('id', $manageableSectionIds)->get()
-                : collect(),
+                    ->map(fn (Section $section): array => [
+                        'id' => $section->id,
+                        'label' => "{$section->gradeLevel->name} — {$section->name}",
+                    ])->values()->all()
+                : [],
         ]);
     }
 

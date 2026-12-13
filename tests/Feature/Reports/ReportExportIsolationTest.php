@@ -14,6 +14,7 @@ use App\Models\Student;
 use App\Models\Term;
 use App\Models\User;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Testing\AssertableInertia as Assert;
 
 function linkGuardian(Student $student, User $parentUser): Guardian
 {
@@ -153,15 +154,20 @@ it('lets parents and students generate report cards only for their own student',
     $this->actingAs($parentUser)
         ->get("/portal?student_id={$child->id}")
         ->assertOk()
-        ->assertSee('Report Cards')
-        ->assertSee('Download PDF');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('portal/Index')
+            ->where('reportExports.data.0.isDownloadable', true)
+            ->where('reportExports.data.0.downloadUrl', route('reports.download', $reportExport)));
 
     $this->actingAs($parentUser)->get(route('reports.download', $reportExport))->assertOk();
 
     // Another family, and even the student, cannot fetch a file requested by this parent.
     $this->actingAs($otherParent)->get(route('reports.download', $reportExport))->assertForbidden();
     $this->actingAs($studentUser)->get(route('reports.download', $reportExport))->assertForbidden();
-    $this->actingAs($studentUser)->get('/portal')->assertOk()->assertDontSee('Download PDF');
+    $this->actingAs($studentUser)->get('/portal')->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('portal/Index')
+            ->has('reportExports.data', 0));
 
     $child->guardians()->detach($guardian->id);
 
