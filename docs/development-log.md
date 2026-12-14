@@ -415,3 +415,16 @@ Dated entries for each rebuild Part. Newest first.
 
 - tsc, ESLint, Prettier, `npm run build` — clean
 - Playwright **12/12** locally (6 smoke + 6 a11y); 2 smoke flakes passed on retry (shared manual server, unrelated)
+
+## 2026-12-14 — P9: Deploy & launch
+
+- **Security review**: `composer audit` → 1 low-severity advisory in `predis/predis` <3.8.1 (RESP3 CPU DoS) — upgraded to v3.8.1. `npm audit` clean. Verified: no secrets in repo (`.env*` gitignored, `.env.example` placeholders only), `SecurityHeaders` middleware global (nosniff, SAMEORIGIN, Referrer-Policy, Permissions-Policy, HSTS on HTTPS — confirmed live on prod), no `dd()`/`dump()` leftovers, no `env()` outside config, security headers verified via curl on production.
+- **Backup/restore drill**: `pg_dump` of prod Neon (needed postgres:18 client — Neon is PG 18, local container is 16) → restored into scratch DB → 38 tables / 36 migrations / data verified. One benign cross-version error (`transaction_timeout` GUC). Drill DB dropped, dump deleted.
+- **Runbook**: `docs/deploy-runbook.md` — deploy steps, rollback (Vercel instant rollback + Neon PITR branch restore), monitoring pointers, Vercel image-cap + `.env.local` caveats, pre-launch checklist.
+- **Production**: PR #12 merged → `classpilot-gilt.vercel.app` serves the new Inertia app (`welcome/Index`, P8 contrast tokens confirmed in prod CSS). `/health` ok. Prod and preview share the Neon DB.
+- **Not done (needs humans/Vercel dashboard)**: verify `APP_DEBUG=false`/`APP_ENV=production`/`MAIL_*`/Stripe live keys in prod env; custom domain; uptime monitor; pilot school onboarding.
+
+**Checks run**
+
+- Pest suite after predis bump — see below
+- `composer audit` clean after upgrade
