@@ -13,8 +13,8 @@ Branch flow: feature branches → PR → `main` → Vercel production deploy.
 
 ## Rollback
 
-- **App code**: Vercel dashboard → Deployments → pick the last known-good deployment → *Instant Rollback* (or `vercel rollback`). Takes seconds; no rebuild.
-- **Database**: Neon console → project → *Branches* → *Restore* creates a branch at a point in time (history window depends on plan). To roll back in place, restore into a new branch and repoint `DB_URL`/`NEON_POSTGRES_URL_NON_POOLING`, then redeploy.
+- **App code**: Vercel dashboard → Deployments → pick the last known-good deployment → _Instant Rollback_ (or `vercel rollback`). Takes seconds; no rebuild.
+- **Database**: Neon console → project → _Branches_ → _Restore_ creates a branch at a point in time (history window depends on plan). To roll back in place, restore into a new branch and repoint `DB_URL`/`NEON_POSTGRES_URL_NON_POOLING`, then redeploy.
 - Migrations are forward-only; rolling back code across a destructive migration requires the DB restore above first.
 
 ## Backup & restore drill (performed 2026-12-14)
@@ -23,8 +23,8 @@ Branch flow: feature branches → PR → `main` → Vercel production deploy.
 - Drill performed: `pg_dump` (postgres:18 client — **pg_dump must be ≥ server major; Neon runs PG 18**) of prod Neon → restore into scratch local PG16 DB → verified 38 tables / 36 migrations / data intact.
 - One benign error on cross-version restore: `unrecognized configuration parameter "transaction_timeout"` (PG18 session GUC). Restore into PG18+ or ignore that single line.
 - Commands (run inside the `classpilot-postgres` container or any pg18+ client):
-  - Dump: `pg_dump "$NEON_URL" --no-owner --no-privileges -f prod.sql`
-  - Restore: `createdb classpilot_restore_drill && psql -d classpilot_restore_drill -f prod.sql`
+    - Dump: `pg_dump "$NEON_URL" --no-owner --no-privileges -f prod.sql`
+    - Restore: `createdb classpilot_restore_drill && psql -d classpilot_restore_drill -f prod.sql`
 - Repeat quarterly or before major releases.
 
 ## Monitoring & alerts
