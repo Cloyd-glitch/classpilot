@@ -1,86 +1,111 @@
 # ClassPilot
 
-Multi-tenant school management SaaS built with **Laravel 13**, **PostgreSQL 16**, **Redis 7**, **Livewire 4**, **Alpine.js**, and **Tailwind CSS v4**.
+![ClassPilot school management platform poster](docs/classpilot-poster.png)
 
-## Milestone Progress
+**A multi-tenant school management platform** for administrators, teachers, students and parents. Manage academic operations, attendance, grades and family communication in a shared application with school-scoped access.
 
-| Milestone | Scope                                                                                                                                                                                                                                            | Status |
-| :-------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----- |
-| **M0**    | Repo setup, Docker Compose, GitHub Actions CI, Postgres/Redis connected, base theme tokens                                                                                                                                                       | Done   |
-| **M1**    | Tenancy core (`SchoolScope`, `ResolveTenant`), school sign-up, auth, rate limits, queued invitations, role policies, isolation tests                                                                                                             | Done   |
-| **M2**    | Academic structure (`SchoolYear`, `Term`, `GradeLevel`, `Section`, `Subject`, `SchoolClass`, `Enrollment`), student/guardian records, queued CSV import (preview + error report)                                                                 | Done   |
-| **M3**    | Attendance quick-mark (`present`/`late`/`absent`/`excused`), summaries, queued guardian absence notifications, weighted gradebook, configurable term-grade engine, audit log, integration + Playwright browser tests, multi-job CI/CD            | Done   |
-| **M4**    | Calendar & recurring events (`daily`/`weekly`/`monthly`), scheduled reminders, audience-scoped announcements, queued email alerts                                                                                                                | Done   |
-| **M5**    | Student & parent read-only portals (`/portal`, multi-child switcher, published grade breakdowns, attendance logs)                                                                                                                                | Done   |
-| **M6**    | Reports (`/reports`): queued report card PDFs per student or section, attendance summary PDFs per class and date range, private storage with authorized downloads, portal report cards                                                           | Done   |
-| **M7**    | Stripe billing via Cashier: per-school subscription, `/settings/billing` page, Stripe Checkout + customer portal, signed webhooks, warn-only access                                                                                              | Done   |
-| **M8**    | AI quiz generator: teachers/admins generate MCQ/true-false/short-answer quizzes per class via Claude, queued generation, printable sheets with answer keys                                                                                       | Done   |
-| **M9**    | AI essay review: teachers paste an essay per class and get Claude-powered rubric scores (grammar, organization, ideas, voice), strengths, and improvements — synchronous, nothing stored                                                         | Done   |
-| **M10**   | Launch hardening: security headers middleware (nosniff, frame, referrer, permissions-policy, HSTS over HTTPS), secure session cookies by default in production, Docker runtime runs migrations + queue worker + scheduler, container healthcheck | Done   |
+[Live site](https://classpilot-gilt.vercel.app) · [Architecture](docs/system-architecture.md) · [Database schema](docs/database-schema.md) · [Deployment runbook](docs/deploy-runbook.md)
 
-## Documentation
+## Features
 
-- [Architecture & Multi-Tenancy Guide](docs/architecture.md)
-- [Database Schema Overview](docs/database-schema.md)
+| Area | Capabilities |
+| --- | --- |
+| School administration | School registration, team invitations, role management, academic years, terms, grade levels, sections, subjects and classes |
+| Student records | Student and guardian profiles, enrollments, CSV preview and queued imports with error reporting |
+| Teaching | Attendance with present, late, absent and excused statuses, weighted gradebooks and configurable term-grade formulas |
+| Communication | Recurring calendar events, reminders, audience-specific announcements and email notifications |
+| Portals and reports | Student and parent portals, linked-child switching, published grades, attendance and authorized PDF exports |
+| Billing | Per-school Stripe subscriptions, Checkout and customer portal |
+| AI tools | Claude-powered quiz generation with printable answer keys and rubric-based essay feedback |
+| Platform operations | School administration for super admins, audit logs, security headers and health checks |
 
-## Prerequisites
+The poster contains an illustrative dashboard. Access to features depends on role and school configuration. AI and billing require external credentials.
 
-- PHP 8.3+ (`pdo_pgsql`, `pgsql`, `intl`, `zip`, `gd`, `mbstring`, `bcmath`)
-- Composer 2.x
-- Node.js 22+ and npm
-- Docker Desktop (for local PostgreSQL 16, Redis 7, and Mailpit)
+## Roles and data isolation
 
-## Local Setup
+- **Platform super admin** manages school accounts.
+- **School admin** manages school settings, academics, members and records.
+- **Teacher** works with assigned classes, attendance, grades and teaching tools.
+- **Student** views their published academic information.
+- **Parent** views information for linked children.
 
-1. Start Docker Desktop, then start local infrastructure (PostgreSQL, Redis, Mailpit):
+A shared PostgreSQL database uses school identifiers, tenant resolution, Eloquent scopes and authorization policies to separate school data. Isolation tests cover cross-school access.
+
+## Technology
+
+- **Backend** — PHP 8.3, Laravel 13, Laravel Cashier
+- **Frontend** — React, TypeScript, Inertia, Vite, Tailwind CSS 4
+- **Data and jobs** — PostgreSQL, Redis, Laravel queues and scheduler
+- **Integrations** — Stripe, Anthropic Claude, email and optional Sentry
+- **Quality** — Pest, Playwright, Vitest, PHPStan, Pint, ESLint and Prettier
+- **Delivery** — Docker Compose and GitHub Actions
+
+## Local setup
+
+Install PHP 8.3 with PostgreSQL, intl, zip, gd, mbstring and bcmath extensions, Composer 2, Node.js 22 and Docker Desktop.
 
 ```powershell
-docker desktop start
 docker compose up -d --wait
-```
-
-2. Install PHP and JavaScript dependencies and compile frontend assets:
-
-```powershell
 composer install
-npm install
-npm run build
-```
-
-3. Configure environment, migrate, and seed demo data:
-
-```powershell
-cp .env.example .env
+npm ci
+Copy-Item .env.example .env
 php artisan key:generate
 php artisan migrate
 php artisan db:seed
+npm run build
 ```
 
-4. Start the local server and queue worker:
+Copy the environment example only for a fresh setup. Preserve an existing configured `.env`. Run these processes in separate terminals:
 
 ```powershell
 php artisan serve
 php artisan queue:work
+php artisan schedule:work
 ```
 
-- App: `http://127.0.0.1:8000`
-- Health check: `http://127.0.0.1:8000/health`
-- Mailpit UI (captured emails): `http://127.0.0.1:8025`
+Open `http://127.0.0.1:8000`. Mailpit is available at `http://127.0.0.1:8025`. The health endpoint is `/health`.
 
-### Seeded Demo Accounts (Password: `password`)
+### Demo accounts
 
-- Platform Super Admin: `superadmin@classpilot.test` (`/admin/schools`)
-- Lincoln Academy School Admin: `admin@lincoln.test`
-- Lincoln Academy Teacher: `teacher@lincoln.test`
-- Lincoln Academy Student: `student@lincoln.test`
-- Lincoln Academy Parent: `parent@lincoln.test`
+After seeding a local database, use password `password` with the following accounts. Never seed demo credentials into production.
 
-## Running Tests & Linter
+| Role | Email |
+| --- | --- |
+| Platform super admin | superadmin@classpilot.test |
+| School admin | admin@lincoln.test |
+| Teacher | teacher@lincoln.test |
+| Student | student@lincoln.test |
+| Parent | parent@lincoln.test |
 
-Tests execute against the separate `classpilot_test` PostgreSQL database configured in `phpunit.xml`. `npm run test:e2e` automatically refreshes/seeds `classpilot_test` and boots an isolated server on `http://127.0.0.1:8099`:
+### Configuration
+
+Set database, Redis and mail settings in `.env`. For billing, configure `STRIPE_KEY`, `STRIPE_SECRET`, `STRIPE_WEBHOOK_SECRET` and `STRIPE_PRICE_ID`. For AI, configure `ANTHROPIC_API_KEY` and optionally `ANTHROPIC_MODEL`. Keep secrets out of Git. Configure a persistent queue worker, scheduler and private report storage in production.
+
+## Testing
 
 ```powershell
 php artisan test --compact
+npm run test
+npm run typecheck
+npm run lint
+npm run format:check
+npm run build
+npx playwright install chromium
 npm run test:e2e
-./vendor/bin/pint --format agent
 ```
+
+The PHP and browser tests use the separate `classpilot_test` PostgreSQL database. Browser setup refreshes and seeds it. Never point tests at production or a database containing data you need.
+
+## Deployment and readiness
+
+GitHub Actions validates the application, runs tests and builds the Docker image. The deployment runbook describes the Vercel and Neon setup, rollback, backups and monitoring. Check production environment settings, email delivery, Stripe webhooks, queue processing and scheduled tasks before onboarding a pilot school.
+
+The implemented feature set covers the core school workflows. Production readiness still depends on deployment verification and school acceptance testing.
+
+## Further reading
+
+- [Multi-tenancy architecture](docs/architecture.md)
+- [Database schema](docs/database-schema.md)
+- [System architecture](docs/system-architecture.md)
+- [Development log](docs/development-log.md)
+- [Deployment and launch runbook](docs/deploy-runbook.md)
