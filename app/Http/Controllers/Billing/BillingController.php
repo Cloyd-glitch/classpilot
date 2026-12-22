@@ -41,9 +41,7 @@ class BillingController extends Controller
                 && filled(config('billing.price_id'))
                 && filled(config('cashier.secret')),
             'subscription' => $subscription === null ? null : [
-                'statusLabel' => $status !== null
-                    ? ($statusLabels[$status] ?? ucfirst(str_replace('_', ' ', $status)))
-                    : 'No subscription',
+                'statusLabel' => $statusLabels[$status] ?? ucfirst(str_replace('_', ' ', $status)),
                 'statusTone' => in_array($status, ['active', 'trialing'], true) ? 'success'
                     : (in_array($status, ['past_due', 'unpaid', 'incomplete'], true) ? 'danger' : 'muted'),
                 'detail' => $subscription->trial_ends_at !== null
