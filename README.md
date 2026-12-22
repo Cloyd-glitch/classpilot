@@ -8,16 +8,16 @@
 
 ## Features
 
-| Area | Capabilities |
-| --- | --- |
+| Area                  | Capabilities                                                                                                                |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | School administration | School registration, team invitations, role management, academic years, terms, grade levels, sections, subjects and classes |
-| Student records | Student and guardian profiles, enrollments, CSV preview and queued imports with error reporting |
-| Teaching | Attendance with present, late, absent and excused statuses, weighted gradebooks and configurable term-grade formulas |
-| Communication | Recurring calendar events, reminders, audience-specific announcements and email notifications |
-| Portals and reports | Student and parent portals, linked-child switching, published grades, attendance and authorized PDF exports |
-| Billing | Per-school Stripe subscriptions, Checkout and customer portal |
-| AI tools | Claude-powered quiz generation with printable answer keys and rubric-based essay feedback |
-| Platform operations | School administration for super admins, audit logs, security headers and health checks |
+| Student records       | Student and guardian profiles, enrollments, CSV preview and queued imports with error reporting                             |
+| Teaching              | Attendance with present, late, absent and excused statuses, weighted gradebooks and configurable term-grade formulas        |
+| Communication         | Recurring calendar events, reminders, audience-specific announcements and email notifications                               |
+| Portals and reports   | Student and parent portals, linked-child switching, published grades, attendance and authorized PDF exports                 |
+| Billing               | Per-school Stripe subscriptions, Checkout and customer portal                                                               |
+| AI tools              | Claude-powered quiz generation with printable answer keys and rubric-based essay feedback                                   |
+| Platform operations   | School administration for super admins, audit logs, security headers and health checks                                      |
 
 The poster contains an illustrative dashboard. Access to features depends on role and school configuration. AI and billing require external credentials.
 
@@ -69,13 +69,13 @@ Open `http://127.0.0.1:8000`. Mailpit is available at `http://127.0.0.1:8025`. T
 
 After seeding a local database, use password `password` with the following accounts. Never seed demo credentials into production.
 
-| Role | Email |
-| --- | --- |
+| Role                 | Email                      |
+| -------------------- | -------------------------- |
 | Platform super admin | superadmin@classpilot.test |
-| School admin | admin@lincoln.test |
-| Teacher | teacher@lincoln.test |
-| Student | student@lincoln.test |
-| Parent | parent@lincoln.test |
+| School admin         | admin@lincoln.test         |
+| Teacher              | teacher@lincoln.test       |
+| Student              | student@lincoln.test       |
+| Parent               | parent@lincoln.test        |
 
 ### Configuration
 
