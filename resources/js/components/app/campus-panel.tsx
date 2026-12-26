@@ -1,13 +1,15 @@
-import { Component, lazy, Suspense, useCallback, useEffect, useId, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { WebGLRenderer } from 'three';
 import { Box, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { CampusXRControls } from './campus-xr-controls';
 import type { CampusXRSession } from './campus-xr-controls';
 
 const CampusScene = lazy(() => import('./campus-scene'));
+const CampusXRControls = lazy(() =>
+    import('./campus-xr-controls').then((module) => ({ default: module.CampusXRControls })),
+);
 
 function supportsWebGL(): boolean {
     try {
@@ -58,11 +60,15 @@ function CampusIllustration() {
 
 export function CampusPanel() {
     const panelId = useId();
+    const viewport = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
     const [ready, setReady] = useState(false);
     const [unavailable, setUnavailable] = useState(false);
+    const [staticPreview, setStaticPreview] = useState(false);
     const [showGravity, setShowGravity] = useState(false);
     const [reducedMotion, setReducedMotion] = useState(false);
+    const [inViewport, setInViewport] = useState(true);
+    const [pageVisible, setPageVisible] = useState(true);
     const [renderer, setRenderer] = useState<WebGLRenderer | null>(null);
     const [xrSession, setXRSession] = useState<CampusXRSession | null>(null);
     const onReady = useCallback(() => setReady(true), []);
@@ -76,17 +82,52 @@ export function CampusPanel() {
         return () => preference.removeEventListener('change', update);
     }, []);
 
+    useEffect(() => {
+        if (!open || !viewport.current) {
+            return;
+        }
+        const updatePageVisibility = () => setPageVisible(!document.hidden);
+        updatePageVisibility();
+        document.addEventListener('visibilitychange', updatePageVisibility);
+        const observer =
+            typeof IntersectionObserver === 'undefined'
+                ? null
+                : new IntersectionObserver(([entry]) =>
+                      setInViewport(entry?.isIntersecting ?? true),
+                  );
+        observer?.observe(viewport.current);
+        return () => {
+            observer?.disconnect();
+            document.removeEventListener('visibilitychange', updatePageVisibility);
+        };
+    }, [open]);
+
     function togglePanel() {
         if (open) {
             setReady(false);
             setUnavailable(false);
+            setStaticPreview(false);
             setShowGravity(false);
             setRenderer(null);
             setXRSession(null);
-        } else if (!supportsWebGL()) {
-            setUnavailable(true);
+            setInViewport(true);
+        } else {
+            const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+                .connection;
+            if (reducedMotion || connection?.saveData) {
+                setStaticPreview(true);
+            } else if (!supportsWebGL()) {
+                setUnavailable(true);
+            }
         }
         setOpen(!open);
+    }
+
+    function enableInteractive() {
+        setStaticPreview(false);
+        if (!supportsWebGL()) {
+            setUnavailable(true);
+        }
     }
 
     return (
@@ -115,7 +156,10 @@ export function CampusPanel() {
             </div>
             {open ? (
                 <div id={panelId} className="border-t border-[var(--cp-border)]">
-                    <div className="relative h-72 bg-[var(--cp-surface-muted)] sm:h-96">
+                    <div
+                        ref={viewport}
+                        className="relative h-72 bg-[var(--cp-surface-muted)] sm:h-96"
+                    >
                         {unavailable ? (
                             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                                 <CampusIllustration />
@@ -126,6 +170,16 @@ export function CampusPanel() {
                                     3D is unavailable in this browser. Showing a static
                                     illustration.
                                 </p>
+                            </div>
+                        ) : staticPreview ? (
+                            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
+                                <CampusIllustration />
+                                <p className="px-4 text-sm text-[var(--cp-text-muted)]">
+                                    Showing a static campus illustration.
+                                </p>
+                                <Button size="sm" variant="secondary" onClick={enableInteractive}>
+                                    Enable interactive 3D
+                                </Button>
                             </div>
                         ) : (
                             <SceneBoundary
@@ -157,6 +211,7 @@ export function CampusPanel() {
                                         onUnavailable={onUnavailable}
                                         onRenderer={setRenderer}
                                         xrSession={xrSession}
+                                        active={Boolean(xrSession) || (inViewport && pageVisible)}
                                     />
                                 </Suspense>
                                 {!ready ? (
@@ -186,8 +241,10 @@ export function CampusPanel() {
                             </Button>
                         </div>
                     ) : null}
-                    {ready && !unavailable && renderer ? (
-                        <CampusXRControls renderer={renderer} onSession={setXRSession} />
+                    {ready && !unavailable && renderer && navigator.xr ? (
+                        <Suspense fallback={null}>
+                            <CampusXRControls renderer={renderer} onSession={setXRSession} />
+                        </Suspense>
                     ) : null}
                 </div>
             ) : null}

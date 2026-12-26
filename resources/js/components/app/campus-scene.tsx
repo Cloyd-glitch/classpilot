@@ -74,7 +74,8 @@ function XRPlacement({ session, children }: { session: XRSession; children: Reac
             if (pose) {
                 reticle.current.matrix.fromArray(pose.transform.matrix);
                 reticle.current.matrixWorldNeedsUpdate = true;
-                latestPose.current = new Matrix4().fromArray(pose.transform.matrix);
+                latestPose.current ??= new Matrix4();
+                latestPose.current.fromArray(pose.transform.matrix);
             } else {
                 latestPose.current = null;
             }
@@ -115,7 +116,13 @@ function CampusModel({ onReady }: { onReady: () => void }) {
 }
 
 function SceneControls({ onUnavailable }: { onUnavailable: () => void }) {
-    const { camera, gl, invalidate } = useThree();
+    const { camera, gl, invalidate, frameloop } = useThree();
+
+    useEffect(() => {
+        if (frameloop === 'demand') {
+            invalidate();
+        }
+    }, [frameloop, invalidate]);
 
     useEffect(() => {
         const controls = new OrbitControls(camera, gl.domElement);
@@ -208,12 +215,14 @@ export default function CampusScene({
     onUnavailable,
     onRenderer,
     xrSession,
+    active,
 }: {
     showGravity: boolean;
     onReady: () => void;
     onUnavailable: () => void;
     onRenderer: (renderer: WebGLRenderer) => void;
     xrSession: { mode: CampusXRMode; session: XRSession } | null;
+    active: boolean;
 }) {
     const content = (
         <>
@@ -232,8 +241,8 @@ export default function CampusScene({
     return (
         <Canvas
             shadows
-            frameloop="demand"
-            dpr={[1, 1.5]}
+            frameloop={active ? 'demand' : 'never'}
+            dpr={[1, 1.25]}
             camera={{ position: [4, 2.6, 4.7], fov: 38 }}
             gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
             onCreated={({ gl }) => {
@@ -247,7 +256,7 @@ export default function CampusScene({
                 position={[4, 7, 4]}
                 intensity={2}
                 castShadow
-                shadow-mapSize={[512, 512]}
+                shadow-mapSize={[256, 256]}
             />
             <directionalLight position={[-4, 2, -3]} intensity={0.8} color="#60a5fa" />
             {xrSession?.mode === 'immersive-ar' ? (
