@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from '@inertiajs/react';
 import { Inbox } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 
 export function EmptyState({
@@ -61,15 +62,19 @@ export function StatCard({
     icon?: ReactNode;
 }) {
     return (
-        <div className="rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] p-5">
+        <Card className="p-5">
             <div className="flex items-center justify-between gap-2">
                 <div className="text-xs font-medium uppercase tracking-wide text-[var(--cp-text-muted)]">
                     {label}
                 </div>
-                {icon ? <span className="text-[var(--cp-text-muted)]">{icon}</span> : null}
+                {icon ? (
+                    <span className="rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary-soft)] p-2 text-[var(--cp-primary-text)]">
+                        {icon}
+                    </span>
+                ) : null}
             </div>
             <div className="mt-2 text-2xl font-semibold text-[var(--cp-text)]">{value}</div>
             {hint ? <p className="mt-1 text-xs text-[var(--cp-text-muted)]">{hint}</p> : null}
-        </div>
+        </Card>
     );
 }

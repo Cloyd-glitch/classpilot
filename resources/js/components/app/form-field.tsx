@@ -6,7 +6,11 @@ export function FieldError({ message }: { message?: string | undefined }) {
         return null;
     }
 
-    return <p className="text-sm text-[var(--cp-danger-text)]">{message}</p>;
+    return (
+        <p role="alert" className="text-sm font-medium text-[var(--cp-danger-text)]">
+            {message}
+        </p>
+    );
 }
 
 export function Field({
@@ -23,7 +27,7 @@ export function Field({
     children: ReactNode;
 }) {
     return (
-        <div className="space-y-1.5">
+        <div className="space-y-2">
             <Label htmlFor={htmlFor}>{label}</Label>
             {children}
             {hint && !error ? <p className="text-xs text-[var(--cp-text-muted)]">{hint}</p> : null}
