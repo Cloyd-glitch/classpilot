@@ -63,6 +63,8 @@ php artisan queue:work
 php artisan schedule:work
 ```
 
+For a second checkout or worktree, reuse the running PostgreSQL and Redis services if their ports are already in use. Create a separate local database and set `DB_DATABASE` in that worktree's `.env` before running migrations or seeders. Use a different port when starting `php artisan serve`, such as `--port=8011`.
+
 Open `http://127.0.0.1:8000`. Mailpit is available at `http://127.0.0.1:8025`. The health endpoint is `/health`.
 
 ### Demo accounts
@@ -104,6 +106,7 @@ The implemented feature set covers the core school workflows. Production readine
 
 ## Further reading
 
+- [UI implementation roadmap](docs/classpilot-ui-roadmap.md) and [printable PDF](docs/classpilot-ui-roadmap.pdf)
 - [Multi-tenancy architecture](docs/architecture.md)
 - [Database schema](docs/database-schema.md)
 - [System architecture](docs/system-architecture.md)
