@@ -67,6 +67,12 @@ For a second checkout or worktree, reuse the running PostgreSQL and Redis servic
 
 Open `http://127.0.0.1:8000`. Mailpit is available at `http://127.0.0.1:8025`. The health endpoint is `/health`.
 
+### Optional 3D preview
+
+After signing in, open the dashboard and select **View 3D campus**. Select **Hide 3D campus** to close it. The public landing page also offers **Show 3D illustration**. Static alternatives remain available when interactive rendering is unavailable or reduced motion is preferred.
+
+See the [UI implementation roadmap](docs/classpilot-ui-roadmap.md) for rollout status and measured performance.
+
 ### Demo accounts
 
 After seeding a local database, use password `password` with the following accounts. Never seed demo credentials into production.
