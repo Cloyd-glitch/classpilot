@@ -15,7 +15,10 @@ export default function GuestLayout({ title, children }: { title: string; childr
                 </a>
                 <ThemeToggle />
             </header>
-            <main id="main-content" className="flex flex-1 items-start justify-center px-4 pt-8 pb-16">
+            <main
+                id="main-content"
+                className="flex flex-1 items-start justify-center px-4 pt-8 pb-16"
+            >
                 <div className="w-full max-w-md">{children}</div>
             </main>
             <footer className="px-4 pb-6 text-center text-xs text-[var(--cp-text-muted)]">

@@ -27,7 +27,10 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTML
     ({ className, ...props }, ref) => (
         <h2
             ref={ref}
-            className={cn('text-xl font-semibold leading-tight tracking-tight text-[var(--cp-text)]', className)}
+            className={cn(
+                'text-xl font-semibold leading-tight tracking-tight text-[var(--cp-text)]',
+                className,
+            )}
             {...props}
         />
     ),

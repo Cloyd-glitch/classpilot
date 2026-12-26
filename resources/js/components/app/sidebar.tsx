@@ -4,11 +4,15 @@ import { cn } from '@/lib/utils';
 import type { NavItem, SharedData } from '@/types';
 
 function navigationPath(url: string): string {
-    return url.replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]?.replace(/\/$/, '') || '/';
+    return (
+        url
+            .replace(/^https?:\/\/[^/]+/, '')
+            .split(/[?#]/)[0]
+            ?.replace(/\/$/, '') || '/'
+    );
 }
 
 function matchesPath(path: string, currentPath: string): boolean {
-
     if (path === '/') {
         return currentPath === '/';
     }
@@ -55,9 +59,20 @@ export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate
     );
 }
 
-export function SidebarBrand({ schoolName, className }: { schoolName: string; className?: string }) {
+export function SidebarBrand({
+    schoolName,
+    className,
+}: {
+    schoolName: string;
+    className?: string;
+}) {
     return (
-        <div className={cn('flex h-16 shrink-0 items-center gap-3 border-b border-[var(--cp-border)] px-5', className)}>
+        <div
+            className={cn(
+                'flex h-16 shrink-0 items-center gap-3 border-b border-[var(--cp-border)] px-5',
+                className,
+            )}
+        >
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary)] text-white">
                 <svg
                     viewBox="0 0 24 24"
