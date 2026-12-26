@@ -4,7 +4,7 @@
 
 Bring the experimental visual direction into the main application in small, reviewable phases. Keep school workflows usable without WebGL. The Phase 1 worktree starts from GitHub main at `31e59e1`. Preserve the original checkout and its local changes.
 
-The separate `codex/three-ui-lab` prototype includes a campus model, optional 3D panel, shared component styling and a local UI Lab. Main already has a lazy-loaded decorative scene on the public landing page. The dashboard currently uses standard React controls. The prototype changes still need to be reviewed and integrated.
+The separate `codex/three-ui-lab` prototype supplied the campus model and visual direction. The phased implementation integrates shared styling and an optional campus panel into the application. Conventional React controls remain available throughout.
 
 ## Phase 1 - Establish the baseline
 
@@ -60,7 +60,7 @@ Use PHP 8.3, Composer 2, Node.js 22, npm and Docker Desktop. The existing projec
 
 From a clean checkout, start the existing services with `docker compose up -d --wait`. Run `composer install`, `npm ci` and `npm run build`. For a fresh local environment, copy `.env.example` to `.env`, generate the application key, then run migrations and seed local demo data. Preserve any existing environment file.
 
-Run `php artisan serve` in a separate terminal and visit `http://127.0.0.1:8000/dashboard` after signing in. The campus preview and `/ui-lab` belong to the prototype until the relevant phases are integrated. If existing containers use the same names or ports, reuse the running services and select a separate local database for the worktree.
+Run `php artisan serve` in a separate terminal and visit `http://127.0.0.1:8000/dashboard` after signing in. Select **View 3D campus** to open the optional scene and **Hide 3D campus** to close it. The landing page offers **Show 3D illustration**. The UI Lab remains a prototype. If existing containers use the same names or ports, reuse the running services and select a separate local database for the worktree.
 
 ## Future implementations
 
@@ -91,3 +91,12 @@ The roadmap is a proposal. No production deployment or merge is included in this
 - The campus pixel-ratio cap fell from 1.5 to 1.25 and the shadow map from 512 to 256 pixels. The embedded glTF is 3,230 bytes, so compression was not added.
 - Local browser timings included automation overhead. Dashboard reloads were 1,018, 766 and 803 ms before, and 1,641, 941 and 773 ms after. Campus opens were 892, 279 and 281 ms before, and 898, 291 and 284 ms after. This small sample shows no startup improvement.
 - The production 3D runtime remains approximately 923 kB uncompressed and 245 kB gzip. It is deferred until the visitor requests 3D. The dashboard and landing interactions passed browser checks. GPU frame rates and headset performance still need measurement on representative hardware.
+
+## Phase 5 verification and rollout decision
+
+- Ten targeted PHP feature files passed with 44 tests and 448 assertions. Coverage included dashboard, page rendering, academics, students, attendance, grades, calendar, announcements and quizzes.
+- Ten Chromium checks passed on an isolated, seeded database. They covered keyboard navigation, reduced motion, unavailable WebGL, 200% zoom, throttling, theme persistence and selected school workflows.
+- TypeScript, ESLint, Prettier, 15 Vitest tests and the production build passed. Vite still reports a large deferred 3D chunk and an optional font fallback warning.
+- Local announcement and PDF generation requests exceeded the original five-second browser assertion window. The checks now allow 30 seconds for the resulting status message and passed on rerun.
+- The optional campus scene and landing illustration remain opt-in. Hardware GPU performance, headset behavior and human accessibility testing remain unverified.
+- Rollout is pending owner review and the repository's required checks. No production deployment or merge to main has been performed in this phase.
