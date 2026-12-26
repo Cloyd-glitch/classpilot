@@ -1,6 +1,13 @@
+import { useState } from 'react';
 import { Menu } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import {
+    Sheet,
+    SheetContent,
+    SheetDescription,
+    SheetTitle,
+    SheetTrigger,
+} from '@/components/ui/sheet';
 import { SidebarBrand, SidebarNav } from './sidebar';
 import { CommandPalette } from './command-palette';
 import { ThemeToggle } from './theme-toggle';
@@ -17,9 +24,11 @@ export function Topbar({
     user: User;
     schoolName: string;
 }) {
+    const [isNavigationOpen, setNavigationOpen] = useState(false);
+
     return (
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-[var(--cp-border)] bg-[var(--cp-bg)]/90 px-4 backdrop-blur sm:px-6">
-            <Sheet>
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-[var(--cp-border)] bg-[var(--cp-surface)]/90 px-4 backdrop-blur sm:px-6">
+            <Sheet open={isNavigationOpen} onOpenChange={setNavigationOpen}>
                 <SheetTrigger asChild>
                     <Button
                         variant="ghost"
@@ -30,13 +39,17 @@ export function Topbar({
                         <Menu className="h-5 w-5" />
                     </Button>
                 </SheetTrigger>
-                <SheetContent side="left" className="w-72 p-0">
+                <SheetContent side="left" className="flex w-72 flex-col p-0">
                     <SheetTitle className="sr-only">Navigation</SheetTitle>
-                    <SidebarBrand schoolName={schoolName} />
-                    <SidebarNav items={nav} />
+                    <SheetDescription className="sr-only">Browse school pages</SheetDescription>
+                    <SidebarBrand schoolName={schoolName} className="pr-12" />
+                    <SidebarNav items={nav} onNavigate={() => setNavigationOpen(false)} />
                 </SheetContent>
             </Sheet>
 
+            <span className="min-w-0 truncate text-sm font-semibold text-[var(--cp-text)] lg:hidden">
+                {schoolName}
+            </span>
             <div className="hidden lg:block">
                 <Breadcrumbs />
             </div>

@@ -30,7 +30,7 @@ export default function AppLayout({ title, children }: { title?: string; childre
                 Skip to content
             </a>
 
-            <aside className="hidden w-64 shrink-0 flex-col border-r border-[var(--cp-border)] bg-[var(--cp-surface)] lg:flex">
+            <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-[var(--cp-border)] bg-[var(--cp-surface)] lg:flex">
                 <SidebarBrand schoolName={school?.name ?? 'ClassPilot'} />
                 <SidebarNav items={nav} />
             </aside>

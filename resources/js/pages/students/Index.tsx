@@ -3,6 +3,7 @@ import type { PageProps } from '@inertiajs/core';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Field } from '@/components/app/form-field';
 import { cn } from '@/lib/utils';
 
@@ -37,8 +38,6 @@ interface StudentsIndexProps extends PageProps {
     canCreate: boolean;
 }
 
-const selectClass =
-    'flex h-9 w-full rounded-[var(--cp-radius-sm)] border border-[var(--cp-border-strong)] bg-[var(--cp-surface)] px-3 py-1.5 text-sm text-[var(--cp-text)] focus-visible:outline-2 focus-visible:outline-[var(--cp-primary)] focus-visible:outline-offset-1';
 const thClass = 'px-4 py-2.5 font-medium';
 const tdClass = 'px-4 py-2.5';
 
@@ -134,9 +133,8 @@ export default function StudentsIndex({
                     </div>
                     <div className="sm:col-span-4">
                         <Field label="Section" htmlFor="filter_section">
-                            <select
+                            <Select
                                 id="filter_section"
-                                className={selectClass}
                                 value={filterForm.data.section_id}
                                 onChange={(e) => filterForm.setData('section_id', e.target.value)}
                             >
@@ -146,7 +144,7 @@ export default function StudentsIndex({
                                         {section.label}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                         </Field>
                     </div>
                     <div className="flex gap-2 sm:col-span-2">
@@ -240,9 +238,8 @@ export default function StudentsIndex({
                             </div>
                             <div className="sm:col-span-2">
                                 <Field label="Section" htmlFor="section_id">
-                                    <select
+                                    <Select
                                         id="section_id"
-                                        className={selectClass}
                                         value={studentForm.data.section_id}
                                         onChange={(e) =>
                                             studentForm.setData('section_id', e.target.value)
@@ -254,7 +251,7 @@ export default function StudentsIndex({
                                                 {section.label}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </Field>
                             </div>
 

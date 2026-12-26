@@ -4,6 +4,7 @@ import GuestLayout from '@/layouts/guest-layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Field } from '@/components/app/form-field';
 
 function slugify(value: string): string {
@@ -13,9 +14,6 @@ function slugify(value: string): string {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
 }
-
-const selectClass =
-    'flex h-10 w-full rounded-[var(--cp-radius-sm)] border border-[var(--cp-border-strong)] bg-[var(--cp-surface)] px-3 py-2 text-sm text-[var(--cp-text)] focus-visible:outline-2 focus-visible:outline-[var(--cp-primary)] focus-visible:outline-offset-1';
 
 export default function RegisterSchool({ timezones }: { timezones: string[] }) {
     const [slugTouched, setSlugTouched] = useState(false);
@@ -78,9 +76,8 @@ export default function RegisterSchool({ timezones }: { timezones: string[] }) {
                             />
                         </Field>
                         <Field label="Timezone" htmlFor="timezone" error={errors.timezone}>
-                            <select
+                            <Select
                                 id="timezone"
-                                className={selectClass}
                                 value={data.timezone}
                                 onChange={(e) => setData('timezone', e.target.value)}
                                 required
@@ -90,7 +87,7 @@ export default function RegisterSchool({ timezones }: { timezones: string[] }) {
                                         {tz}
                                     </option>
                                 ))}
-                            </select>
+                            </Select>
                         </Field>
                         <Field label="Administrator name" htmlFor="name" error={errors.name}>
                             <Input

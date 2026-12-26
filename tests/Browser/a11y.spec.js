@@ -87,9 +87,8 @@ test.describe('Accessibility, motion, and low-end resilience', () => {
             page.getByRole('heading', { name: 'Run your whole school from one calm dashboard' }),
         ).toBeVisible();
 
-        // Give the idle loader a chance — it must never mount the WebGL scene
-        await page.waitForTimeout(2500);
         await expect(page.locator('canvas')).toHaveCount(0);
+        await expect(page.getByRole('button', { name: 'Show 3D illustration' })).toHaveCount(0);
         await expect(page.locator('svg[viewBox="0 0 400 400"]')).toBeVisible();
     });
 
@@ -108,13 +107,28 @@ test.describe('Accessibility, motion, and low-end resilience', () => {
         page.on('pageerror', (err) => errors.push(err.message));
 
         await page.goto('/');
-        await page.waitForTimeout(2500);
+        await page.getByRole('button', { name: 'Show 3D illustration' }).click();
+        await expect(page.getByRole('status')).toContainText('3D is unavailable');
         await expect(page.locator('canvas')).toHaveCount(0);
         await expect(page.locator('svg[viewBox="0 0 400 400"]')).toBeVisible();
         await expect(
             page.getByRole('heading', { name: 'Run your whole school from one calm dashboard' }),
         ).toBeVisible();
         expect(errors).toEqual([]);
+    });
+
+    test('dashboard campus uses a static preview for reduced motion', async ({ page }) => {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await page.goto('/login');
+        await page.getByLabel('Email address').fill('admin@lincoln.test');
+        await page.getByLabel('Password').fill('password');
+        await page.getByRole('button', { name: 'Sign in' }).click();
+        await expect(page).toHaveURL(/\/dashboard$/);
+        await page.getByRole('button', { name: 'View 3D campus' }).click();
+        await expect(page.getByText('Showing a static campus illustration.')).toBeVisible();
+        await expect(page.locator('canvas')).toHaveCount(0);
+        await page.getByRole('button', { name: 'Hide 3D campus' }).click();
+        await expect(page.getByRole('button', { name: 'View 3D campus' })).toBeVisible();
     });
 
     test('landing and login have no horizontal overflow at 200% zoom', async ({ page }) => {

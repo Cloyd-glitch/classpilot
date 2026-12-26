@@ -185,7 +185,7 @@ export default function WelcomeIndex() {
                             Free to start · Set up in under an hour · Your data stays in your tenant
                         </p>
                     </div>
-                    <div className="relative min-h-[300px] lg:min-h-[420px]" aria-hidden="true">
+                    <div className="relative min-h-[300px] lg:min-h-[420px]">
                         <div className="absolute inset-0">
                             <Hero3D />
                         </div>
