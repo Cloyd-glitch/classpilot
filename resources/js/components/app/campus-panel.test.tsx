@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CampusPanel } from './campus-panel';
@@ -8,12 +8,16 @@ vi.mock('./campus-scene', () => ({
     default: function MockCampusScene({
         onReady,
         showGravity,
+        active,
     }: {
         onReady: () => void;
         showGravity: boolean;
+        active: boolean;
     }) {
         useEffect(onReady, [onReady]);
-        return <div>{showGravity ? 'Gravity active' : 'Campus scene'}</div>;
+        return (
+            <div>{!active ? 'Scene paused' : showGravity ? 'Gravity active' : 'Campus scene'}</div>
+        );
     },
 }));
 
@@ -58,7 +62,7 @@ describe('CampusPanel', () => {
         expect(screen.queryByText('Gravity active')).not.toBeInTheDocument();
     });
 
-    it('disables the gravity demo when reduced motion is requested', async () => {
+    it('defaults to a static illustration with reduced motion', async () => {
         setMotionPreference(true);
         vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
             getExtension: () => null,
@@ -66,6 +70,43 @@ describe('CampusPanel', () => {
         render(<CampusPanel />);
 
         await userEvent.click(screen.getByRole('button', { name: 'View 3D campus' }));
+        expect(screen.getByText('Showing a static campus illustration.')).toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Enable interactive 3D' }));
         expect(await screen.findByRole('button', { name: 'Drop a ball' })).toBeDisabled();
+    });
+
+    it('pauses the scene outside the viewport and resumes it when visible', async () => {
+        setMotionPreference(false);
+        vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+            getExtension: () => null,
+        } as unknown as CanvasRenderingContext2D);
+        let notify: IntersectionObserverCallback | undefined;
+        vi.stubGlobal(
+            'IntersectionObserver',
+            class {
+                constructor(callback: IntersectionObserverCallback) {
+                    notify = callback;
+                }
+                observe = vi.fn();
+                disconnect = vi.fn();
+            },
+        );
+        render(<CampusPanel />);
+        await userEvent.click(screen.getByRole('button', { name: 'View 3D campus' }));
+        expect(await screen.findByText('Campus scene')).toBeInTheDocument();
+        act(() =>
+            notify?.(
+                [{ isIntersecting: false } as IntersectionObserverEntry],
+                {} as IntersectionObserver,
+            ),
+        );
+        expect(screen.getByText('Scene paused')).toBeInTheDocument();
+        act(() =>
+            notify?.(
+                [{ isIntersecting: true } as IntersectionObserverEntry],
+                {} as IntersectionObserver,
+            ),
+        );
+        expect(screen.getByText('Campus scene')).toBeInTheDocument();
     });
 });
