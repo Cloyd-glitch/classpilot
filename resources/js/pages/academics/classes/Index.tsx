@@ -3,6 +3,7 @@ import type { PageProps } from '@inertiajs/core';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Field } from '@/components/app/form-field';
 
 interface ClassItem {
@@ -38,9 +39,6 @@ interface ClassesIndexProps extends PageProps {
     canViewAcademicSetup: boolean;
     isAdmin: boolean;
 }
-
-const selectClass =
-    'flex h-9 w-full rounded-[var(--cp-radius-sm)] border border-[var(--cp-border-strong)] bg-[var(--cp-surface)] px-3 py-1.5 text-sm text-[var(--cp-text)] focus-visible:outline-2 focus-visible:outline-[var(--cp-primary)] focus-visible:outline-offset-1';
 
 const linkButtonClass =
     'px-2.5 py-1 text-xs font-medium rounded-[var(--cp-radius-sm)] border border-[var(--cp-border)] hover:bg-[var(--cp-surface-muted)]';
@@ -116,9 +114,8 @@ export default function ClassesIndex({
                         >
                             <div className="sm:col-span-3">
                                 <Field label="Term" htmlFor="cls_term" error={form.errors.term_id}>
-                                    <select
+                                    <Select
                                         id="cls_term"
-                                        className={selectClass}
                                         value={form.data.term_id}
                                         onChange={(e) => form.setData('term_id', e.target.value)}
                                         required
@@ -129,7 +126,7 @@ export default function ClassesIndex({
                                                 {term.label}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </Field>
                             </div>
                             <div className="sm:col-span-3">
@@ -138,9 +135,8 @@ export default function ClassesIndex({
                                     htmlFor="cls_section"
                                     error={form.errors.section_id}
                                 >
-                                    <select
+                                    <Select
                                         id="cls_section"
-                                        className={selectClass}
                                         value={form.data.section_id}
                                         onChange={(e) => form.setData('section_id', e.target.value)}
                                         required
@@ -151,7 +147,7 @@ export default function ClassesIndex({
                                                 {section.label}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </Field>
                             </div>
                             <div className="sm:col-span-2">
@@ -160,9 +156,8 @@ export default function ClassesIndex({
                                     htmlFor="cls_subject"
                                     error={form.errors.subject_id}
                                 >
-                                    <select
+                                    <Select
                                         id="cls_subject"
-                                        className={selectClass}
                                         value={form.data.subject_id}
                                         onChange={(e) => form.setData('subject_id', e.target.value)}
                                         required
@@ -173,7 +168,7 @@ export default function ClassesIndex({
                                                 {subject.label}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </Field>
                             </div>
                             <div className="sm:col-span-2">
@@ -182,9 +177,8 @@ export default function ClassesIndex({
                                     htmlFor="cls_teacher"
                                     error={form.errors.teacher_id}
                                 >
-                                    <select
+                                    <Select
                                         id="cls_teacher"
-                                        className={selectClass}
                                         value={form.data.teacher_id}
                                         onChange={(e) => form.setData('teacher_id', e.target.value)}
                                         required
@@ -195,7 +189,7 @@ export default function ClassesIndex({
                                                 {teacher.name}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </Field>
                             </div>
                             <div className="sm:col-span-1">

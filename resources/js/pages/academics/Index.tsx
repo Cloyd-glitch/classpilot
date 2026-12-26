@@ -3,6 +3,7 @@ import type { PageProps } from '@inertiajs/core';
 import AppLayout from '@/layouts/app-layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
 import { Field } from '@/components/app/form-field';
 import { cn } from '@/lib/utils';
 import type { ReactNode } from 'react';
@@ -64,9 +65,6 @@ interface AcademicsProps extends PageProps {
     subjects: SubjectItem[];
     staffTeachers: TeacherOption[];
 }
-
-const selectClass =
-    'flex h-9 w-full rounded-[var(--cp-radius-sm)] border border-[var(--cp-border-strong)] bg-[var(--cp-surface)] px-3 py-1.5 text-sm text-[var(--cp-text)] focus-visible:outline-2 focus-visible:outline-[var(--cp-primary)] focus-visible:outline-offset-1';
 
 const thClass = 'px-4 py-2 font-medium';
 const tdClass = 'px-4 py-2';
@@ -375,9 +373,8 @@ export default function AcademicsIndex({
                                     htmlFor="term_year"
                                     error={termForm.errors.school_year_id}
                                 >
-                                    <select
+                                    <Select
                                         id="term_year"
-                                        className={selectClass}
                                         value={termForm.data.school_year_id}
                                         onChange={(e) =>
                                             termForm.setData('school_year_id', e.target.value)
@@ -390,7 +387,7 @@ export default function AcademicsIndex({
                                                 {year.name}
                                             </option>
                                         ))}
-                                    </select>
+                                    </Select>
                                 </Field>
                             </div>
                             <div className="sm:col-span-5">
@@ -714,9 +711,8 @@ export default function AcademicsIndex({
                                 htmlFor="sec_year"
                                 error={sectionForm.errors.school_year_id}
                             >
-                                <select
+                                <Select
                                     id="sec_year"
-                                    className={selectClass}
                                     value={sectionForm.data.school_year_id}
                                     onChange={(e) =>
                                         sectionForm.setData('school_year_id', e.target.value)
@@ -729,7 +725,7 @@ export default function AcademicsIndex({
                                             {year.name}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                             </Field>
                         </div>
                         <div className="sm:col-span-2">
@@ -738,9 +734,8 @@ export default function AcademicsIndex({
                                 htmlFor="sec_grade"
                                 error={sectionForm.errors.grade_level_id}
                             >
-                                <select
+                                <Select
                                     id="sec_grade"
-                                    className={selectClass}
                                     value={sectionForm.data.grade_level_id}
                                     onChange={(e) =>
                                         sectionForm.setData('grade_level_id', e.target.value)
@@ -753,7 +748,7 @@ export default function AcademicsIndex({
                                             {level.name}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                             </Field>
                         </div>
                         <div className="sm:col-span-2">
@@ -777,9 +772,8 @@ export default function AcademicsIndex({
                                 htmlFor="sec_adviser"
                                 error={sectionForm.errors.adviser_user_id}
                             >
-                                <select
+                                <Select
                                     id="sec_adviser"
-                                    className={selectClass}
                                     value={sectionForm.data.adviser_user_id}
                                     onChange={(e) =>
                                         sectionForm.setData('adviser_user_id', e.target.value)
@@ -791,7 +785,7 @@ export default function AcademicsIndex({
                                             {teacher.name}
                                         </option>
                                     ))}
-                                </select>
+                                </Select>
                             </Field>
                         </div>
                         <div className="sm:col-span-1">
