@@ -83,3 +83,11 @@ The roadmap is a proposal. No production deployment or merge is included in this
 - The local login and school-admin dashboard rendered in the browser. Five local login HTTP responses returned 200 in 631, 434, 395, 428 and 468 ms. These are server response measurements and do not measure browser paint or GPU performance.
 - The production build passed. The landing scene chunk was 922.75 kB before gzip and 244.23 kB after gzip. Excluding documentation from Tailwind source scanning removed an invalid CSS token warning from the development log. The optional font fallback and large scene chunk warnings remain for the optimization phase.
 - The full browser suite and a hardware performance comparison remain for later phases. No dashboard 3D panel was added during the baseline.
+
+## Phase 4 optimization results
+
+- The campus scene pauses rendering outside the viewport or when the tab is hidden. Immersive sessions remain active until ended.
+- Reduced-motion and data-saving preferences start with a static campus illustration. Visitors can explicitly enable interactive 3D. The public landing illustration also loads only on request and stops when hidden.
+- The campus pixel-ratio cap fell from 1.5 to 1.25 and the shadow map from 512 to 256 pixels. The embedded glTF is 3,230 bytes, so compression was not added.
+- Local browser timings included automation overhead. Dashboard reloads were 1,018, 766 and 803 ms before, and 1,641, 941 and 773 ms after. Campus opens were 892, 279 and 281 ms before, and 898, 291 and 284 ms after. This small sample shows no startup improvement.
+- The production 3D runtime remains approximately 923 kB uncompressed and 245 kB gzip. It is deferred until the visitor requests 3D. The dashboard and landing interactions passed browser checks. GPU frame rates and headset performance still need measurement on representative hardware.
