@@ -19,10 +19,22 @@ function titleCase(segment: string): string {
 
 export function Breadcrumbs() {
     const { url, props } = usePage<SharedData>();
-    const segments = url.split('/').filter(Boolean);
+    const segments = (url.split(/[?#]/)[0] ?? '').split('/').filter(Boolean);
 
     if (segments.length === 0) {
         return null;
+    }
+
+    if (segments.length === 1 && segments[0] === 'dashboard') {
+        return (
+            <Breadcrumb>
+                <BreadcrumbList>
+                    <BreadcrumbItem>
+                        <BreadcrumbPage>Dashboard</BreadcrumbPage>
+                    </BreadcrumbItem>
+                </BreadcrumbList>
+            </Breadcrumb>
+        );
     }
 
     const navLabel = props.nav.find((item) => item.href === `/${segments[0]}`)?.label;

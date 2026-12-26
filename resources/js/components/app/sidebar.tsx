@@ -3,27 +3,35 @@ import { navIcon } from './nav-icons';
 import { cn } from '@/lib/utils';
 import type { NavItem, SharedData } from '@/types';
 
-function isActive(href: string, currentUrl: string): boolean {
-    const path = href.replace(/^https?:\/\/[^/]+/, '');
+function navigationPath(url: string): string {
+    return url.replace(/^https?:\/\/[^/]+/, '').split(/[?#]/)[0]?.replace(/\/$/, '') || '/';
+}
+
+function matchesPath(path: string, currentPath: string): boolean {
 
     if (path === '/') {
-        return currentUrl === '/';
+        return currentPath === '/';
     }
 
-    return currentUrl === path || currentUrl.startsWith(`${path}/`);
+    return currentPath === path || currentPath.startsWith(`${path}/`);
 }
 
 export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate?: () => void }) {
     const { url } = usePage();
+    const currentPath = navigationPath(url);
+    const activePath = items
+        .map((item) => navigationPath(item.href))
+        .filter((path) => matchesPath(path, currentPath))
+        .sort((first, second) => second.length - first.length)[0];
 
     return (
         <nav
             aria-label="Main navigation"
-            className="flex flex-1 flex-col gap-1 overflow-y-auto px-3 py-4"
+            className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-4"
         >
             {items.map((item) => {
                 const Icon = navIcon(item.icon);
-                const active = isActive(item.href, url);
+                const active = navigationPath(item.href) === activePath;
 
                 return (
                     <Link
@@ -32,7 +40,7 @@ export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate
                         {...(onNavigate ? { onClick: onNavigate } : {})}
                         aria-current={active ? 'page' : undefined}
                         className={cn(
-                            'flex min-h-11 items-center gap-3 rounded-[var(--cp-radius-sm)] px-3 py-2 text-sm font-medium transition-colors',
+                            'flex min-h-11 items-center gap-3 rounded-[var(--cp-radius-md)] px-3 py-2 text-sm font-medium transition-colors',
                             active
                                 ? 'bg-[var(--cp-primary-soft)] text-[var(--cp-primary-text)]'
                                 : 'text-[var(--cp-text-muted)] hover:bg-[var(--cp-surface-muted)] hover:text-[var(--cp-text)]',
@@ -47,10 +55,10 @@ export function SidebarNav({ items, onNavigate }: { items: NavItem[]; onNavigate
     );
 }
 
-export function SidebarBrand({ schoolName }: { schoolName: string }) {
+export function SidebarBrand({ schoolName, className }: { schoolName: string; className?: string }) {
     return (
-        <div className="flex h-14 items-center gap-2 border-b border-[var(--cp-border)] px-5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary)] text-white">
+        <div className={cn('flex h-16 shrink-0 items-center gap-3 border-b border-[var(--cp-border)] px-5', className)}>
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--cp-radius-sm)] bg-[var(--cp-primary)] text-white">
                 <svg
                     viewBox="0 0 24 24"
                     className="h-4 w-4"
