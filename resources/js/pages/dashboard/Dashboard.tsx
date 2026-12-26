@@ -3,6 +3,7 @@ import { Link } from '@inertiajs/react';
 import { CalendarDays, Users, MailWarning } from 'lucide-react';
 import AppLayout from '@/layouts/app-layout';
 import { StatCard } from '@/components/app/feedback';
+import { CampusPanel } from '@/components/app/campus-panel';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
@@ -96,6 +97,8 @@ export default function Dashboard({ dashboard }: PageProps & { dashboard: Dashbo
                         ) : null}
                     </div>
                 </div>
+
+                <CampusPanel />
 
                 {dashboard.portal ? (
                     <section className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--cp-radius-md)] border border-[var(--cp-border)] bg-[var(--cp-surface)] p-5">
