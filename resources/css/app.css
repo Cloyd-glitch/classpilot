@@ -34,9 +34,11 @@
     --cp-danger: #b91c1c;
     --cp-danger-soft: #fef2f2;
     --cp-danger-text: #b91c1c;
-    --cp-radius-sm: 8px;
-    --cp-radius-md: 10px;
-    --cp-radius-lg: 12px;
+    --cp-radius-sm: 10px;
+    --cp-radius-md: 12px;
+    --cp-radius-lg: 16px;
+    --cp-shadow-card: 0 2px 8px -4px rgb(15 23 42 / 0.18);
+    --cp-shadow-control: 0 1px 2px rgb(15 23 42 / 0.06);
     --cp-space-1: 8px;
     --cp-space-2: 16px;
     --cp-space-3: 24px;
@@ -64,6 +66,8 @@
     --cp-danger: #dc2626;
     --cp-danger-soft: rgba(220, 38, 38, 0.16);
     --cp-danger-text: #f87171;
+    --cp-shadow-card: 0 2px 8px -4px rgb(0 0 0 / 0.35);
+    --cp-shadow-control: 0 1px 2px rgb(0 0 0 / 0.2);
 }
 
 @layer base {
