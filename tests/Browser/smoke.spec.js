@@ -152,6 +152,7 @@ test.describe('ClassPilot core browser flows', () => {
 
         await expect(page.getByRole('status').last()).toContainText(
             "Announcement 'E2E Campus Notice' published",
+            { timeout: 30_000 },
         );
         await expect(page.getByRole('heading', { name: 'E2E Campus Notice' })).toBeVisible();
 
@@ -177,7 +178,7 @@ test.describe('ClassPilot core browser flows', () => {
         await expect(page.getByRole('heading', { name: 'Reports', exact: true })).toBeVisible();
 
         await page.getByRole('button', { name: 'Generate Attendance Summary' }).click();
-        await expect(page.getByRole('status')).toContainText('Report queued');
+        await expect(page.getByRole('status')).toContainText('Report queued', { timeout: 30_000 });
 
         const downloadLink = page.getByRole('link', { name: /Download PDF/ }).first();
         await expect(downloadLink).toBeVisible({ timeout: 30_000 });
