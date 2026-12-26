@@ -31,7 +31,7 @@ function WireframeShapes() {
 export default function HeroScene() {
     return (
         <Canvas
-            dpr={[1, 1.5]}
+            dpr={[1, 1.25]}
             camera={{ position: [0, 0, 4.2], fov: 45 }}
             gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
         >
