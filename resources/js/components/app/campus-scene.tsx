@@ -97,7 +97,7 @@ function XRPlacement({ session, children }: { session: XRSession; children: Reac
 }
 
 function CampusModel({ onReady }: { onReady: () => void }) {
-    const model = useLoader(GLTFLoader, `${import.meta.env.BASE_URL}campus.gltf`);
+    const model = useLoader(GLTFLoader, '/campus.gltf');
     const scene = useMemo(() => {
         const copy = model.scene.clone(true);
         copy.traverse((object) => {

@@ -1,6 +1,7 @@
 vendor
 node_modules
 public/build
+public/campus.gltf
 public/hot
 public/storage
 storage
